@@ -218,6 +218,6 @@ ART.points = n => {
 };
 
 /* ----- portraits peints (SVG) ----- */
-const src = {}; for (const k of ['hades', 'hel', 'zeus', 'odin', 'poseidon', 'thor', 'medee', 'brynhild', 'skadi', 'ulysse', 'ajax', 'hogni', 'ares', 'loki', 'circe', 'starkad', 'achille', 'sigurd', 'heracles']) src[k] = `art/${k}.webp`; ART.portrait = src;
+const src = {}; for (const k of ['hades', 'hel', 'zeus', 'odin', 'poseidon', 'thor', 'medee', 'brynhild', 'skadi', 'ulysse', 'ajax', 'hogni', 'ares', 'loki', 'circe', 'starkad', 'achille', 'sigurd', 'heracles', 'hera', 'freyja', 'jason', 'hervor']) src[k] = `art/${k}.webp`; ART.portrait = src;
 ART.img = (g, crop) => { const i = new Image(); i.alt = ''; i.src = src[g]; i.className = crop ? 'fc' : 'pt'; return i; };
 }

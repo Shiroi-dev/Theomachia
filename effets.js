@@ -10,7 +10,7 @@ function sangTex() {
   const t = new THREE.CanvasTexture(c); return t;
 }
 function sangNew() { sangI = makeInst(ART.plane(), SGN, new THREE.MeshBasicMaterial({ map: sangTex(), transparent: true, opacity: .82, depthWrite: false })); sgN = 0; sangI.count = 0; }
-const SANG = { squelette: 0, talos: '#c8761a', einherjar: '#27405c', draugr: '#3f0a10', geant: '#1f5566', cyclope: '#7d0f0c' }; // null : des os, pas de sang
+const SANG = { hydre: '#2f8a3a',  squelette: 0, talos: '#c8761a', einherjar: '#27405c', draugr: '#3f0a10', geant: '#1f5566', cyclope: '#7d0f0c' }; // null : des os, pas de sang
 const sangDe = u => { const g = GODS[u.s ? G.foe : G.god], n = u.hid ? '' : u.k === 'rise' ? g.small : g[u.k]; return n in SANG ? SANG[n] : '#8c0e0c'; };
 function flaque(x, z, s, c) { if (!sangI || !OPT.gore) return; const i = sgN++ % SGN; dum.position.set(x, .1 + (i % 20) * .0016, z); dum.rotation.set(0, R() * 6.28, 0); dum.scale.set(s * (.8 + R() * .5), 1, s); dum.updateMatrix(); sangI.setMatrixAt(i, dum.matrix); COL.set(c); sangI.instanceColor.setXYZ(i, COL.r * .55, COL.g * .55, COL.b * .55); sangI.count = Math.min(SGN, sgN); sangI.instanceMatrix.needsUpdate = sangI.instanceColor.needsUpdate = true; }
 function gicle(u, n, dx = 0, dz = 0, f = 5) { const c = sangDe(u); if (!OPT.gore || !c || !pres(u.x, u.z)) return; n *= FXN(); for (let i = 0; i < n; i++) add({ x: u.x, y: (u.y || 0) + 1.1 * u.sc, z: u.z, vx: dx * f * R() + R() * 4 - 2, vy: 2 + R() * f, vz: dz * f * R() + R() * 4 - 2, c, t: 0, l: .45 + R() * .3, s: (.22 + R() * .32) * Math.min(1.7, u.sc), g: 17, sm: 1 + (R() * 7 | 0) }); }

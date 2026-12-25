@@ -52,18 +52,18 @@ function cast2ZO(i, q) {
   if (!Z && i === 4) { const n = Math.min(G.valh || 0, 12); G.valh = (G.valh || 0) - n; for (let j = 0; j < n; j++) { const u = spawnU('sol', 0, A.x + R() * 6 - 3, A.z + R() * 6 - 3); u.ar = G.sel; u.y = 14 + R() * 4; u.vy = -8; } }
 }
 function eclair(x, z, X, Z2) { for (let i = 0; i <= 8; i++) { const t = i / 8; add({ x: lerp(x, X, t) + (R() - .5) * .8, y: 1.6 + Math.sin(t * 3.14) * 1.4 + (R() - .5) * .8, z: lerp(z, Z2, t) + (R() - .5) * .8, vx: 0, vy: 0, vz: 0, c: '#fff3b0', t: 0, l: .22, s: 1.5, g: 0 }); } }
-let colI = null, lanI = null, corI = null; function panNew() {
+let colI = null, lanI = null, corI = null; function panNew() { reiNew();
   const L = [['c', '#8d8674', 0, 4, 0, 1.5, 8, 1.5], ['b', '#c9963f', 0, 8.2, 0, 2.3, .5, 2.3], ['b', '#8d8674', 0, .2, 0, 2.4, .5, 2.4]]; for (let i = 0; i < 8; i++) L.push(['b', '#665f50', Math.cos(i * .785) * .74, 4, Math.sin(i * .785) * .74, .12, 7.8, .12]); colI = makeInst(build(L), 6, vmat());
   lanI = makeInst(build([['c', '#4b3220', 0, 0, 0, .24, 7, .24, 1.57], ['d', '#cfdce2', 0, 0, 4.6, 1.0, 2.8, .24, 1.57], ['b', '#f0c765', 0, 0, 3.2, .5, .5, .4], ['d', '#a8ecff', 0, .02, 4.7, .3, 2.6, .3, 1.57]]), 1, vmat());
-  corI = makeInst(build([['s', '#1a1f2a', 0, 0, 0, .5, .4, 1.1], ['s', '#1a1f2a', 0, .1, .6, .36, .34, .4], ['k', '#59646b', 0, .06, .95, .12, .4, .12, 1.57], ['d', '#12161f', -.8, .1, 0, .7, 1.6, .06, 0, 0, 1.57], ['d', '#12161f', .8, .1, 0, .7, 1.6, .06, 0, 0, -1.57]]), 8, vmat());
+  corI = makeInst(build([['s', '#1a1f2a', 0, 0, 0, .5, .4, 1.1], ['s', '#1a1f2a', 0, .1, .6, .36, .34, .4], ['k', '#59646b', 0, .06, .95, .12, .4, .12, 1.57], ['d', '#12161f', -.8, .1, 0, .06, 1.7, .8, 0, 0, 1.57], ['d', '#12161f', .8, .1, 0, .06, 1.7, .8, 0, 0, -1.57]]), 8, vmat());
 }
-function panStep(dt) {
+function panStep(dt) { reiStep(dt);
   pasR(dt); const P = godP(), T = G.temp; if (T) { T.t -= dt; if ((T.p -= dt) <= 0) { T.p = .32; const L = []; each(1, T.x, T.z, T.r, e => L.push(e)); const u = L[R() * L.length | 0], a = R() * 6.28, r = Math.sqrt(R()) * T.r, x = u ? u.x : T.x + Math.cos(a) * r, z = u ? u.z : T.z + Math.sin(a) * r; bolt(x, z, '#fff3b0'); ex(x, z, 1.1, 'bolt'); each(1, x, z, 3.6, e => { hurt(e, 38 * P, (e.x - x) * 2.5, (e.z - z) * 2.5, 7); e.sl = 1; }); if (R() < .6) sfx4('foudre', .7, .85 + R() * .3, x, z); G.shake = Math.max(G.shake, .25); } if (T.t <= 0) G.temp = null; }
   const g = G.gun; if (g) { g.t += dt * 1.5; const n = Math.min(g.p.length - 1, g.t * g.p.length | 0), p = g.p[n]; g.x = p[0]; g.z = p[1]; const q = g.p[Math.min(g.p.length - 1, n + 1)], o = n ? g.p[n - 1] : p; g.f = Math.atan2(q[0] - o[0], q[1] - o[1]); each(1, p[0], p[1], 3.2, e => { if (g.h.has(e)) return; g.h.add(e); const dx = Math.sin(g.f), dz = Math.cos(g.f); hurt(e, (e.k === 'big' || e.k === 'boss' ? 150 : 58) * P, dx * 16, dz * 16, 7); }); add({ x: p[0], y: 2, z: p[1], vx: 0, vy: 0, vz: 0, c: '#bcd8ff', t: 0, l: .4, s: 4, g: 0 }); if (R() < .6) debris(p[0], p[1], 2, 6, 0); G.shake = Math.max(G.shake, .25); if (g.t >= 1) { choc(p[0], p[1], 6, '#bcd8ff', 1.4); each(1, p[0], p[1], 6, e => hurt(e, 50 * P, (e.x - p[0]) * 3, (e.z - p[1]) * 3, 10)); big(g.h.size); G.gun = null; } }
   if (G.cols2) G.cols2 = G.cols2.filter(c => { const a = c.t; c.t += dt; if (a < .3 && c.t >= .3) { choc(c.x, c.z, 5.5, '#ffe27a', 1.2); sfx4('roc', 1, .8, c.x, c.z); each(1, c.x, c.z, 5.5, (e, d) => { const l = d || 1; hurt(e, 80 * P, (e.x - c.x) / l * 11, (e.z - c.z) / l * 11, 10); if (e.k !== 'boss') e.fz = 0, e.sl = 3; }); G.shake = .7; } return c.t < 5; });
   if (G.runes && (G.runes.t -= dt) <= 0) G.runes = null;
 }
-function panDraw(T, dt, pp) {
+function panDraw(T, dt, pp) { reiDraw(T, dt, pp);
   if (!colI) return; for (const m of [colI, lanI, corI]) m.count = 0; for (const c of G.cols2 || []) { const h = c.t < .3 ? (1 - c.t / .3) * 40 : 0, s = c.t > 4 ? (c.t - 4) * 9 : 0; put(colI, c.x, h - s - .3, c.z, .06, c.a, .05, 1, 1.15, 1.1, 1); }
   if (G.gun && G.gun.x !== undefined) { put(lanI, G.gun.x, 2.2, G.gun.z, 0, G.gun.f, T * 20, 1.3, 1.5, 1.5, 1.7); pp(G.gun.x, 2.2, G.gun.z, 9, cc('#bcd8ff'), .6); }
   for (const c of G.corb || []) if (c.t > 0) { const k = c.t / c.d, x = lerp(c.x, c.tx, k), z = lerp(c.z, c.tz, k); put(corI, x, 7 + Math.sin(c.t * 9) * .6, z, 0, Math.atan2(c.tx - c.x, c.tz - c.z), Math.sin(c.t * 14) * .5, 1.2, 1, 1, 1.2); }

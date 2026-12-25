@@ -16,7 +16,7 @@ function cols() {
   const w = G.st === 'calm' ? G.wave + 1 : G.wave; if (!G.cols || G.cols.w !== w) G.cols = { w, L: colMake(w) };
   for (const c of G.cols.L) { if (c.nn !== NODES.length) { c.n = near(c.x, c.z); c.nn = NODES.length; c.k = ''; } if (G.cities[c.t].o !== 0) { const t = closest(c.n, x => x.o === 0); if (t >= 0) { c.t = t; c.d = ND[c.n][G.cities[t].n]; c.s = c.d / vHorde(); c.k = ''; } } } return G.cols.L;
 }
-const dOu = c => cap8(c, G.cities[c.t]), vers = () => [...new Set(cols().map(c => G.cities[c.t].name))], hSu = () => G.st === 'wave' || G.tm < 75 || !!TUT;
+const dOu = c => cap8(c, G.cities[c.t]), vers = () => [...new Set(cols().map(c => G.cities[c.t].name))], hSu = () => G.st === 'wave' || G.god === 'odin' && G.wave > 0 || G.tm < 75 || !!TUT;
 /* le chemin s'allume au sol, l'étiquette suit la tête de la colonne */
 let colM = [], colS = null, colT = 0; const chemin = (n, t) => { const p = [[NODES[n].x, NODES[n].z]]; let k = 0; while (n !== t && k++ < 400) { n = NX[n][t]; p.push([NODES[n].x, NODES[n].z]); } return p; };
 function colDraw(T) {

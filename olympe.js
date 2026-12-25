@@ -1,5 +1,5 @@
 // Les autres dieux : ceux de ton panthéon peuvent s'allier à toi. Ceux d'en face, non : au mieux une paix, ou un coup de main payé très cher.
-const PAN = { zeus: 'g', poseidon: 'g', ares: 'g', odin: 'n', thor: 'n', loki: 'n', hera: 'g', freyja: 'n' }, mien = k => PAN[k] === GODS[G.god].pan, dieuxJ = () => Object.keys(DEITY).filter(k => k !== G.god && k !== G.foe);
+const PAN = { zeus: 'g', poseidon: 'g', ares: 'g', odin: 'n', thor: 'n', loki: 'n', hera: 'g', freyja: 'n' }, mien = k => PAN[k] === GODS[G.god].pan, dieuxJ = () => Object.keys(DEITY).filter(k => k !== G.god && k !== G.foe && OLY[k]);
 const allieD = k => G.ally.includes(k) || !!(G.aide && G.aide[k] >= G.wave), paixD = k => G.ally.includes(k) || !!(G.paix && G.paix[k] >= G.wave);
 // ton : ce qu'il préfère entendre. Chacun ouvre à sa façon, et répond aux trois manières de lui parler
 const OLY = {
@@ -30,7 +30,7 @@ function dieuxH() {
 }
 const DON = { zeus: 'bolt', poseidon: 'drain', ares: 'att', odin: 'recrue', thor: 'anvil', loki: 'masque', hera: 'crown', freyja: 'valk' };
 /* une catastrophe a toujours un auteur : un dieu d'en face qui n'a pas signé de paix */
-function doomD() { const L = Object.keys(DEITY).filter(k => k !== G.god && !mien(k) && !paixD(k) && !allieD(k)); if (!L.length) return null; return L[R() * L.length | 0]; }
+function doomD() { const L = Object.keys(DEITY).filter(k => k !== G.god && k !== G.foe && G.eye[k] !== undefined && !mien(k) && !paixD(k) && !allieD(k)); if (!L.length) return null; return L[R() * L.length | 0]; }
 const DZD = { poseidon: 'tid', zeus: 'met', ares: 'met', odin: 'ecl', thor: 'qua', loki: 'tor', hera: 'ecl', freyja: 'tor', hades: 'qua', hel: 'ecl' };
 function frappeD(k, u) { const t = performance.now(); if ((G.fpT || 0) > t) return; G.fpT = t + 2600; const b = document.createElement('div'); b.className = 'lb dieuL'; pop(u.x, 9, u.z, DEITY[k].n, 24, DON[k], DEITY[k].col); }
 /* ---------- VOCATION DES VILLES ---------- */

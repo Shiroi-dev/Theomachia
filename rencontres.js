@@ -20,5 +20,5 @@ function vole(i, id, n, t, src) {
 let popS = null; const popAt = (x, y, z) => { popS = [scr(x, y, z), performance.now()]; }, upSum = () => UPS.reduce((s, u) => s + G.up[u.k], 0);
 function gainStep() { // tout ce qui augmente d'un coup, d'où que ça vienne
   const s = [G.gold, G.souls, G.sols || 0, upSum(), store.get('fav') || 0]; if (gP.g !== G || G.pause && gP.v) { if (gP.g !== G) { gP.g = G; gP.v = s; return; } } const v = gP.v; gP.v = s; const d = s.map((x, i) => x - v[i]), src = popS && performance.now() - popS[1] < 700 ? popS[0] : null;
-  if (d[0] >= 15) { vole('coin', 'gold', cl(3 + d[0] / 40 | 0, 3, 8), `+${Math.round(d[0])} or`, src); sfx4('pieces', .5); } if (d[1] >= 10) vole('soul', 'soul', cl(3 + d[1] / 20 | 0, 3, 7), `+${Math.round(d[1])} âmes`, src); if (d[2] >= 3) vole('shield', 'arm', 3, `+${d[2]} soldats`, src); if (d[3] > 0 && !sheetC) vole('anvil', 'tmp', 2, 'Armée améliorée', src);
+  if (d[0] >= 15) { vole('coin', 'gold', cl(3 + d[0] / 40 | 0, 3, 8), `+${Math.round(d[0])} or`, src); sfx4('pieces', .5); } if (d[1] >= 10) vole(resO().ic, 'soul', cl(3 + d[1] / 20 | 0, 3, 7), `+${Math.round(d[1])} ${resO().n}`, src); if (d[2] >= 3) vole('shield', 'arm', 3, `+${d[2]} soldats`, src); if (d[3] > 0 && !sheetC) vole('anvil', 'tmp', 2, 'Armée améliorée', src);
 }

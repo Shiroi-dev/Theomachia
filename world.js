@@ -39,12 +39,13 @@ function plan1({ t = 0, seed = 0, big = 0, god, v }) {
   return { t, seed, big, ws, C, S, R, M, A: Ar, isle, amp: W.amp || 1, W: W.reg ? W : null, reg: W.reg ? 1 : 0 };
 }
 // grande carte : arbre des routes les plus courtes, lieux sacrés semés sur les terres libres, obstacles entre voisins non reliés
+const froid1 = g => ['hel', 'odin', 'freyja'].includes(g);
 function regPlan(W, r, god) {
-  if (!W.reg) return W; const C = W.C.map(p => [...p]), S = []; if (W.side === 'm' && god === 'hel') { [C[0], C[4]] = [C[4], C[0]]; C[3] = [...W.C[1]]; C[1] = [...W.C[3]]; }
+  if (!W.reg) return W; const C = W.C.map(p => [...p]), S = []; if (W.side === 'm' && froid1(god)) { [C[0], C[4]] = [C[4], C[0]]; C[3] = [...W.C[1]]; C[1] = [...W.C[3]]; }
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), sp = 11 * 2.5 / W.ws + 2; for (let k = 0; k < 4000 && S.length < W.ns; k++) { const p = [r() * 112 - 56, r() * 112 - 56], f = 1 - k / 9000; if (landD(W, ...p) < 2.2 || C.some(c => D(c, p) < sp * f) || S.some(c => D(c, p) < sp * 1.35 * f)) continue; S.push(p); }
   const E = [], U = C.map((_, i) => i), root = i => U[i] === i ? i : U[i] = root(U[i]), B = [], O = []; for (let a = 0; a < C.length; a++) for (let b = 0; b < a; b++) { let wet = 0; for (let k = 1; k < 8; k++) if (landD(W, C[a][0] + (C[b][0] - C[a][0]) * k / 8, C[a][1] + (C[b][1] - C[a][1]) * k / 8) < 0) wet++; E.push([D(C[a], C[b]) * (1 + wet * .16), b, a, wet]); } E.sort((a, b) => a[0] - b[0]);
   for (const [, a, b] of E) if (root(a) !== root(b)) { U[root(a)] = root(b); B.push([a, b]); } B.sort((p, q) => (q.includes(0) ? 1 : 0) - (p.includes(0) ? 1 : 0)); for (const [d, a, b, wet] of E) if (d < 34 * 2.5 / W.ws + 6 && wet < 5 && !B.some(q => q[0] === a && q[1] === b) && O.length < 16) O.push([a, b]);
-  const sw = W.side === 'm' && god === 'hel', N = [...W.N], pp = { ...W.pp }; if (sw) { N[1] = 'Uppland'; pp[1] = 'got'; } return { ...W, N, pp, C, S, B, O, bend: null, swap: C[0] !== W.C[0] && W.side === 'm' && god === 'hel' };
+  const sw = W.side === 'm' && froid1(god), N = [...W.N], pp = { ...W.pp }; if (sw) { N[1] = 'Uppland'; pp[1] = 'got'; } return { ...W, N, pp, C, S, B, O, bend: null, swap: C[0] !== W.C[0] && W.side === 'm' && froid1(god) };
 }
 // aperçu du monde sur le menu
 function drawWorld(cv, L) {

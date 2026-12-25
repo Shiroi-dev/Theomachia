@@ -5,7 +5,7 @@ Object.assign(NAME_IC, { 'Gouffre d\'âmes': 'soul', 'Marché des oboles': 'mark
 const DISTS = g => DIST0(g).map((d, i) => ({ ...d, n: DN[g][i] })), DIST0 = g => [
   { n: 'Caserne', c: 70, r: 'Armée', e: l => `recrute ici, ${Math.round(60 * DL[l])} % plus vite` },
   { n: 'Marché', c: 80, r: 'Or', e: l => `+${Math.round(72 * DL[l])} or par minute` },
-  { n: 'Autel', c: 80, r: 'Pouvoirs', e: l => g === 'hades' ? `+${Math.round(30 * DL[l])} âmes par minute` : `pouvoirs rechargés ${Math.round(15 * DL[l])} % plus vite` },
+  { n: 'Autel', c: 80, r: 'Pouvoirs', e: l => `+${Math.round(30 * DL[l])} ${RES[g].n} par minute` },
   { n: 'Remparts', c: 90, r: 'Défense', e: l => `${pc(50 * DL[l])} de vie pour la ville, qui tire sur les assaillants` },
   { n: 'Grenier', c: 75, r: 'Armée', e: l => `limite de soldats +${Math.round(6 * DL[l])}` },
   { n: 'Atelier', c: 85, r: 'Défense', e: l => `tours proches : ${pc(40 * DL[l])} de dégâts, ${pc(12 * DL[l])} de portée` },

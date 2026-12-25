@@ -1,6 +1,6 @@
 // Le fracas : grands coups des héros et des monstres, choc des lignes, fumée de guerre, sang (réglable).
 if (OPT.gore === undefined) OPT.gore = 1; if (OPT.fx === undefined) OPT.fx = 1;
-const SFX5 = {"heurt": [0.0, 1.827, 5], "explo1": [1.927, 1.686, 5], "explo2": [3.713, 1.593, 5], "feu": [5.406, 1.42, 5], "gel": [6.926, 1.715, 5], "tour": [8.741, 1.769, 5], "gore1": [10.61, 0.66, 5], "gore2": [11.37, 0.77, 5], "rug1": [12.24, 2.0, 5], "rug2": [14.34, 1.5, 5], "onde": [15.94, 1.31, 5], "roc": [17.35, 1.094, 5], "pas": [18.545, 0.62, 5]}; Object.assign(SFX4, SFX5); // planche snd/sfx5.mp3
+const SFX5 = {"heurt": [0.0, 1.827, 5], "explo1": [1.927, 1.686, 5], "explo2": [3.713, 1.593, 5], "feu": [5.406, 1.42, 5], "gel": [6.926, 1.715, 5], "tour": [8.741, 1.769, 5], "gore1": [10.61, 0.66, 5], "gore2": [11.37, 0.77, 5], "rug1": [12.24, 2.0, 5], "rug2": [14.34, 1.5, 5], "onde": [15.94, 1.31, 5], "roc": [17.35, 1.094, 5], "pas": [18.545, 0.62, 5]}; Object.assign(SFX4, SFX5, {"foudre": [0.0, 1.812, 6], "tempete": [1.912, 3.014, 6], "vent": [5.026, 1.22, 6], "corb": [6.346, 2.069, 6], "valk": [8.515, 2.4, 6], "dzeus": [11.015, 2.71, 6], "dodin": [13.825, 2.626, 6], "dhera": [16.551, 2.742, 6], "dfreyja": [19.394, 2.9, 6]}); // planche snd/sfx5.mp3
 const pres = (x, z) => vis(x, z) && Math.hypot(x - cam.x, z - cam.z) < 26 + cam.d * .8, FXN = () => OPT.eco || !OPT.fx ? .5 : 1, hx = (x, z) => { const h = hear(x, z); return h * h; };
 /* ---------- SANG ---------- */
 let sangI = null, sgN = 0; const SGN = 150;
@@ -10,7 +10,7 @@ function sangTex() {
   const t = new THREE.CanvasTexture(c); return t;
 }
 function sangNew() { sangI = makeInst(ART.plane(), SGN, new THREE.MeshBasicMaterial({ map: sangTex(), transparent: true, opacity: .82, depthWrite: false })); sgN = 0; sangI.count = 0; }
-const SANG = { squelette: 0, draugr: '#3f0a10', geant: '#1f5566', cyclope: '#7d0f0c' }; // null : des os, pas de sang
+const SANG = { squelette: 0, talos: '#c8761a', einherjar: '#27405c', draugr: '#3f0a10', geant: '#1f5566', cyclope: '#7d0f0c' }; // null : des os, pas de sang
 const sangDe = u => { const g = GODS[u.s ? G.foe : G.god], n = u.hid ? '' : u.k === 'rise' ? g.small : g[u.k]; return n in SANG ? SANG[n] : '#8c0e0c'; };
 function flaque(x, z, s, c) { if (!sangI || !OPT.gore) return; const i = sgN++ % SGN; dum.position.set(x, .1 + (i % 20) * .0016, z); dum.rotation.set(0, R() * 6.28, 0); dum.scale.set(s * (.8 + R() * .5), 1, s); dum.updateMatrix(); sangI.setMatrixAt(i, dum.matrix); COL.set(c); sangI.instanceColor.setXYZ(i, COL.r * .55, COL.g * .55, COL.b * .55); sangI.count = Math.min(SGN, sgN); sangI.instanceMatrix.needsUpdate = sangI.instanceColor.needsUpdate = true; }
 function gicle(u, n, dx = 0, dz = 0, f = 5) { const c = sangDe(u); if (!OPT.gore || !c || !pres(u.x, u.z)) return; n *= FXN(); for (let i = 0; i < n; i++) add({ x: u.x, y: (u.y || 0) + 1.1 * u.sc, z: u.z, vx: dx * f * R() + R() * 4 - 2, vy: 2 + R() * f, vz: dz * f * R() + R() * 4 - 2, c, t: 0, l: .45 + R() * .3, s: (.22 + R() * .32) * Math.min(1.7, u.sc), g: 17, sm: 1 + (R() * 7 | 0) }); }
@@ -47,7 +47,7 @@ function impact(u, a, D) {
   if (G.demo) return; const H = u.k === 'hero' || u.k === 'champ', B = u.k === 'big' || u.k === 'boss' || u.k === 'keeper' || u.k === 'dog'; u.nc = (u.nc || 0) + 1; if (H && a.S && u.nc % 5 === 0) return grandCoup(u, a, D);
   if (!pres(u.x, u.z)) return; const mx = (u.x + a.x) / 2, mz = (u.z + a.z) / 2, sx = Math.sin(u.f), sz = Math.cos(u.f);
   if (H) { const [x, z] = devantH(u, .8), c = u.s ? '#ff8a4a' : GODS[G.god].col; lame(x, 1.25 * u.sc, z, .35, u.f + 3.14 + (u.nc % 2 ? .5 : -.5), u.nc % 2 ? .5 : -.5, 2.2 * u.sc, c); etinc(mx, 1.3, mz, 8, '#ffe2a0', 9); cercle(a.x, a.z, 1.6, 5, '#7a6a52', 1.1); if (a.S) gicle(a, 6, sx, sz, 6); G.shake = Math.max(G.shake, .08); }
-  else if (B) { const gros = u.k !== 'big'; choc(a.x, a.z, gros ? 6 : 3.6, u.s ? '#ff9a6a' : '#5cf0a8', gros ? 1.2 : .6); sfx4('roc', (gros ? .7 : .45) * hx(u.x, u.z), .85 + R() * .25, u.x, u.z); if (a.S) gicle(a, 10, sx, sz, 8); if (gros && u.nc % 4 === 0) { sfx4('rug1', .8 * hx(u.x, u.z), .9 + R() * .15, u.x, u.z); breath(u, (u.s ? G.foe : G.god) === 'hades' ? 'fire' : 'ice'); suite(3, .12, i => ring(u.x, u.z, 5 + i * 3, '#ffb08a')); colonne(a.x, a.z, 2.4, '#3a322c', 5); G.shake = Math.max(G.shake, .4); } }
+  else if (B) { const gros = u.k !== 'big'; choc(a.x, a.z, gros ? 6 : 3.6, u.s ? '#ff9a6a' : '#5cf0a8', gros ? 1.2 : .6); sfx4('roc', (gros ? .7 : .45) * hx(u.x, u.z), .85 + R() * .25, u.x, u.z); if (a.S) gicle(a, 10, sx, sz, 8); if (gros && u.nc % 4 === 0) { sfx4('rug1', .8 * hx(u.x, u.z), .9 + R() * .15, u.x, u.z); breath(u, froidG(u.s ? G.foe : G.god) ? 'ice' : 'fire'); suite(3, .12, i => ring(u.x, u.z, 5 + i * 3, '#ffb08a')); colonne(a.x, a.z, 2.4, '#3a322c', 5); G.shake = Math.max(G.shake, .4); } }
   else if (R() < .4 * FXN()) { etinc(mx, 1.2, mz, 2 + R() * 3 | 0, '#ffe2a0', 5); if (a.S && R() < .5) gicle(a, 2, sx, sz, 3.5); }
 }
 /* ---------- À CHAQUE MORT ---------- */

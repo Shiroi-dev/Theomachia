@@ -39,14 +39,14 @@ const VIENT = {
 };
 const EFF = { soin: ["Army healed", 'coeur', () => { for (const u of G.U) if (u.s === 0 && u.rd < 0) u.hp = Math.max(u.hp, u.mx * .95); }], force: ["Attack +1", 'poing', () => { G.up.atk++; }], or: ["+70 gold", 'coin', () => { G.gold += 70; }], vue: ["Lairs and cities revealed around you", 'compass', () => { const A = G.army; for (const o of [...G.camps, ...G.cities]) if (Math.hypot(o.x - A.x, o.z - A.z) < 62) reveler(o.x, o.z); }], temps: ["The horde is delayed by 40 s", 'hour', () => { if (G.st === 'calm') G.tm += 40; }], soldats: ["+4 soldiers", 'recrue', () => { if (G.god === 'hel') G.seats += 4; troupeNeuve(G.army, 4); }], loy: ["Loyalty +15", 'laurel', h => loyAdd(h, 15, 1)] };
 const reveler = (x, z) => { for (let a = -12; a <= 12; a += 2) for (let b = -12; b <= 12; b += 2) if (a * a + b * b < 150) FG.d[fi(x + a, z + b)] = 255; };
-const nomP = h => HEROES[h] ? HEROES[h].n : cname(h), fcP = h => ({ n: nomP(h), img: ART.portrait[h], col: HEROES[h] ? HEROES[h].col : GODS[G.god].col });
+const nomP = h => HEROES[h] && !(G && !G.demo && h === hero0()) ? HEROES[h].n : cname(h), fcP = h => ({ n: nomP(h), img: ART.portrait[h], col: HEROES[h] ? HEROES[h].col : GODS[G.god].col });
 /* ce que sa phrase t'a appris */
 function apprend(o) { if (!HEROES[o]) return ''; const A = HEROES[o].aff, b = Object.keys(A).sort((x, y) => A[y] - A[x])[0]; cnSet(o, c => { if (!c.a.includes(b)) c.a.push(b); c.t = Math.min(traits(o).length, c.t + 1); }); return `<strong style="color:#8dffb0">You learn: ${HEROES[o].n} responds well to "${gG(o, ARGV[G.god][b][0])}"</strong>`; }
 const ditK = (h, o) => ((store.get('dits') || {})[h] || []).includes(o), ditS = (h, o) => { const d = store.get('dits') || {}; d[h] = [...new Set([...(d[h] || []), o])]; store.set('dits', d); };
 /* le menu d'une conversation, avec quelqu'un qui est déjà des tiens */
-const autresL = h => Object.keys(SAIT[h] || {}).filter(o => o !== G.god && !(o === 'achille' || o === 'sigurd') || o === hero0()), dieuxL = h => Object.keys(DIEUX[h] || {}).filter(d => d !== G.god);
+const autresL = h => Object.keys(SAIT[h] || {}).filter(o => o === hero0() || o === G.foe || HEROES[o] && o !== h), dieuxL = h => Object.keys(DIEUX[h] || {}).filter(d => d !== G.god && DEITY[d] && G.eye[d] !== undefined);
 function bavarder(h, q, sub) {
-  const H = HEROES[h], L = [...autresL(h), ...dieuxL(h)], base = fcP(h), tk = G.tk && G.tk[h] === G.wave, nv = SOI.filter(([k], i) => !sait(h, i)).length;
+  const H = h === hero0() ? null : HEROES[h], L = [...autresL(h), ...dieuxL(h)], base = fcP(h), tk = G.tk && G.tk[h] === G.wave, nv = SOI.filter(([k], i) => !sait(h, i)).length;
   dipG(h, { ...base, sub: sub || (H ? `<span style="color:${loyT(h)[2]}">${gG(h, loyT(h)[1])}</span>` : "At your side from the start"), q: q || (H ? hv(h, 'ok')[1] : PARLE[h][0]), ch: [
     { n: "And you, how are you?", i: 'coeur', t: tk ? "You have just talked about it" : H ? "He opens up, his loyalty may rise" : "He opens up", off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], "He opens up"); } },
     { n: "Tell me about you", i: 'bulle', t: nv ? "His fighting, his needs, his fears" : "You know all there is to know", f: () => deLui(h) },
@@ -80,7 +80,7 @@ const DIEUX = {
   hogni: { loki: "The ring, the curse, the dragon: it all starts with him. Professionally, I admire it.", odin: "He bets on both sides. So do I, but I give notice." },
   starkad: { odin: "He raised me. He taught me verse and war, then asked for a king in return. Always read the end.", thor: "He cursed me because my grandfather took a bride from him. His memory is heavier than his hammer." }
 };
-const nomA = o => HEROES[o] || !DEITY[o] ? nomP(o) : DEITY[o].n, sait = (h, i) => !!((G.cx || {})[h] >> i & 1), foiH = h => HEROES[h] ? loy(h) : 40 + G.wave * 7;
+const nomA = o => HEROES[o] || !DEITY[o] ? nomP(o) : DEITY[o].n, sait = (h, i) => !!((G.cx || {})[h] >> i & 1), foiH = h => HEROES[h] && h !== hero0() ? loy(h) : 40 + G.wave * 7 + (G.cf0 || 0);
 function deLui(h, q, sub) {
   const L = LUI[h], base = fcP(h), f0 = foiH(h); dipG(h, { ...base, sub: sub || `<span class="cfi">${ic('coeur', 18)}Trust ${Math.min(100, Math.round(f0))}%</span>`, q: q || PARLE2[h] || "What do you want to know?", ch: [...SOI.map(([n, i, s, e], k) => ({ n, i: sait(h, k) ? i : f0 >= s ? i : 'verrou', t: sait(h, k) ? `<span style="color:#8dffb0">${e}</span>` : f0 >= s ? '' : `He opens up at ${s}% trust`, f: () => {
     if (!sait(h, k) && f0 < s) { sfx('bad', .4); return deLui(h, L[4], "He doesn't trust you enough yet"); } const nv = !sait(h, k); if (nv) { G.cx = G.cx || {}; G.cx[h] = (G.cx[h] || 0) | 1 << k; if (HEROES[h]) { loyAdd(h, k === 2 ? 10 : 2, 1); cnSet(h, c => { c.t = Math.min(traits(h).length, c.t + 1); }); } sfx('good', .6); save(); } deLui(h, L[k], nv ? `<strong style="color:#8dffb0">${e}</strong>` : "He had already told you"); } })), { n: "Talk about something else", i: 'back', f: () => bavarder(h) }] });

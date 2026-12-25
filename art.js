@@ -33,10 +33,17 @@ const chev = tex(cvs(64, 64, g => { g.strokeStyle = '#fff'; g.lineWidth = 13; g.
 
 /* ----- matériau peint ----- */
 const U = ART.U = { t: { value: 0 }, b: { value: brush }, rA: { value: new THREE.Color('#5cf0a8') }, rF: { value: new THREE.Color('#ff5a30') }, fr: { value: new THREE.Vector4(0, 0, 0, 0) }, fg: { value: null }, fo: { value: 0 } };
-const FN = 64; ART.fog = { n: FN, d: new Uint8Array(FN * FN * 4) }; { const x = new THREE.DataTexture(ART.fog.d, FN, FN, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.fog.t = U.fg.value = x; }
-const FOGF = `uniform sampler2D uFg; uniform float uFo;\nvec3 veil(vec3 c, vec3 w, sampler2D b, float t){ if(uFo<.5) return c; vec4 f=texture2D(uFg,w.xz/128.+.5); float n=texture2D(b,w.xz*.021+vec2(t*.006,t*.003)).r+texture2D(b,w.zx*.05-vec2(t*.004,0.)).r-1.; float e=smoothstep(.22,.72,f.r+n*.35); vec3 g=vec3(dot(c,vec3(.3,.59,.11)))*vec3(.50,.57,.66); vec3 k=vec3(.030,.044,.062)*(1.+n*2.2); return mix(k,mix(g,c,smoothstep(.1,.9,f.g)),e); }`;
+const FN = 64; ART.isle = { d: new Uint8Array(128 * 128 * 4) }; { const x = new THREE.DataTexture(ART.isle.d, 128, 128, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.isle.t = x; } U.ws = { value: 1 }; ART.fog = { n: FN, d: new Uint8Array(FN * FN * 4) }; { const x = new THREE.DataTexture(ART.fog.d, FN, FN, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.fog.t = U.fg.value = x; }
+const FOGF = `uniform sampler2D uFg; uniform float uFo, uWs;\nvec3 veil(vec3 c, vec3 w, sampler2D b, float t){ if(uFo<.5) return c; vec4 f=texture2D(uFg,w.xz/(128.*uWs)+.5); float n=texture2D(b,w.xz*.021+vec2(t*.006,t*.003)).r+texture2D(b,w.zx*.05-vec2(t*.004,0.)).r-1.; float e=smoothstep(.22,.72,f.r+n*.35); vec3 g=vec3(dot(c,vec3(.3,.59,.11)))*vec3(.50,.57,.66); vec3 k=vec3(.030,.044,.062)*(1.+n*2.2); return mix(k,mix(g,c,smoothstep(.1,.9,f.g)),e); }`;
 const LIMB = `
-attribute vec3 fx; attribute vec4 limb; varying vec3 vFx, vO, vLN, vWN, vW; varying float vTeam; uniform float uT;
+attribute vec3 fx; attribute vec4 limb; varying vec3 vFx, vWN, vW;
+#ifdef TEX
+attribute float yaw; varying mat3 vM; varying vec2 vT;
+#else
+varying vec3 vO, vLN;
+#endif
+mat3 lM=mat3(1.);
+ varying float vTeam; uniform float uT;
 #ifdef ANIM
 attribute vec4 anim;
 #endif
@@ -53,43 +60,75 @@ void bend(inout vec3 p, inout vec3 n, vec3 w){ float ty=limb.x; if(ty<.5) return
   if(ty>10.5&&ty<11.5) c=sin(uT*3.2+w.x*1.7+w.z+limb.y)*.38; else if(ty>11.5&&ty<12.5) b=uT*.7;
   else if(ty>12.5){ float q=sin(uT*1.3+w.x*.35+w.z*.2)*.028*p.y; p.x+=q*p.y; p.z+=q*.6; return; }
   vec3 o=limb.yzw; p-=o; float S,C;
-  if(a!=0.){S=sin(a);C=cos(a);p.yz=mat2(C,S,-S,C)*p.yz;n.yz=mat2(C,S,-S,C)*n.yz;}
-  if(b!=0.){S=sin(b);C=cos(b);p.xy=mat2(C,S,-S,C)*p.xy;n.xy=mat2(C,S,-S,C)*n.xy;}
-  if(c!=0.){S=sin(c);C=cos(c);p.xz=mat2(C,-S,S,C)*p.xz;n.xz=mat2(C,-S,S,C)*n.xz;}
-  p+=o; }
+  if(a!=0.){S=sin(a);C=cos(a);lM=mat3(1.,0.,0.,0.,C,S,0.,-S,C);}
+  if(b!=0.){S=sin(b);C=cos(b);lM=mat3(C,S,0.,-S,C,0.,0.,0.,1.)*lM;}
+  if(c!=0.){S=sin(c);C=cos(c);lM=mat3(C,0.,-S,0.,1.,0.,S,0.,C)*lM;}
+  p=lM*p+o; n=lM*n; }
 `;
 ART.paint = (o = {}) => {
-  const { anim, ground, road, ...rest } = o, m = new THREE.MeshPhongMaterial({ vertexColors: !road, shininess: 26, specular: '#ffe3b8', ...rest }); m.defines = {}; if (anim) m.defines.ANIM = 1; if (ground) m.defines.GROUND = 1; if (road) m.defines.ROAD = 1;
+  const { anim, ground, road, tex: at, bk, ...rest } = o, m = new THREE.MeshPhongMaterial({ vertexColors: !road && !at, shininess: 26, specular: '#ffe3b8', ...rest }); m.defines = {}; if (anim) m.defines.ANIM = 1; if (ground) m.defines.GROUND = 1; if (road) m.defines.ROAD = 1; if (at) m.defines.TEX = 1; if (bk) m.defines.BK = 1;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo });
+    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) s.uniforms.uG = { value: FORGE.tex.road }; if (ground) Object.assign(s.uniforms, { uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
     s.vertexShader = LIMB + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 lp=vec3(position); vec3 objectNormal=vec3(normal); vec3 iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  iw=vec3(instanceMatrix[3]);
 #endif
- bend(lp,objectNormal,iw); vFx=fx; vO=position; vLN=normal; vTeam=-1.;
+ bend(lp,objectNormal,iw); vFx=fx; vTeam=-1.;
+#ifndef TEX
+ vO=position; vLN=normal;
+#endif
 #ifdef ANIM
- vTeam=step(.5,anim.w); vO+=fract(anim.w*7.3)*vec3(5.1,3.7,4.3); lp.y*=1.+sin(uT*3.+anim.w*30.)*.018;
+ vTeam=step(.5,anim.w);
+#ifndef TEX
+ vO+=fract(anim.w*7.3)*vec3(5.1,3.7,4.3);
+#endif
+ lp.y*=1.+sin(uT*3.+anim.w*30.)*.018;
 #endif
  vWN=objectNormal;
 #ifdef USE_INSTANCING
  vWN=mat3(instanceMatrix)*vWN;
 #endif
- vWN=normalize(mat3(modelMatrix)*vWN);`).replace('#include <begin_vertex>', `vec3 transformed=lp; vec4 q4=vec4(lp,1.);
+ vWN=normalize(mat3(modelMatrix)*vWN);
+#ifdef TEX
+ vT=uv; { float C=cos(yaw),S=sin(yaw); vM=lM*mat3(C,0.,-S,0.,1.,0.,S,0.,C); }
+#ifdef USE_INSTANCING
+ vM=mat3(instanceMatrix)*vM;
+#endif
+ vM=mat3(modelMatrix)*vM;
+#endif`).replace('#include <begin_vertex>', `vec3 transformed=lp; vec4 q4=vec4(lp,1.);
 #ifdef USE_INSTANCING
  q4=instanceMatrix*q4;
 #endif
  vW=(modelMatrix*q4).xyz;`);
-    s.fragmentShader = `varying vec3 vFx, vO, vLN, vWN, vW; varying float vTeam; uniform sampler2D uB; uniform vec4 uFr; ${FOGF} uniform float uT; uniform vec3 uRA, uRF;\n` + s.fragmentShader
-      .replace('#include <specularmap_fragment>', `float specularStrength=.04+vFx.x*.95;
- vec3 an=abs(normalize(vLN));
+    s.fragmentShader = `varying vec3 vFx, vWN, vW;
+#ifdef TEX
+varying mat3 vM; varying vec2 vT; uniform sampler2D uA, uN;
+#else
+varying vec3 vO, vLN;
+#endif
+#if defined(GROUND) || defined(ROAD)
+uniform sampler2D uG, uS, uD;
+#endif
+vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform vec4 uFr; ${FOGF} uniform float uT; uniform vec3 uRA, uRF;\n` + s.fragmentShader
+      .replace('#include <specularmap_fragment>', `float specularStrength=.04+vFx.x*.95; wn=normalize(vWN); glw=vFx.y;
+#ifdef TEX
+ alb=texture2D(uA,vT).rgb; glw=smoothstep(.88,.95,max(alb.r,max(alb.g,alb.b))); wn=normalize(vM*(texture2D(uN,vT).xyz*2.-1.));
+#ifdef USE_INSTANCING_COLOR
+ alb*=vColor;
+#endif
+ diffuseColor.rgb=mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,.88)*1.12; specularStrength=.05+vFx.x*1.1;
+#else
+#ifdef BK
+ alb=vColor; diffuseColor.rgb=mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,.88)*1.12;
+#else
 #ifdef GROUND
- float b1=texture2D(uB,vW.xz*.045).r, b2=texture2D(uB,vW.zx*.19).r; float br=(b1-.5)*1.5+(b2-.5)*1.15;
+ float b1=texture2D(uB,vW.xz*.045).r, b2=texture2D(uB,vW.zx*.19).r; float br=(b1-.5)*.9; vec3 wt=vColor; vec2 g1=vW.xz*.105, g2=vW.zx*.037; vec3 tg=mix(texture2D(uG,g1).rgb,texture2D(uG,g2).rgb,.35)*vec3(1.16,1.06,1.02), ts=texture2D(uS,g2*1.6).rgb*.84, td=texture2D(uD,g1*.9).rgb*1.25; float ro=smoothstep(.35,.65,wt.y+(b2-.5)*.5); diffuseColor.rgb=mix(mix(tg,ts,smoothstep(.3,.7,wt.x+(b2-.5)*.6)),td,ro)*wt.z;
  float cl=texture2D(uB,vW.xz*.006+uT*.004).r; diffuseColor.rgb*=1.+br; diffuseColor.rgb*=mix(.62,1.12,smoothstep(.36,.62,cl)); diffuseColor.rgb*=mix(.55,1.06,smoothstep(.55,.97,vWN.y)); specularStrength=max(0.,br)*.25;
 #else
 #ifdef ROAD
- float br=(texture2D(uB,vW.xz*.05).r-.5)*1.1; diffuseColor.rgb*=(1.+br)*vec3(3.1,2.75,2.35); float ed=min(vUv.x,1.-vUv.x); diffuseColor.a=smoothstep(.0,.11,ed+(texture2D(uB,vW.xz*.16).r-.5)*.2); specularStrength=.05+max(0.,diffuseColor.r-.6)*.35;
+ float br=(texture2D(uB,vW.xz*.05).r-.5)*1.1; diffuseColor.rgb=texture2D(uG,vW.xz*.142).rgb*(1.+br)*vec3(1.22,1.12,1.04); float ed=min(vUv.x,1.-vUv.x); diffuseColor.a=smoothstep(.0,.11,ed+(texture2D(uB,vW.xz*.16).r-.5)*.2); specularStrength=.05+max(0.,diffuseColor.r-.6)*.35;
 #else
- vec2 bu=an.y>.65?vO.xz:(an.x>an.z?vO.zy:vO.xy); float br=(texture2D(uB,bu*.31).r-.5)*.8+(texture2D(uB,bu*.09+.3).r-.5)*.6;
+  vec3 an=abs(normalize(vLN)); vec2 bu=an.y>.65?vO.xz:(an.x>an.z?vO.zy:vO.xy); float br=(texture2D(uB,bu*.31).r-.5)*.8+(texture2D(uB,bu*.09+.3).r-.5)*.6;
  diffuseColor.rgb*=1.+br*mix(1.,.45,vFx.y); diffuseColor.rgb*=mix(.42,1.08,vWN.y*.5+.5);
 #ifdef ANIM
  diffuseColor.rgb*=mix(.5,1.08,smoothstep(.0,1.25,vFx.z));
@@ -97,12 +136,21 @@ ART.paint = (o = {}) => {
  diffuseColor.rgb*=mix(.6,1.04,smoothstep(.0,1.7,vFx.z));
 #endif
 #endif
+#endif
+#endif
+#endif`).replace('#include <normal_fragment_maps>', `#ifdef TEX
+ normal=normalize((viewMatrix*vec4(wn,0.)).xyz);
 #endif`)
       .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
- vec3 vd=normalize(cameraPosition-vW); float fr=pow(1.-max(0.,dot(vd,normalize(vWN))),2.6);
+ vec3 vd=normalize(cameraPosition-vW); float fr=pow(1.-max(0.,dot(vd,wn)),2.6);
 #if !defined(GROUND) && !defined(ROAD)
- vec3 rc=vTeam<-.5?vec3(.30,.50,.68):(vTeam>.5?uRF*.85:uRA*.42+.14); outgoingLight+=rc*fr*(.3+.75*max(0.,vWN.y*.6+.4))*(vTeam<-.5?.5:1.05);
- outgoingLight=mix(outgoingLight,vColor*1.35+.08,vFx.y*(.86+.14*sin(uT*7.+vW.x*3.)));
+ vec3 rc=vTeam<-.5?vec3(.30,.50,.68):(vTeam>.5?uRF*.85:uRA*.42+.14); outgoingLight+=rc*fr*(.3+.75*max(0.,wn.y*.6+.4))*(vTeam<-.5?.5:1.05);
+#if defined(TEX) || defined(BK)
+ { vec3 rf=reflect(-vd,wn); float hz=smoothstep(-.25,.12,rf.y)*smoothstep(.75,.1,rf.y); vec3 sk=vec3(.05,.07,.09)+vec3(1.,.66,.36)*hz*smoothstep(.6,-.8,rf.x)*1.1+vec3(.30,.48,.62)*smoothstep(.2,1.,rf.y)*.75; outgoingLight+=alb*sk*vFx.x*1.15; }
+ outgoingLight=mix(outgoingLight,alb*1.25+.06,glw*(.88+.12*sin(uT*7.+vFx.z*3.)));
+#else
+ outgoingLight=mix(outgoingLight,vColor*1.35+.08,vFx.y*(.86+.14*sin(uT*7.+vFx.z*3.)));
+#endif
 #endif
 #if defined(GROUND) || defined(ROAD)
  float fd=length(vW.xz-uFr.xy)+(texture2D(uB,vW.xz*.07).r-.5)*9., fm=uFr.w*smoothstep(uFr.z,uFr.z-5.,fd); float cr=smoothstep(.56,.64,texture2D(uB,vW.zx*.11).r); outgoingLight=mix(outgoingLight,mix(vec3(.42,.66,.80),vec3(.80,.96,1.),cr),fm*.8)+vec3(.5,.9,1.)*uFr.w*smoothstep(3.,0.,abs(fd-uFr.z))*.7;
@@ -112,20 +160,20 @@ ART.paint = (o = {}) => {
   };
   return m;
 };
-ART.road = () => ART.paint({ road: 1, map: cobble, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+ART.road = () => ART.paint({ road: 1, map: FORGE.tex.road, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo, uWs: U.ws }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
  vec4 q4=vec4(transformed,1.);
 #ifdef USE_INSTANCING
  q4=instanceMatrix*q4;
 #endif
- vW=(modelMatrix*q4).xyz;`); s.fragmentShader = 'varying vec3 vW; uniform sampler2D uFg; uniform float uFo;\n' + s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'float ff=uFo<.5?1.:smoothstep(.15,.8,texture2D(uFg,vW.xz/128.+.5).r); gl_FragColor=vec4(outgoingLight,diffuseColor.a*ff);'); }; return m; };
+ vW=(modelMatrix*q4).xyz;`); s.fragmentShader = 'varying vec3 vW; uniform sampler2D uFg; uniform float uFo, uWs;\n' + s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'float ff=uFo<.5?1.:smoothstep(.15,.8,texture2D(uFg,vW.xz/(128.*uWs)+.5).r); gl_FragColor=vec4(outgoingLight,diffuseColor.a*ff);'); }; return m; };
 Object.assign(ART, { T: { brush, cobble, glow, shock, slash, rune, halo, beam, chev } });
 ART.plane = () => new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
 
 /* ----- mer ----- */
-ART.sea = () => new THREE.ShaderMaterial({ uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo }, vertexShader: 'varying vec3 w; void main(){ w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }', fragmentShader: `varying vec3 w; uniform float uT; uniform sampler2D uB; ${FOGF}
+ART.sea = () => new THREE.ShaderMaterial({ uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uI: { value: ART.isle.t } }, vertexShader: 'varying vec3 w; void main(){ w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }', fragmentShader: `varying vec3 w; uniform float uT; uniform sampler2D uB, uI; ${FOGF}
 float wob(vec2 p){ return sin(p.x*.31+p.y*.17)*.5+sin(p.x*.13-p.y*.29+2.)*.5+sin(p.x*.71+1.)*sin(p.y*.63)*.3; }
-void main(){ vec2 p=w.xz; float e=1.-pow(abs(p.x)/60.,6.)-pow(abs(p.y)/60.,6.)+wob(p*1.4)*.16; float a=texture2D(uB,p*.03+vec2(uT*.008,uT*.005)).r, b=texture2D(uB,p.yx*.071-vec2(uT*.011,-uT*.006)).r; float n=a+b-1.;
+void main(){ vec2 p=w.xz; float e=texture2D(uI,p/(160.*uWs)+.5).r*3.2-2.; e=mix(e,-2.,smoothstep(76.,80.,max(abs(p.x),abs(p.y))/uWs)); float a=texture2D(uB,p*.03+vec2(uT*.008,uT*.005)).r, b=texture2D(uB,p.yx*.071-vec2(uT*.011,-uT*.006)).r; float n=a+b-1.;
  vec3 c=mix(vec3(.018,.075,.105),vec3(.05,.27,.30),smoothstep(-2.2,.1,e)); c*=1.+n*1.7; float gl=smoothstep(.17,.34,n); c+=vec3(1.,.62,.32)*gl*.34*smoothstep(40.,-70.,p.x);
  float f=e+n*.25+sin(uT*.8+wob(p)*2.)*.05; c=mix(c,vec3(.55,.74,.76),(smoothstep(-.32,-.2,f)-smoothstep(-.16,-.06,f))*.6*smoothstep(-.12,.12,n+.05)); float d=length(cameraPosition-w); c=mix(c,vec3(.035,.10,.13),smoothstep(80.,230.,d)); gl_FragColor=vec4(veil(c,w,uB,uT),1.); }` });
 

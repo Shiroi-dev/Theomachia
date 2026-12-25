@@ -4,8 +4,13 @@ La guerre des panthéons : un jeu 3D de stratégie en temps réel pour mobile. F
 
 - `index.html` : page, menus et interface
 - `art.js` : textures, matériau peint, effets, portraits
+- `forge.js`, `forge/` : décor et créatures sculptés, textures peintes
+- `world.js` : générateur de mondes (type, taille, tracé des routes, obstacles)
+- `app.js`, `sw.js`, `manifest.json`, `icons/` : installation sur Android et iPhone, jeu hors ligne
 - `models.js` : personnages, villes, décor
 - `heroes.js` : héros et dieux, caractères et répliques
 - `game.js` : règles et équilibrage (réglages en haut du fichier)
 
-Aucune compilation : ouvre `index.html`, ou active GitHub Pages sur la branche `main`.
+Aucune compilation. Pour jouer sur téléphone : Settings, Pages, branche `main`, puis https://shiroi-dev.github.io/Theomachia/
+
+Bibliothèque : three.js r128 (MIT). Polices : Grenze et Grenze Gotisch (SIL OFL).

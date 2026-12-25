@@ -1,0 +1,40 @@
+// Charge les modèles sculptés (dossier forge/) : géométrie légère + textures cuites depuis la version haute définition.
+const FORGE = { tex: {}, m: {} }; {
+const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 3);
+const img = (src, half) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => { if (!half) return ok(i); const c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => ko(new Error(src)); i.src = src; });
+const tx = (i, rep) => { const t = new THREE.Texture(i); t.flipY = false; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
+FORGE.load = async step => {
+  let n = 0; const all = 12, tick = v => { step(++n / all); return v; }, P = 'forge/';
+  const [meta, bin] = await Promise.all([fetch(P + 'geo.json').then(r => r.json()).then(tick), fetch(P + 'geo.bin').then(r => r.arrayBuffer()).then(tick), ...['A', 'B', 'E'].flatMap(a => ['c', 'n'].map(k => img(P + a + k + '.webp', lowMem).then(i => { FORGE.tex[a + k] = tx(i); }).then(tick))), ...['road', 'grass', 'snow', 'dirt'].map(k => img(P + k + '.webp').then(i => { FORGE.tex[k] = tx(i, true); }).then(tick))]);
+  FORGE.m = meta.m; FORGE.bin = bin;
+};
+const cache = {};
+// lit un modèle : lo = version simplifiée à couleurs par sommet
+FORGE.raw = (name, lo) => {
+  const key = name + (lo ? '~' : ''); if (cache[key]) return cache[key]; const e = FORGE.m[name], L = lo && e.l, h = L || e.h, n = h[0], b = FORGE.bin, q = new Uint16Array(b, h[2], n * 3), pos = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) pos[i] = q[i] / 65535 * e.sc + e.mn[i % 3];
+  const nor = new Int8Array(b, h[4], n * 3), X = new Uint8Array(b, h[5], n * 2), G = new Uint8Array(b, h[6], n), idx = new Uint16Array(b, h[7], h[1]), nr = new Float32Array(n * 3), fx = new Float32Array(n * 3), lm = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) nr[i * 3 + k] = nor[i * 3 + k] / 127; fx[i * 3] = X[i * 2] / 255; fx[i * 3 + 1] = X[i * 2 + 1] / 255; fx[i * 3 + 2] = pos[i * 3 + 1]; lm.set(e.g[G[i]], i * 4); }
+  const r = { n, pos, nor: nr, fx, lm, idx, atlas: e.a }; if (L) { const c = new Uint8Array(b, h[3], n * 3); r.col = Float32Array.from(c, v => v / 255); } else { const u = new Uint16Array(b, h[3], n * 2); r.uv = Float32Array.from(u, v => v / 65535); } return cache[key] = r;
+};
+const mkGeo = r => { const g = new THREE.BufferGeometry(), A = (k, a, s) => a && g.setAttribute(k, new THREE.BufferAttribute(a, s)); A('position', r.pos, 3); A('normal', r.nor, 3); A('fx', r.fx, 3); A('limb', r.lm, 4); A('uv', r.uv, 2); A('color', r.col, 3); A('yaw', r.yaw, 1); g.setIndex(new THREE.BufferAttribute(r.idx, 1)); g.atlas = r.atlas; return g; };
+FORGE.geo = (name, lo) => mkGeo(FORGE.raw(name, lo));
+// assemble plusieurs pièces en un seul objet : [nom, x, y, z, échelle, rotation, étirement vertical]
+FORGE.join = list => {
+  let n = 0, t = 0; for (const p of list) { const r = FORGE.raw(p[0]); n += r.n; t += r.idx.length; } const R = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), fx: new Float32Array(n * 3), lm: new Float32Array(n * 4), uv: new Float32Array(n * 2), yaw: new Float32Array(n), idx: new (n > 65535 ? Uint32Array : Uint16Array)(t), atlas: 'E' }; let o = 0, j = 0;
+  for (const [name, x, y, z, s = 1, a = 0, sy = 1] of list) { const r = FORGE.raw(name), C = Math.cos(a), S = Math.sin(a); for (let i = 0; i < r.n; i++) { const k = (o + i) * 3, X = r.pos[i * 3] * s, Y = r.pos[i * 3 + 1] * s * sy, Z = r.pos[i * 3 + 2] * s; R.pos[k] = x + X * C + Z * S; R.pos[k + 1] = y + Y; R.pos[k + 2] = z - X * S + Z * C; const u = r.nor[i * 3], w = r.nor[i * 3 + 2]; R.nor[k] = u * C + w * S; R.nor[k + 1] = r.nor[i * 3 + 1]; R.nor[k + 2] = -u * S + w * C; R.fx[k] = r.fx[i * 3]; R.fx[k + 1] = r.fx[i * 3 + 1]; R.fx[k + 2] = 3; R.yaw[o + i] = a; const l = r.lm; R.lm[(o + i) * 4] = l[i * 4]; const lx = l[i * 4 + 1] * s, lz = l[i * 4 + 3] * s; R.lm[(o + i) * 4 + 1] = x + lx * C + lz * S; R.lm[(o + i) * 4 + 2] = y + l[i * 4 + 2] * s * sy; R.lm[(o + i) * 4 + 3] = z - lx * S + lz * C; } R.uv.set(r.uv, o * 2); for (let i = 0; i < r.idx.length; i++) R.idx[j + i] = r.idx[i] + o; o += r.n; j += r.idx.length; }
+  return mkGeo(R);
+};
+const mats = {}; FORGE.mat = (atlas, o = {}) => { const k = atlas + JSON.stringify(o); return mats[k] || (mats[k] = ART.paint({ ...o, tex: atlas })); };
+FORGE.lod = (o = {}) => { const k = 'lod' + JSON.stringify(o); return mats[k] || (mats[k] = ART.paint({ ...o, bk: 1 })); };
+FORGE.keep = m => Object.values(mats).includes(m);
+// ville : pièces posées selon le niveau et les quartiers
+FORGE.city = (pan, lvl, cap, ruin, dist = []) => {
+  const p = ruin ? 'r' : pan, L = [], B = (cap ? 1.22 : .95) * (1 + lvl * .05), RR = 5 * (cap ? 1.08 : 1), PI = Math.PI; L.push(['base_' + p, 0, 0, 0, RR / 5 * 1.02]); L.push([ruin ? 'temple_r' : pan === 'g' ? 'temple_g' : 'hall_n', 0, .22, -.2, B * .98]);
+  if (!ruin) for (let i = 0; i < (cap ? 2 : 1); i++) L.push(['keep_' + pan, (i ? -1 : 1) * 2.75 * B, .1, -1.6 * B, (.88 + lvl * .05) * (cap ? 1.12 : .95) * (i ? .84 : 1)]);
+  dist.forEach((k, j) => L.push([k === 2 ? 'd2' + pan : 'd' + k, DPOS[j][0], .24, DPOS[j][1], .98, k === 3 ? Math.atan2(DPOS[j][0], DPOS[j][1]) : 0]));
+  const n = 5 + lvl; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .5, r = 3.72 * (cap ? 1.07 : 1), x = Math.cos(a) * r, z = Math.sin(a) * r; if (dist.some((_, j) => Math.hypot(DPOS[j][0] - x, DPOS[j][1] - z) < 1.5) || (!ruin && z < -.5 && Math.abs(x) > 1.4 && Math.abs(x) < 4.1)) continue; L.push(['house_' + p, x, .22, z, .8 + (i % 3) * .08, PI / 2 - a]); }
+  for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283, b = (i + 1) / 8 * 6.283, s = .95 + lvl * .05; if (!ruin || i % 3) L.push(['rtower_' + p, Math.cos(a) * RR, 0, Math.sin(a) * RR, s * .98, -a]); const x = Math.cos(b) * RR * .93, z = Math.sin(b) * RR * .93; if (i % 2) L.push(['wall_' + p, x, 0, z, RR / 5 * .98, -b, .9 + lvl * .07]); else if (!ruin) L.push(['gate_' + pan, x, 0, z, .92, -b]); }
+  return FORGE.join(L);
+};
+FORGE.flags = (pan, lvl, cap) => { const L = [], RR = 5 * (cap ? 1.08 : 1), s = .95 + lvl * .05, c = pan === 'g' ? '#1f8562' : '#2f7ba0'; for (let i = 1; i < 8; i += 2) { const a = (i + .5) / 8 * 6.283, x = Math.cos(a) * RR, z = Math.sin(a) * RR, y = 4.9 * s; L.push(['c', '#c9963f', x, y - .1, z, .07, 1.2, .07], ...limb(11, [x, y + .2, z], [['d', c, x + .62, y + .2, z, .56, 1.24, .05, 0, 0, -1.57], ['s', '#f0c765', x + .34, y + .2, z, .2, .2, .08]])); } return build(L); };
+}

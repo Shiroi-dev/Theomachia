@@ -512,6 +512,14 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
 .deck em{top:auto;bottom:-4px}
 #ban{background:linear-gradient(90deg,#0c0705f5 82%,#0c070500)!important;border-image:linear-gradient(90deg,#c79a56 70%,#0000) 1!important}
 @media(max-height:720px) and (min-height:481px){#home>p{margin-top:9px!important}#cta .gold,#cta .pl{min-height:70px!important;height:auto!important;padding:7px 10px 9px!important}}
+.tws{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:2px 0 8px}
+.tw{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:84px;min-width:0;padding:7px 3px;border-radius:7px;color:#fff0cc;background:linear-gradient(#3a2c1c,#1c140d);box-shadow:inset 0 0 0 1.5px #8a6a3c;transition:transform .09s,filter .09s}.tw:active{transform:scale(.95);filter:brightness(1.2)}
+.tw b{font:800 18px/1 Grenze,serif;color:#ffe2a0}.tw em{display:flex;align-items:center;gap:2px;font:800 15.5px/1 Grenze,serif;font-style:normal;color:#9dffb8}.tw.no em{color:#ff9a80}.tw.mx em{color:#cdbf9c}.tw.enc em{color:#9fd8ff}.tw small{font:600 13px/1.05 Grenze,serif;color:#cdbf9c;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.tw.vd{background:#0006;box-shadow:inset 0 0 0 1.5px #6b522f}.tw.vd .ic{opacity:.45}.tw.vd b{font-size:26px;line-height:.8;color:#ffcf6a}.tw.on{box-shadow:0 0 0 2px var(--god),0 0 14px -2px var(--god)}
+#sheet header.hv{display:flex!important;align-items:center;gap:8px}#sheet header.hv h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet header.hv button{flex:none}#sheet header .cy{font:800 30px/1 Grenze,serif;color:#ffe2a0;padding:0 0 4px}
+.tus.ici{grid-template-columns:1fr!important}.tus.ici .tu{display:grid!important;grid-template-columns:52px 1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;justify-items:start;text-align:left;min-height:64px;padding:7px 12px 7px 8px}.tus.ici .mdl{grid-row:1/3;width:48px;height:48px}.tus.ici .tu b{align-self:end}.tus.ici .tu>span:nth-of-type(2){grid-column:2;grid-row:2;align-self:start}.tus.ici .tu>span:nth-of-type(3){grid-column:3;grid-row:1/3;justify-self:end}
+@media (min-height:560px){#sheet .tabs.vt{top:var(--hh,-1px)}}
+#tut.cote{grid-template-columns:64px 1fr;top:52px}#tut.cote img{width:64px;min-height:96px}#tut.cote footer{flex-wrap:wrap}
 /* ---------- CHOISIR SON DIEU ---------- */
 .chg{background:radial-gradient(90% 60% at 50% 40%,color-mix(in srgb,var(--vc,#a07c3f) 26%,#0000),#0000 75%),#0a0706;transition:background .4s}
 .chg .bar{margin-bottom:0;min-height:74px}
@@ -558,7 +566,7 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
 </div>
 <script>
 // VER change à chaque mise en ligne (même numéro dans sw.js) : tout le jeu vient alors de la même version.
-const VER = '25', LANG = (() => { try { const l = JSON.parse(localStorage.getItem('pantheons-lang')); if (l) return l; } catch (e) { } return /^fr/i.test(navigator.language || '') ? 'fr' : 'en'; })(), VU = u => /github\.io$|^localhost$|^127\./.test(location.hostname) ? u + '?v=' + VER : u; document.documentElement.lang = LANG;
+const VER = '26', LANG = (() => { try { const l = JSON.parse(localStorage.getItem('pantheons-lang')); if (l) return l; } catch (e) { } return /^fr/i.test(navigator.language || '') ? 'fr' : 'en'; })(), VU = u => /github\.io$|^localhost$|^127\./.test(location.hostname) ? u + '?v=' + VER : u; document.documentElement.lang = LANG;
 const bootKo = e => { // réessaie seul, une fois, sur des mémoires vides ; sinon laisse un bouton
   console.error(e); const L = document.getElementById('load'), again = async () => { try { for (const k of await caches.keys()) await caches.delete(k); } catch (x) { } location.reload(); }; let n = 9; try { n = +sessionStorage.getItem('ko') || 0; sessionStorage.setItem('ko', n + 1); } catch (x) { }
   if (n < 1 && navigator.onLine !== false) return again(); if (!L) return; for (const k of ['forge', 'intro']) { const f = document.getElementById(k); if (f) f.remove(); } const fr = LANG === 'fr'; L.className = 'ko'; L.innerHTML = `<div><p>${fr ? 'Le jeu n\'a pas pu se charger.' : 'The game could not load.'}</p><button class="gold">${fr ? 'Réessayer' : 'Try again'}</button><small></small></div>`; L.querySelector('small').textContent = String(e && e.message || e || '').slice(0, 120); L.querySelector('button').onclick = again;

@@ -130,6 +130,7 @@ function mondeTap(x, y) {
 }
 function mondeAct(a, c, un, btn) {
   const [k, v] = a.split(' '); if (stratAct(k, v)) return; if (k === 'pp') return peopleAct(v, c, btn); if (c > G[un]) return refus(btn, un, c); G[un] -= c; sfx('click', .6);
+  if (k === 'tup' || k === 'tnw') return tourAct(k, v);
   if (k === "dpar") { closeSheet(); deity(v); return; } if (k === "vocs") { const c = G.cities[+v]; look(c.x, c.z); return vocSheet(c); } if (k === "voc") { const [i, w] = v.split('.'); return vocSet(+i, +w); } if (k === "col") { const c = cols()[+v], o = c && (c.u || c); closeSheet(); if (o) cam.to = { x: o.x, z: o.z, d: Math.max(52, Math.min(cam.d, 70)), t: 0 }; return; } if (k === 'see') { const c = G.cities[+v]; closeSheet(); look(c.x, c.z); ring(c.x, c.z, 12, '#ff5a3a'); return; } if (k === 'form') { cur().f = +v; sfx('sword', .7); toast(FORM[+v].n + ' : ' + FORM[+v].t); return openSheet(sheetC); } if (k === 'turn') { closeSheet(); if (G.dz && !G.dz.on) { G.dz.foe = true; G.dz.by = ''; feat('poseidon', 30); toast(DZ[G.dz.k][0] + ' : elle frappera l\'ennemi.'); flash(GODS[G.god].col); } return; }
   if (k === 'go') { closeSheet(); order('att', +v); } if (k === 'ppl') gotoP(v); if (k === 'merge') { const i = G.sel; closeSheet(); dropArmy(i); toast('Les armées sont réunies.'); }
   if (k === 'raise') { closeSheet(); const u = G.U.find(q => q.hid === v && q.s === 0), A = G.army; formArmy(v, [A.x, A.z]); if (u) u.ar = armyOf(v); selArmy(armyOf(v)); save(); } if (k === 'hero') { const i = armyOf(v); closeSheet(); selArmy(i); }

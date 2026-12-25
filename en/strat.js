@@ -2,7 +2,7 @@
 // conseil de guerre avant la partie, difficulté, et un ennemi qui prend du terrain.
 /* ---------- FORCE : un seul nombre pour comparer deux camps ---------- */
 const DIF = [{ n: "Peaceful", t: "To learn the ropes", h: .7, q: .75 }, { n: "Balanced", t: "The intended experience", h: .92, q: .95 }, { n: "Mythic", t: "No mercy", h: 1.3, q: 1.25 }], dif = () => DIF[G.dif ?? 1];
-const dps = u => u.d / u.S.cd * (u.S.ar ? 1.4 + u.S.ar * .3 : 1), fOf = (h, d) => Math.round(Math.sqrt(h * d) / 4), myK = A => (1 + G.up.atk * .25) * mk.f() * (1 + court('brynhild') * .2) * (1 + G.relic * .2) * FORM[A && A.f || 0].at * bonds();
+const dps = u => u.d / u.S.cd * (u.S.ar ? 1.4 + u.S.ar * .3 : 1), fOf = (h, d) => Math.round(Math.sqrt(h * d) / 4), myK = A => (1 + G.up.atk * .25 + rich(0) * .12) * mk.f() * (1 + court('brynhild') * .2) * (1 + G.relic * .2) * FORM[A && A.f || 0].at * bonds();
 const force = (L, k = 1) => { let h = 0, d = 0; for (const u of L) if (u.hp > 0) { h += u.hp; d += dps(u) * k; } return fOf(h, d); }, armyU = i => G.U.filter(u => u.s === 0 && u.ar === i && u.rd < 0 && u.k !== 'dog'), armyF = i => force(armyU(i), myK(G.armies[i]));
 const cityF = c => force(G.U.filter(u => u.s === 1 && u.gd === c.i)) + (c.i === 3 ? 40 : c.i === 4 ? 90 : 0);
 const VERD = [[1.6, "Easy", '#8dffb0'], [1.05, "Doable", '#ffe08a'], [.7, "Risky", '#ffa860'], [0, "Too strong for now", '#ff7a60']], verd = (m, f) => VERD.find(v => m / Math.max(1, f) >= v[0]);

@@ -54,6 +54,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="stage"></div>
 <div id="intro"><div class="is"><b class="rg"></b><img class="hl" src="art/intro1.webp" alt=""><img class="hr" src="art/intro2.webp" alt=""><b class="sw"></b></div><img class="il" src="art/logo.webp" alt="Theomachia"><p class="ip">La guerre des panthéons</p><p class="ig">Touche pour entrer</p><b class="fl"></b></div>
 <div id="load"><div><p id="ldt">Les dieux se réveillent…</p><s><u id="ldb"></u></s></div></div>
+<div id="wait" hidden><img src="art/anneau.webp" alt=""><p id="waitt"></p></div>
 <div id="nom" hidden><div class="pl"><h2>Comment les dieux doivent-ils t'appeler ?</h2><input id="nomi" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ton pseudo" aria-label="Ton pseudo"><button class="gold" id="nomok">C'est mon nom</button></div></div>
 <style>#load{position:fixed;inset:0;z-index:50;background:#0a0d0c;display:grid;place-items:center;text-align:center}#load p{font:800 30px "Grenze Gotisch",serif;color:#f7d793;margin:0 0 16px}#load s{display:block;width:240px;height:10px;background:#000;box-shadow:0 0 0 2px #a07c3f}#load u{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f1f12,#ff8a3c);transition:width .2s}</style>
 <main id="menu">
@@ -68,7 +69,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <ellipse cx="320" cy="190" rx="300" ry="180" fill="url(#mH)"/>
 <image href="art/intro1.webp" x="184" y="-10" width="272" height="272"/><image href="art/intro2.webp" x="184" y="-10" width="272" height="272"/><image href="art/logo.webp" x="0" y="236" width="640" height="190"/></svg></h1><p id="fav">La guerre des panthéons</p>
   <button id="yul" hidden></button><div id="cta"><button class="pl" id="resume" hidden></button><button class="gold" data-go="gods">Jouer</button></div>
-  <nav id="nav"><button class="pl" data-go="gods"><i data-ic="laurel" data-s="44"></i>Dieux</button><button class="pl" data-go="sanc"><i data-ic="temple" data-s="44"></i>Sanctuaire</button><button class="pl" data-go="opts"><i data-ic="gear" data-s="44"></i>Réglages</button></nav><button id="inst" hidden>Installer sur mon téléphone</button><div id="insth" hidden><div class="pl"><h2>Installer le jeu</h2><ol></ol><button class="gold">Compris</button></div></div>
+  <nav id="nav"><button class="pl" data-go="gods"><i data-ic="laurel" data-s="44"></i>Dieux</button><button class="pl" data-go="cards"><i data-ic="scroll" data-s="44"></i>Cartes</button><button class="pl" data-go="sanc"><i data-ic="temple" data-s="44"></i>Temple</button><button class="pl" data-go="opts"><i data-ic="gear" data-s="44"></i>Réglages</button></nav><button id="inst" hidden>Installer sur mon téléphone</button><div id="insth" hidden><div class="pl"><h2>Installer le jeu</h2><ol></ol><button class="gold">Compris</button></div></div>
  </section>
  <section class="scn dk" id="gods" hidden>
   <div class="bar"><button class="pl" data-go="home" aria-label="Retour"><i data-ic="prev" data-s="30"></i></button><h2>Choisis ton dieu</h2><span></span></div>
@@ -77,13 +78,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
    <article class="card"><div class="arch" id="gL"></div><h3>Hel</h3><p>Panthéon nordique, reine des morts</p><div class="fx" id="fL"></div></article>
    <article class="card"><div class="arch" id="gZ"><svg viewBox="0 -12 200 252" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M0 240V206Q50 166 100 176 150 166 200 206V240Z" fill="#2a3042"/><path d="M56 96Q50 40 100 38 150 40 144 96L150 150Q140 214 100 222 60 214 50 150Z" fill="#39425a"/><path d="M68 90Q100 74 132 90V128Q126 150 100 154 74 150 68 128Z" fill="#202739"/><path d="M76 106L94 108 86 114ZM124 106L106 108 114 114Z" fill="#ffe27a"/><path d="M52 74Q100 48 148 74" stroke="#8b7a3e" stroke-width="7" fill="none"/><path d="M168 40L146 96H162L150 146 184 84H166L182 40Z" fill="#ffe27a"/></svg></div><h3>Zeus</h3><p>Panthéon grec, à venir</p><div class="fx"><div class="pl" style="grid-template-columns:1fr">Enchaîner les kills charge la foudre, que tu traces au doigt dans la horde.</div></div></article>
    <article class="card"><div class="arch" id="gO"><svg viewBox="0 -12 200 252" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M0 240V206Q50 166 100 176 150 166 200 206V240Z" fill="#232a2c"/><path d="M60 100V150Q70 216 100 224 130 216 140 150V100Z" fill="#424d50"/><path d="M68 88H132V128Q126 150 100 154 74 150 68 128Z" fill="#1d2426"/><path d="M18 92Q100 62 182 92 140 84 130 66L104 14Q80 30 70 66 60 84 18 92Z" fill="#323c40"/><path d="M106 108L126 104 120 115Z" fill="#8fd8ff"/><path d="M74 100L94 116M94 100L76 116" stroke="#59676b" stroke-width="4"/><path d="M168 130Q150 112 160 100 172 98 178 110L196 106 184 122 188 150Z" fill="#12181a"/></svg></div><h3>Odin</h3><p>Panthéon nordique, à venir</p><div class="fx"><div class="pl" style="grid-template-columns:1fr">Tes morts montent au Valhalla et reviennent plus forts à la vague suivante.</div></div></article>
-  </div><div id="dots"><i></i><i></i><i></i><i></i></div><button class="gold" id="go">Combattre</button>
+  </div><div id="dots"><i></i><i></i><i></i><i></i></div><div id="gos"><button class="pl" id="goc">Campagne</button><button class="gold" id="go">Partie libre</button></div>
  </section>
  <section class="scn dk" id="world" hidden>
   <div class="bar"><button class="pl" data-go="gods" aria-label="Retour"><i data-ic="prev" data-s="30"></i></button><h2>Choisis ton monde</h2><span></span></div>
   <div class="col" id="wcol"><div id="mapf"><canvas id="mapc" width="420" height="420"></canvas><button id="wp" aria-label="Monde précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M16 3L7 12 16 21"/></svg></button><button id="wx" aria-label="Monde suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M8 3L17 12 8 21"/></svg></button><button id="rol">Autre tracé</button></div><h3 id="wn"></h3><p id="wd"></p><p id="wd2"></p><div id="siz" class="seg"><button><b>Normale</b>Traversée en 30 s</button><button><b>Vaste</b>Deux fois plus de terre</button></div><div id="cal" class="seg"><button><b>Serein</b>Tu lances chaque vague</button><button><b>Soutenu</b>45 s entre les vagues</button></div><div id="len" class="seg"><button><b>Escarmouche</b>10 vagues</button><button><b>Épopée</b>20 vagues</button></div></div>
   <button class="gold" id="gw"></button>
  </section>
+ <section class="scn dk" id="cards" hidden><div class="bar"><button class="pl" data-go="home" aria-label="Retour"><i data-ic="prev" data-s="30"></i></button><h2>Collection</h2><span></span></div><div class="col" id="cardl"></div><div id="cardz" hidden></div></section>
+ <section class="scn dk" id="camp" hidden><div class="bar"><button class="pl" data-go="gods" aria-label="Retour"><i data-ic="prev" data-s="30"></i></button><h2>Campagne</h2><span></span></div><div class="col" id="campl"></div></section>
  <section class="scn dk" id="sanc" hidden><div class="bar"><button class="pl" data-go="home" aria-label="Retour"><i data-ic="prev" data-s="30"></i></button><h2>Sanctuaire</h2><span></span></div><div class="col" id="stats"></div></section>
  <section class="scn dk" id="opts" hidden><div class="bar"><button class="pl" data-go="home" aria-label="Retour"><i data-ic="prev" data-s="30"></i></button><h2>Réglages</h2><span></span></div><div class="col" id="optl"></div></section>
 </main>
@@ -251,6 +254,21 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
 #tst{background:linear-gradient(90deg,#0000,#0c0705f0 18% 82%,#0000);color:var(--os);border-image:linear-gradient(90deg,#0000,#a07c44 30% 70%,#0000) 1;border-width:1px 0;border-style:solid}
 #notes{transition:top .35s}#hud:has(#say:not(.off)) #notes{top:calc(env(safe-area-inset-top,0px) + 200px)}@media(max-height:480px){#hud:has(#say:not(.off)) #notes{top:60px}}
 #intro{background:radial-gradient(circle at 20% 45%,#0b3a29d9,#0000 52%),radial-gradient(circle at 80% 45%,#0e3450d9,#0000 52%),radial-gradient(circle at 50% 45%,#0000 30%,#040303e6 85%),url(art/k_cuir.webp) 0 0/112px,#050506}
+/* monde */
+#wait{position:fixed;inset:0;z-index:55;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(circle at 50% 45%,#0a0706c0,#050303 75%),var(--cu)}#wait img{width:120px}#wait p{margin:0;font:800 25px "Grenze Gotisch",serif;color:var(--os)}
+.nt.new~.nt.new~.nt span{opacity:0!important}#hud:has(#sheet:not([hidden])) #notes{opacity:0;pointer-events:none}#hud:has(#sheet:not([hidden])) #arms{display:none}
+#nav{grid-template-columns:repeat(4,1fr);gap:6px}#nav .pl{font-size:16px!important}#gos{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;width:min(100%,400px);align-self:center;flex:none}#gos #go{width:auto;padding:14px 8px;font-size:23px}#goc{border:1px solid #0000;border-image:var(--rb)/10px round;border-radius:6px;background:var(--em),linear-gradient(#9a7a50,var(--br) 60%,#33261a);background-blend-mode:multiply;font:800 21px "Grenze Gotisch",serif;color:var(--os)}
+#arms{position:absolute;left:calc(env(safe-area-inset-left,0px) + 6px);top:calc(env(safe-area-inset-top,0px) + 202px);display:grid;gap:7px;z-index:1}#arms button{position:relative;width:56px;height:56px;border-radius:50%;background:#120c08;filter:brightness(.72)}#arms img{position:absolute;left:12%;top:12%;width:76%;height:76%;border-radius:50%;object-fit:cover;object-position:50% 14%}#arms button::after{content:"";position:absolute;inset:0;background:url(art/anneau.webp) center/100% 100%}#arms .on{filter:none;box-shadow:0 0 16px 1px var(--god)}#arms b{position:absolute;right:-5px;bottom:-3px;z-index:1;min-width:23px;padding:0 5px;border-radius:5px;background:#120a05;box-shadow:0 0 0 1.5px #8a6a3c;color:var(--os);font:800 15px/21px Grenze,serif;text-align:center}
+#mapb{position:absolute;left:calc(env(safe-area-inset-left,0px) + 6px);top:calc(env(safe-area-inset-top,0px) + 64px);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 3px 6px #000)}#say{margin-left:64px!important;margin-right:8px!important}
+#goal{position:absolute;left:64px;top:calc(env(safe-area-inset-top,0px) + 74px);max-width:62vw;padding:6px 14px;font-weight:800;font-size:16px;line-height:1.1;color:var(--os);background:linear-gradient(90deg,#0c0705e0 80%,#0000);border-left:2px solid #8a6a3c}#hud:has(#say:not(.off)) #goal{display:none}
+#wmap{position:absolute;inset:0;z-index:7;pointer-events:auto;display:grid;place-items:center;padding:16px;background:#060404e6}#wmap>div{width:min(100%,72vh,560px);text-align:center}#wmap h2{font-size:32px;margin-bottom:10px}#wmap p{color:var(--dim);font-size:17px;line-height:1.2;margin:12px 0 0}.wf{position:relative;padding:15px;background:#1b1512;box-shadow:0 14px 40px #000}.wf::after{content:"";position:absolute;inset:0;border:1px solid #0000;border-image:var(--rp)/19px round;pointer-events:none}#wmc{display:block;width:100%;filter:sepia(.3)}
+.lb.wand,.lb.mev{display:flex;align-items:center;gap:5px;font:800 17px "Grenze Gotisch",serif;color:#fff3cf}.lb.wand img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 14%;box-shadow:0 0 0 2px #d8b06a,0 0 0 3.5px #120a05,0 0 12px #ffd98a}.lb.army.off{opacity:.8;filter:saturate(.5) brightness(.85)}
+.ppl{display:flex;gap:12px;align-items:center;padding:4px 2px}.ppl b{display:block;font:800 25px/1 "Grenze Gotisch",serif;color:var(--h)}.ppl small{display:inline-block;margin-right:12px;font-size:16px;font-weight:700;color:var(--dim)}#sheet .qt{font-size:19px;line-height:1.2;color:var(--ink);margin:6px 2px 10px}.rel{display:grid;grid-template-columns:auto 1fr 34px;gap:7px 9px;align-items:center;font-weight:800;font-size:16px;margin-bottom:10px}.rel s{height:10px;background:#0a0604;border-radius:3px;box-shadow:0 0 0 1.5px #120a05,0 0 0 3px #8a6a3c}.rel u{display:block;height:100%;background:var(--god);border-radius:2px}.rel u.ng{background:#ff7a5a}.rel u.fo{background:#ff7a3a}.rel i{font-style:normal;text-align:right}
+.way.bad u{background:var(--em),#ff5a3a;background-blend-mode:multiply}.way.bad b{color:#ffb8a0}.dp small strong{font-weight:800}
+#cardl>p,#campl>p{margin:0 2px}.arcs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.arcs>*{position:relative;aspect-ratio:3/5;border-radius:5px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:16px;line-height:1.1;color:var(--dim)}.arcs .free,.arcs .lock{padding:8px;background:var(--em),#33271b;background-blend-mode:multiply;box-shadow:inset 0 0 0 2px #120a05,inset 0 0 0 4px #8a6a3c}.arcs .lock{opacity:.55}.arcs img{width:100%;height:100%;border-radius:5px;box-shadow:0 0 18px #ffb34766}.arcs small{position:absolute;left:0;right:0;bottom:0;padding:16px 5px 6px;font-size:14px;color:#fff3cf;background:linear-gradient(#0000,#0c0705f5 45%)}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:6px}.deck button{position:relative;aspect-ratio:3/5}.deck img{width:100%;height:100%;border-radius:4px;box-shadow:0 4px 10px #000a}.deck .s1 img{filter:grayscale(.85) brightness(.6)}.deck .s0 img{filter:brightness(.55)}.deck i{position:absolute;left:0;right:0;bottom:6%;font:800 13px/1.5 Grenze,serif;color:#fff0cc;background:#7e1a0ee0}.deck .v{background:#120a05d0;color:var(--dim)}
+#cardz{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:#060404f2}#cardz .cd{height:min(66vh,130vw)}.zt{display:grid;gap:6px;text-align:center;width:min(100%,340px)}.zt b{font:800 30px/1 "Grenze Gotisch",serif;color:var(--os)}.zt span{font-size:19px;line-height:1.15}#campl .it2 em{font-size:20px}
+@media(max-height:480px){#arms{top:60px;left:64px;grid-auto-flow:column}#mapb{top:56px}#goal{top:auto;bottom:130px;left:6px}#cardz{flex-direction:row}#cardz .cd{height:86vh}}
 /* fiches et dialogues */
 #sheet{border-top:0!important;border-image:none!important;background:linear-gradient(#0000,#0008),var(--cu);box-shadow:0 -18px 50px #000d}
 #sheet header{padding-top:17px;background:var(--tr),linear-gradient(#0003,#0009),var(--cu);border-bottom:1px solid #8a6a3c}#sheet h3{color:var(--os)}#sheet h3::after{background:linear-gradient(90deg,#8a6a3c,#0000)}
@@ -276,13 +294,13 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
   <div id="tst"></div>
   <div id="say" class="pl off"><span id="face"></span><span id="txt"></span></div>
   <div id="frz" hidden>Temps figé. Survole, bâtis, donne tes ordres.</div><div id="combo"></div><div id="hint" hidden></div>
-  <div id="notes"></div>
+  <div id="notes"></div><div id="arms"></div><button id="mapb" aria-label="Carte du monde"><i data-ic="compass" data-s="42"></i></button><div id="goal" hidden></div>
   <div id="bot">
    <div id="advw"><button id="adv"></button><button id="wave"><i data-ic="horn" data-s="40"></i><span id="wt"></span><u></u></button></div>
    <div id="row"><div id="ord"><button class="o" data-o="att"><i data-ic="att" data-s="38"></i>Attaque</button><button class="o" data-o="hold"><i data-ic="hold" data-s="38"></i>Tenir</button><button class="o" data-o="back"><i data-ic="back" data-s="38"></i>Repli</button><button class="o" id="tmp"><i data-ic="crown" data-s="38"></i>Royaume<b id="bdg" hidden></b></button></div>
    <div id="pw"><div><button class="p" id="p0"></button><div class="pc" id="c0"></div></div><div><button class="p" id="p1"></button><div class="pc" id="c1"></div></div></div></div>
   </div>
-  <section id="sheet" hidden></section>
+  <section id="sheet" hidden></section><div id="wmap" hidden><div><h2 id="wmn"></h2><div class="wf"><canvas id="wmc" width="720" height="720"></canvas></div><p>Touche un endroit pour t'y rendre. Les points blancs sont des héros, les violets des événements.</p></div></div>
   <div id="spot" hidden></div><div id="tut" hidden></div>
  </div>
  <div id="end" hidden></div>
@@ -292,11 +310,11 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
 <script src="three.min.js"></script>
 <script src="art.js"></script>
 <script src="forge.js"></script>
-<script src="world.js"></script>
+<script src="regions.js"></script><script src="world.js"></script>
 <script src="models.js"></script>
 <script src="heroes.js"></script>
 <script src="kit.js"></script>
 <script src="game.js"></script>
-<script src="ux.js"></script>
+<script src="voix.js"></script><script src="ux.js"></script><script src="monde.js"></script>
 <script src="app.js"></script>
 </body></html>

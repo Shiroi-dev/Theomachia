@@ -30,7 +30,7 @@ function parole(L, o = {}) {
   const next = () => { if (i >= 0 && !full) { clearInterval(scnT); p.textContent = show.t; full = 1; return; } if (++i >= L.length) return end(); show(); };
   scn = { next, end }; e.onclick = v => { sfx('click', .3); if (v.target.closest('button')) return end(); next(); }; next();
 }
-function campIntro() { if (!CAMP || !G || G.over) return; parole(HIST[CAMP.god][CAMP.k], { ti: CAMP.n, st: `Chapitre ${CAMP.k + 1}`, fin: () => { banner('Objectif', CAMP.goal.t, 'laurel'); } }); }
+function campIntro() { if (!CAMP || !G || G.over) return; parole(HIST[CAMP.god][CAMP.k], { ti: CAMP.n, st: `Chapitre ${CAMP.k + 1}`, fin: () => { banner('Objectif', CAMP.goal.t, 'laurel'); if (!store.get('tuto')) setTimeout(() => G && !G.over && !G.demo && !TUT && tutStart(), 900); } }); }
 /* ---------- OUVERTURE en trois plans : la capitale, le héros qui en sort, puis la route devant lui ---------- */
 let cine = null; const C1 = 2.8, C2 = 7, C3 = 9.4;
 function depart() {

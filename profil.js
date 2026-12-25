@@ -18,7 +18,7 @@ const avBtns = L => L.map(k => `<button data-av="${k}" class="${PROF.ic === k ? 
 const nomPick = () => { $('noma').innerHTML = avBtns(AV0); $('nomp').innerHTML = panBtns(); };
 function profPage() {
   PROF.neu = 0; const P = PANS[PROF.pan], [l, x, m] = lvOf(PROF.xp[PROF.pan]), r = rankN(l), h = 24 - new Date().getHours(), jw = 7 - (dayN() + 3) % 7;
-  const list = ([S, L, xp, f]) => S.q.map((i, j) => { const [, max, t] = L[i], p = S.p[j], ok = p >= max; return `<div class="qs ${ok ? 'ok' : ''}"><b>${t}</b><em>${ok ? 'Fait' : `+${xp}`}</em><s><u style="width:${p / max * 100}%"></u></s><i>${p}/${max}</i></div>`; }).join(''), [D, Wk] = quests();
+  const list = ([S, L, xp, f]) => S.q.map((i, j) => { const [, max, t] = L[i], p = S.p[j], ok = p >= max; return `<div class="qs ${ok ? 'ok' : ''}"><b>${t}</b><em>${ok ? 'Fait' : `${ic('laurel', 22)}+${xp} ${ic('star', 22)}+${f}`}</em><s><u style="width:${p / max * 100}%"></u></s><i>${p}/${max}</i></div>`; }).join(''), [D, Wk] = quests();
   $('profl').innerHTML = `<div class="pfh" style="--h:${P.col}">${avH(PROF.ic, l)}<h3>${esc(store.get('nom') || 'Champion')}</h3><span>${P.r[r]}</span><small>Niveau ${l}. ${x}/${m} d'expérience</small><div class="xp"><u style="width:${x / m * 100}%"></u></div></div>
   <h3>Ton panthéon</h3><div class="pns">${panBtns()}</div><p>L'expérience va au panthéon choisi. Tu peux en changer quand tu veux, chacun garde ses échelons.</p>
   <h3>Quêtes du jour<small>encore ${h} h</small></h3>${list(D)}<h3>Quêtes de la semaine<small>encore ${jw} jour${jw > 1 ? 's' : ''}</small></h3>${list(Wk)}

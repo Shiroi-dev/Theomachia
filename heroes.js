@@ -14,6 +14,15 @@ const HEROES = {
   skadi: { n: 'Skadi', pan: 'n', col: '#a8ecff', trait: "Froide, curieuse, s'ennuie des flatteurs", bonus: 'Ennemis 10 % plus lents', aff: { hon: 14, or: -12, peur: -8, ruse: 42 },
     hi: "Je suivais ta trace dans la neige. Tu laisses beaucoup de corps derrière toi.", ok: ['Tiens. Une piste intéressante.', "Tu as remarqué. Presque personne ne remarque."], ko: ['Tu fais du bruit. Le gibier s\'enfuit.', 'Ennuyeux.'], yes: "Je chasse avec toi cet hiver. On verra pour le suivant.", no: 'Cours. Je te laisse un peu d\'avance.' }
 };
+// Ce que chaque héros pense de chaque dieu, d'après sa légende : conviction de départ, et pourquoi.
+const LOYAL = {
+  ulysse: { hades: [8, 'Il est déjà descendu chez toi, et il en est revenu.'], hel: [-10, 'Il se méfie des dieux qu\'il ne connaît pas.'] },
+  medee: { hades: [16, 'Prêtresse d\'Hécate, elle connaît déjà tes portes.'], hel: [6, 'Une reine que tous craignent. Elle comprend.'] },
+  ajax: { hades: [4, 'Il s\'est donné la mort par honneur. Il hait Ulysse.'], hel: [-8, 'Il ne sert pas une étrangère sans combat.'] },
+  brynhild: { hades: [-12, 'Une valkyrie ne plie pas devant un dieu du sud.'], hel: [24, 'Elle a chevauché jusqu\'à Hel pour retrouver Sigurd.'] },
+  hogni: { hades: [10, 'Loin des siens, seul l\'or compte.'], hel: [-26, 'Il a comploté la mort de Sigurd. Sigurd est ici.'] },
+  skadi: { hades: [-6, 'Loin de la neige, elle s\'ennuie vite.'], hel: [10, 'L\'hiver reconnaît l\'hiver.'] }
+};
 const ARGS = { hon: ["Parler d'honneur", 'Jurer de protéger les siens'], or: ['Offrir 80 or', "Poser la bourse sur la table"], peur: ['Montrer ta puissance', 'Rappeler tes victoires'], ruse: ['Jouer au plus fin', 'Retourner sa logique'], dieu: ['Faire trembler le ciel', 'Coûte de la puissance divine'] };
 Object.assign(MODELS, {
   ulysse: () => man({ skin: '#c08a66', cloth: '#3d3324', plate: '#8a6a3a', trim: '#1c5f49', cape: '#6a2a20', H: [['s', '#3a2618', 0, 1.72, -.06, .68, .56, .66], ['b', '#3a2618', 0, 1.36, .2, .5, .34, .3], ['b', '#c08a66', 0, 1.6, .33, .11, .18, .12], ['b', '#120c08', -.13, 1.66, .31, .1, .06, .05], ['b', '#120c08', .13, 1.66, .31, .1, .06, .05], ['b', '#e0b050', 0, 1.8, .02, .7, .08, .68], ['d', '#5d7a3a', -.3, 1.9, .16, .14, .3, .06, 0, 0, .6], ['d', '#5d7a3a', .3, 1.9, .16, .14, .3, .06, 0, 0, -.6]], L: [['b', '#4b3220', -.72, 1.3, .32, .12, 1, .14, .35], ['b', '#4b3220', -.72, .5, .32, .12, 1, .14, -.35], ['b', '#e0b050', -.72, .9, .48, .16, .3, .18]], R: [['d', '#cfdce2', .68, 1.3, .6, .22, 1.2, .08, .6], ['b', '#c9963f', .68, .86, .3, .34, .1, .14, .6]] }),

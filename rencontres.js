@@ -1,7 +1,7 @@
 // Les gens que tu croises : une fiche rangée, que tu complètes en leur parlant. Et les gains qui volent jusqu'à leur place.
 /* ---------- CE QUE TU SAIS D'EUX : gardé d'une partie à l'autre ---------- */
 const CN = () => store.get('connu') || {}, cnOf = h => ({ v: 0, t: 0, a: [], ...(CN()[h] || {}) }), cnSet = (h, f) => { const o = CN(), c = cnOf(h); f(c); o[h] = c; store.set('connu', o); }, traits = h => HEROES[h].trait.split(',').map(t => t.trim()).map(t => t[0].toUpperCase() + t.slice(1));
-const gout = g => g >= 30 ? ['Il adore', '#8dffb0'] : g > 10 ? ['Il apprécie', '#c8f0a0'] : g >= 0 ? ['Peu d\'effet', '#e8dcb8'] : ['Il déteste', '#ff8a70'], goutF = (h, k) => 'medee circe brynhild skadi'.includes(h) ? gout(HEROES[h].aff[k])[0].replace('Il ', 'Elle ') : gout(HEROES[h].aff[k])[0];
+const gout = g => g >= 30 ? ['Il adore', '#8dffb0'] : g > 10 ? ['Il apprécie', '#c8f0a0'] : g >= 0 ? ['Peu d\'effet', '#e8dcb8'] : ['Il déteste', '#ff8a70'], goutF = (h, k) => FEM.includes(h) ? gout(HEROES[h].aff[k])[0].replace('Il ', 'Elle ') : gout(HEROES[h].aff[k])[0];
 const secret = (n, t) => `<span class="sc">${t}</span>`.repeat(Math.max(0, n));
 function fiche(h, foe, md, why) {
   const c = cnOf(h), T = traits(h), tie = tieT(h), ln = (i, t, b) => `<li>${ic(i, 22)}<b>${t}</b><span>${b}</span></li>`;

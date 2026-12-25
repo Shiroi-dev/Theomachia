@@ -50,6 +50,7 @@ function bavarder(h, q, sub) {
   dipG(h, { ...base, sub: sub || (H ? `<span style="color:${loyT(h)[2]}">${gG(h, loyT(h)[1])}</span>` : "At your side from the start"), q: q || (H ? hv(h, 'ok')[1] : PARLE[h][0]), ch: [
     { n: "And you, how are you?", i: 'coeur', t: tk ? "You have just talked about it" : H ? "He opens up, his loyalty may rise" : "He opens up", off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], "He opens up"); } },
     { n: "Tell me about you", i: 'bulle', t: nv ? "His fighting, his needs, his fears" : "You know all there is to know", f: () => deLui(h) },
+    { n: "What do you think of this war?", i: 'att', t: (G.tg || {})[h] === G.wave ? '' : "A view, and some advice", f: () => parleG(h) },
     ...L.length ? [{ n: "Tell me about the others", i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: "Later", main: 1, f: undip }] });
 }
 /* ---------- LUI : plus il te fait confiance, plus il en dit. Et ce que tu sais de lui sert ---------- */

@@ -28,7 +28,6 @@ function dzTell(d) { const I = DZI[d.k]; note({ ic: I.ic, t: `${DZ[d.k][0]} ${d.
 function dzSheet(d) { const I = DZI[d.k]; if (d.x !== undefined) look(d.x, d.z); openSheet({ t: '~', ic: I.ic, ti: DZ[d.k][0], h: () => `<div class="inf"><b>Origine</b><span>${dzBy(d)}</span><b>Effet</b><span>${I.fx}</span><b>Touche</b><span>${d.foe ? 'Surtout les troupes ennemies' : 'Tes troupes et celles de l\'ennemi'}</span><b>Conseil</b><span>${I.do}</span></div>` + (!d.on && !d.foe ? item('Détourner sur l\'ennemi', 'Ta puissance divine la pousse vers lui', divC(), '~turn', razeU()) : '') }); }
 /* ---------- CHRONIQUE ---------- */
 function log(i, t, img, id = 0) { if (!G || G.demo) return; (G.log = G.log || []).unshift([i, t, G.wave, img || '', id ? 0 : 1, id]); if (G.log.length > 60) G.log.pop(); }
-const logRows = () => jrnH();
 /* ---------- BULLES D'AIDE SUR LES RESSOURCES ---------- */
 const incOf = c => (.12 * c.l + mkGold(c)) * mk.t();
 function resSheet(k) {

@@ -1,6 +1,6 @@
 // Profil de divinité : une icône, un panthéon, des échelons, et des quêtes du jour et de la semaine.
 const PANS = { g: { n: "Olympus", col: '#ffcf6a', t: "The Greek gods", r: ["Mortal", "Initiate of Eleusis", 'Hoplite', "Argonaut", 'Oracle', "Hero", "Demigod", 'Titan', "Olympian", 'Primordial'] }, n: { n: 'Asgard', col: '#a8e0ff', t: "The Norse gods", r: ["Mortal", 'Karl', "Skald", "Berserker", 'Jarl', 'Einheri', "Warden of Yggdrasil", "Álfr", "Áss", "Norn"] } };
-const AV0 = ['hades', 'hel', 'ulysse', 'brynhild', 'ajax', 'skadi'], RSTEP = 3; // un titre tous les trois niveaux
+const AV0 = ['hades', 'hel', 'achille', 'sigurd', 'ulysse', 'brynhild', 'ajax', 'skadi'], RSTEP = 3; // un titre tous les trois niveaux
 const PROF = { ic: 'hades', pan: 'g', xp: { g: 0, n: 0 }, ...(store.get('prof') || {}) }, profSave = () => store.set('prof', PROF);
 const lvNeed = l => 80 + l * 30, lvOf = x => { let l = 1; while (x >= lvNeed(l)) { x -= lvNeed(l); l++; } return [l, x, lvNeed(l)]; }, rankN = l => Math.min(9, Math.floor((l - 1) / RSTEP)), avOk = k => AV0.includes(k) || cards()[k] === 2;
 const avH = (k, l) => `<span class="av"${l >= 19 ? ' style="--rf:hue-rotate(150deg) brightness(1.25)"' : ''}><img src="${ART.portrait[k]}" alt="">${l ? `<b>${l}</b>` : ''}</span>`;

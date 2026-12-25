@@ -50,7 +50,7 @@ function royAct(k, v) {
 /* ---------- PROFIL SUR L'ACCUEIL ---------- */
 function profUI() {
   const [l, x, m] = lvOf(PROF.xp[PROF.pan]), P = PANS[PROF.pan], b = $('pfb'); b.hidden = !store.get('nom'); b.style.setProperty('--h', P.col);
-  b.innerHTML = `${avH(PROF.ic)}<b class="pn">${esc(store.get('nom') || '')}${PROF.neu ? '<i></i>' : ''}</b><span class="pti">${P.r[rankN(l)]}</span><em>${P.n}</em><div class="px"><s><u style="width:${x / m * 100}%"></u></s><small>${x}/${m}</small></div><strong class="pl2"><small>Niv.</small>${l}</strong>`;
+b.innerHTML = `<span class="pav">${avH(PROF.ic)}<strong>${l}</strong></span><b class="pn">${esc(store.get('nom') || '')}${PROF.neu ? '<i></i>' : ''}</b><em>${P.r[rankN(l)]}, ${P.n}</em><s class="px"><u style="width:${x / m * 100}%"></u></s>`;
 }
 /* ---------- CE QUE TU GAGNES, EN GRAND ---------- */
 // L : [icône ou image, titre, explication] ; vers : le bouton du menu où ça se range

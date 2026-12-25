@@ -52,7 +52,7 @@ function mainsDraw(T) { if (!mainI) return; mainI.count = 0; const m = G.main; i
 /* les pouvoirs gagnés, au-dessus de la barre */
 $('pwx').onclick = e => { const b = e.target.closest('button'); if (b) armPw(+b.dataset.i); };
 function pwxUI() {
-  const P = GODS[G.god].pw, L = [4, 3, 2].filter(ouvert), h = L.map(i => `<button class="p" data-i="${i}" aria-label="${P[i].n}"><u></u>${ic(PWI[G.god][i], 40)}</button><div class="pc"></div>`).join(''), e = $('pwx'); if (e.v !== h) { e.v = h; e.innerHTML = h; }
+  const P = GODS[G.god].pw, L = [4, 3, 2].filter(ouvert), h = L.map(i => `<button class="p" data-i="${i}" aria-label="${P[i].n}"><u></u>${ic(PWI[G.god][i], 40)}</button><div class="pc" data-n="${PWC[G.god][i]}"></div>`).join(''), e = $('pwx'); if (e.v !== h) { e.v = h; e.innerHTML = h; }
   L.forEach((i, j) => { const b = e.children[j * 2], p = P[i], t = Math.max(0, G.cd[i] || 0), k = Math.min(p.cost ? G.souls / p.cost : 1, 1 - t / p.cd); b.className = 'p' + (ready(i) ? ' rdy' : '') + (G.arm === i ? ' arm' : ''); b.firstChild.style.height = cl(k, 0, 1) * 100 + '%'; const c = t > 0 ? Math.ceil(t) + ' s' : p.cost || ''; if (b.nextSibling.textContent !== String(c)) b.nextSibling.textContent = c; });
 }
 /* ---------- LES TROUPES D'UNE VILLE : on comprend d'abord, on règle ensuite ---------- */

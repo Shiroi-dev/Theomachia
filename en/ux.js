@@ -8,8 +8,8 @@ function note(o) {
   nQ.push([o, id]); if (nQ.length > 4) nQ.splice(0, nQ.length - 4); if (!nT) nNext(); jrnUI();
 }
 // la barre du haut : toujours la dernière nouvelle. Un appui ouvre l'historique
-let nbT = 0; const nbH = (o, k) => { const e = $('nbar'), n = nNew(); e.className = k; e.innerHTML = `${o.img ? `<img src="${o.img}" alt="">` : ic(o.ic || 'compass', 28)}<span>${teinte(esc(o.t))}</span><em>${ic('scroll', 24)}<b>${n ? n > 9 ? '9+' : n : ''}</b></em>`; };
-const nbRepos = () => { const l = (G.log || [])[0]; nbH(l ? { ic: l[0], t: l[1], img: l[3] } : { ic: 'scroll', t: "All is calm" }, ''); };
+let nbT = 0; const nbH = (o, k) => { const e = $('nbar'), n = nNew(); e.className = k + ' ouv'; e.innerHTML = `${o.img ? `<img src="${o.img}" alt="">` : ic(o.ic || 'compass', 28)}<span>${teinte(esc(o.t))}</span><em>${ic('scroll', 24)}<b>${n ? n > 9 ? '9+' : n : ''}</b></em>`; };
+const nbRepos = () => { const e = $('nbar'), o = e.classList.contains('ouv'); if (!e.firstChild) nbH({ ic: 'scroll', t: '' }, ''); e.className = o ? 'fini' : ''; }; // repliée : un parchemin, et le nombre de nouvelles non lues
 function nNext() { clearTimeout(nT); nT = 0; if (!G || G.demo) return; const q = nQ.shift(); if (!q) return nbRepos(); const [o] = q, imp = o.talk || o.big || /attaqu|s'empare|assiège|marchera|rival|trahi|perdu|alliance|rompue|guerre|seizes|attacks|march|war|lost|betray/i.test(o.t); nbH(o, imp ? 'big' : ''); void $('nbar').offsetWidth; $('nbar').classList.add('neuf'); if (imp) buzz([30, 40, 30]); else buzz(12); sfx('notif', .45); nT = setTimeout(nNext, imp ? 4200 : nQ.length ? 1700 : 3000); }
 function nbDit(t) { if (!G || G.demo) return; clearTimeout(nT); nbH({ ic: 'bulle', t }, 'dit'); nT = setTimeout(nNext, 2600); }
 // ouvrir une nouvelle : elle est lue, et elle mène à son lieu ou à son dialogue tant que c'est possible

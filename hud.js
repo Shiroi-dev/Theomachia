@@ -20,7 +20,7 @@ function goalUI() {
 }
 $('goal').onclick = () => { if (!G || G.over || G.pause) return; sfx('open', .4); if ($('goal').classList.contains('pli')) return gbFold(false); objSheet(); };
 { let x0 = 0; $('goal').addEventListener('pointerdown', e => { x0 = e.clientX; }); $('goal').addEventListener('pointerup', e => { if (x0 - e.clientX > 34) { gbFold(true); e.stopPropagation(); } }); }
-let hudT = 0; function hudStep(rd) { if (!G || G.demo) return; duelStep(rd); vifStep(rd); urgStep(rd); if ((hudT -= rd) > 0) return; hudT = .25; goalUI(); { const n = G.armies.length, b = $('armt'), c = G.armies.some(a => a.fight); b.classList.toggle('cb', c); b.classList.toggle('dit', aDire().length > 0); const t = n > 1 ? n : ''; if (b.lastElementChild.textContent !== String(t)) b.lastElementChild.textContent = t; } if ($('armd').classList.contains('on')) { if (G.over || sheetC) armOpen(false); else armdUI(); } }
+let hudT = 0; function hudStep(rd) { if (!G || G.demo) return; duelStep(rd); vifStep(rd); urgStep(rd); if ((hudT -= rd) > 0) return; hudT = .25; ecranStep(); goalUI(); { const n = G.armies.length, b = $('armt'), c = G.armies.some(a => a.fight); b.classList.toggle('cb', c); b.classList.toggle('dit', aDire().length > 0); const t = n > 1 ? n : ''; if (b.lastElementChild.textContent !== String(t)) b.lastElementChild.textContent = t; } if ($('armd').classList.contains('on')) { if (G.over || sheetC) armOpen(false); else armdUI(); } }
 $('frz').onclick = () => $('tp').onclick();
 /* ---------- UNE FICHE OUVERTE VIT : on ne remplace que ce qui a changé ---------- */
 function vif(e, h) {

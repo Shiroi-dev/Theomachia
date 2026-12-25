@@ -26,15 +26,19 @@ FORGE.join = list => {
 };
 const mats = {}; FORGE.mat = (atlas, o = {}) => { const k = atlas + JSON.stringify(o); return mats[k] || (mats[k] = ART.paint({ ...o, tex: atlas })); };
 FORGE.lod = (o = {}) => { const k = 'lod' + JSON.stringify(o); return mats[k] || (mats[k] = ART.paint({ ...o, bk: 1 })); };
+FORGE.ink = anim => { const k = 'ink' + (anim ? 1 : 0); return mats[k] || (mats[k] = ART.ink(anim)); };
+// ajoute le contour à l'encre à un objet posé
+FORGE.inked = m => { const h = new THREE.Mesh(m.geometry, FORGE.ink()); h.ink = 1; m.add(h); return m; };
+const medT = {}; FORGE.medal = (pan, dark) => { const k = pan === 'g' ? 'g' : 'n', t = medT[k] || (medT[k] = new THREE.TextureLoader().load('art/med_' + k + '.webp')); t.anisotropy = 4; return ART.decal(t, dark); };
 FORGE.keep = m => Object.values(mats).includes(m);
 // ville : pièces posées selon le niveau et les quartiers
 FORGE.city = (pan, lvl, cap, ruin, dist = []) => {
-  const p = ruin ? 'r' : pan, L = [], B = (cap ? 1.22 : .95) * (1 + lvl * .05), RR = 5 * (cap ? 1.08 : 1), PI = Math.PI; L.push(['base_' + p, 0, 0, 0, RR / 5 * 1.02]); L.push([ruin ? 'temple_r' : pan === 'g' ? 'temple_g' : 'hall_n', 0, .22, -.2, B * .98]);
+  const p = ruin ? 'r' : pan, L = [], B = (cap ? 1.22 : .95) * (1 + lvl * .05), RR = 5 * (cap ? 1.08 : 1), PI = Math.PI; L.push(['base_' + p, 0, 0, 0, RR / 5 * 1.02]); L.push([ruin ? 'temple_r' : pan === 'n' ? 'hall_n' : 'temple_' + pan, 0, .22, -.2, B * .98]);
   if (!ruin) for (let i = 0; i < (cap ? 2 : 1); i++) L.push(['keep_' + pan, (i ? -1 : 1) * 2.75 * B, .1, -1.6 * B, (.88 + lvl * .05) * (cap ? 1.12 : .95) * (i ? .84 : 1)]);
-  dist.forEach((k, j) => L.push([k === 2 ? 'd2' + pan : 'd' + k, DPOS[j][0], .24, DPOS[j][1], .98, k === 3 ? Math.atan2(DPOS[j][0], DPOS[j][1]) : 0]));
+  const pt = pan === 'j' ? 'n' : pan; dist.forEach((k, j) => L.push([k === 2 ? 'd2' + pan : k < 4 ? 'd' + k : { 4: 'mill', 5: 'tow1' + pt, 6: 'camp', 7: 'po0' + pt }[k], DPOS[j][0], .24, DPOS[j][1], k < 4 ? .98 : { 4: .5, 5: .62, 6: .62, 7: .5 }[k], k === 3 ? Math.atan2(DPOS[j][0], DPOS[j][1]) : 0]));
   const n = 5 + lvl; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .5, r = 3.72 * (cap ? 1.07 : 1), x = Math.cos(a) * r, z = Math.sin(a) * r; if (dist.some((_, j) => Math.hypot(DPOS[j][0] - x, DPOS[j][1] - z) < 1.5) || (!ruin && z < -.5 && Math.abs(x) > 1.4 && Math.abs(x) < 4.1)) continue; L.push(['house_' + p, x, .22, z, .8 + (i % 3) * .08, PI / 2 - a]); }
   for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283, b = (i + 1) / 8 * 6.283, s = .95 + lvl * .05; if (!ruin || i % 3) L.push(['rtower_' + p, Math.cos(a) * RR, 0, Math.sin(a) * RR, s * .98, -a]); const x = Math.cos(b) * RR * .93, z = Math.sin(b) * RR * .93; if (i % 2) L.push(['wall_' + p, x, 0, z, RR / 5 * .98, -b, .9 + lvl * .07]); else if (!ruin) L.push(['gate_' + pan, x, 0, z, .92, -b]); }
   return FORGE.join(L);
 };
-FORGE.flags = (pan, lvl, cap) => { const L = [], RR = 5 * (cap ? 1.08 : 1), s = .95 + lvl * .05, c = pan === 'g' ? '#1f8562' : '#2f7ba0'; for (let i = 1; i < 8; i += 2) { const a = (i + .5) / 8 * 6.283, x = Math.cos(a) * RR, z = Math.sin(a) * RR, y = 4.9 * s; L.push(['c', '#c9963f', x, y - .1, z, .07, 1.2, .07], ...limb(11, [x, y + .2, z], [['d', c, x + .62, y + .2, z, .56, 1.24, .05, 0, 0, -1.57], ['s', '#f0c765', x + .34, y + .2, z, .2, .2, .08]])); } return build(L); };
+FORGE.flags = (pan, lvl, cap, col) => { const L = [], RR = 5 * (cap ? 1.08 : 1), s = .95 + lvl * .05, c = col || (pan === 'g' ? '#1f8562' : '#2f7ba0'); for (let i = 1; i < 8; i += 2) { const a = (i + .5) / 8 * 6.283, x = Math.cos(a) * RR, z = Math.sin(a) * RR, y = 4.9 * s; L.push(['c', '#c9963f', x, y - .1, z, .07, 1.2, .07], ...limb(11, [x, y + .2, z], [['d', c, x + .62, y + .2, z, .56, 1.24, .05, 0, 0, -1.57], ['s', '#f0c765', x + .34, y + .2, z, .2, .2, .08]])); } return build(L); };
 }

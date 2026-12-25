@@ -29,12 +29,12 @@ const slash = tex(cvs(256, 256, (g, w) => { for (let i = 0; i < 40; i++) { g.str
 const rune = tex(cvs(256, 256, (g, w) => { g.strokeStyle = g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 12; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 108, 0, 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 78, 0, 7); g.stroke(); g.lineWidth = 5; for (let i = 0; i < 12; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 6); g.beginPath(); g.moveTo(0, -101); g.lineTo(0, -85); if (i % 3 === 0) { g.moveTo(0, -101); g.lineTo(7, -93); } if (i % 3 === 1) { g.moveTo(-6, -98); g.lineTo(6, -88); } if (i % 3 === 2) { g.moveTo(-6, -85); g.lineTo(0, -93); g.lineTo(6, -85); } g.stroke(); g.restore(); } g.lineWidth = 6; g.beginPath(); g.moveTo(128, 98); g.lineTo(128, 158); g.moveTo(98, 128); g.lineTo(158, 128); g.stroke(); }), false);
 const halo = tex(cvs(256, 256, g => { g.strokeStyle = '#fff'; for (let i = 0; i < 12; i++) { g.globalAlpha = .09; g.lineWidth = 30 - i * 2.4; g.beginPath(); g.arc(128, 128, 108, 0, 7); g.stroke(); } g.globalAlpha = 1; g.lineWidth = 3; g.setLineDash([26, 8]); g.beginPath(); g.arc(128, 128, 108, 0, 7); g.stroke(); }), false);
 const beam = tex(cvs(64, 64, g => { const a = g.createLinearGradient(0, 0, 64, 0); a.addColorStop(0, 'rgba(255,255,255,0)'); a.addColorStop(.12, '#fff'); a.addColorStop(.3, 'rgba(255,255,255,.4)'); a.addColorStop(.7, 'rgba(255,255,255,.4)'); a.addColorStop(.88, '#fff'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, 0, 64, 64); }));
-const chev = tex(cvs(64, 64, g => { g.strokeStyle = '#fff'; g.lineWidth = 13; g.lineJoin = 'round'; g.beginPath(); g.moveTo(8, 18); g.lineTo(32, 44); g.lineTo(56, 18); g.stroke(); }));
+const chev = tex(cvs(64, 64, g => { g.strokeStyle = '#fff'; g.lineWidth = 13; g.lineJoin = 'round'; g.beginPath(); g.moveTo(8, 46); g.lineTo(32, 20); g.lineTo(56, 46); g.stroke(); }));
 
 /* ----- matériau peint ----- */
-const U = ART.U = { t: { value: 0 }, b: { value: brush }, rA: { value: new THREE.Color('#5cf0a8') }, rF: { value: new THREE.Color('#ff5a30') }, fr: { value: new THREE.Vector4(0, 0, 0, 0) }, fg: { value: null }, fo: { value: 0 } };
+const U = ART.U = { t: { value: 0 }, b: { value: brush }, rA: { value: new THREE.Color('#5cf0a8') }, rF: { value: new THREE.Color('#ff5a30') }, fr: { value: new THREE.Vector4(0, 0, 0, 0) }, fg: { value: null }, fo: { value: 0 }, zo: { value: 0 } };
 const FN = 64; ART.isle = { d: new Uint8Array(128 * 128 * 4) }; { const x = new THREE.DataTexture(ART.isle.d, 128, 128, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.isle.t = x; } U.ws = { value: 1 }; ART.fog = { n: FN, d: new Uint8Array(FN * FN * 4) }; { const x = new THREE.DataTexture(ART.fog.d, FN, FN, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.fog.t = U.fg.value = x; }
-const FOGF = `uniform sampler2D uFg; uniform float uFo, uWs;\nvec3 veil(vec3 c, vec3 w, sampler2D b, float t){ if(uFo<.5) return c; vec4 f=texture2D(uFg,w.xz/(128.*uWs)+.5); float n=texture2D(b,w.xz*.021+vec2(t*.006,t*.003)).r+texture2D(b,w.zx*.05-vec2(t*.004,0.)).r-1.; float e=smoothstep(.22,.72,f.r+n*.35); vec3 g=vec3(dot(c,vec3(.3,.59,.11)))*vec3(.50,.57,.66); vec3 k=vec3(.030,.044,.062)*(1.+n*2.2); return mix(k,mix(g,c,smoothstep(.1,.9,f.g)),e); }`;
+const FOGF = `uniform sampler2D uFg; uniform float uFo, uWs, uZo;\nvec3 veil(vec3 c, vec3 w, sampler2D b, float t){ if(uFo<.5) return c; vec4 f=texture2D(uFg,w.xz/(128.*uWs)+.5); float n=texture2D(b,w.xz*.021+vec2(t*.006,t*.003)).r+texture2D(b,w.zx*.05-vec2(t*.004,0.)).r-1.; float e=smoothstep(.22,.72,f.r+n*.35); vec3 g=vec3(dot(c,vec3(.3,.59,.11)))*vec3(.50,.57,.66); float hi=smoothstep(.6,5.5,w.y); vec3 k=mix(vec3(.17,.19,.205)*(1.+n*.7),vec3(.085,.098,.112),hi)+vec3(.05,.045,.03)*smoothstep(5.,12.,w.y)*dot(c,vec3(.33)); vec3 seenC=mix(mix(g,c,.62)*mix(.86,1.12,uZo),c*mix(1.,1.10,uZo),smoothstep(.1,.9,f.g)); return mix(k,seenC,e); }`;
 const LIMB = `
 attribute vec3 fx; attribute vec4 limb; varying vec3 vFx, vWN, vW;
 #ifdef TEX
@@ -68,7 +68,7 @@ void bend(inout vec3 p, inout vec3 n, vec3 w){ float ty=limb.x; if(ty<.5) return
 ART.paint = (o = {}) => {
   const { anim, ground, road, tex: at, bk, ...rest } = o, m = new THREE.MeshPhongMaterial({ vertexColors: !road && !at, shininess: 26, specular: '#ffe3b8', ...rest }); m.defines = {}; if (anim) m.defines.ANIM = 1; if (ground) m.defines.GROUND = 1; if (road) m.defines.ROAD = 1; if (at) m.defines.TEX = 1; if (bk) m.defines.BK = 1;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) s.uniforms.uG = { value: FORGE.tex.road }; if (ground) Object.assign(s.uniforms, { uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
+    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) s.uniforms.uG = { value: FORGE.tex.road }; if (ground) Object.assign(s.uniforms, { uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
     s.vertexShader = LIMB + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 lp=vec3(position); vec3 objectNormal=vec3(normal); vec3 iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  iw=vec3(instanceMatrix[3]);
@@ -124,6 +124,8 @@ vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform
 #ifdef GROUND
  float b1=texture2D(uB,vW.xz*.045).r, b2=texture2D(uB,vW.zx*.19).r; float br=(b1-.5)*.9; vec3 wt=vColor; vec2 g1=vW.xz*.105, g2=vW.zx*.037; vec3 tg=mix(texture2D(uG,g1).rgb,texture2D(uG,g2).rgb,.35)*vec3(1.16,1.06,1.02), ts=texture2D(uS,g2*1.6).rgb*.84, td=texture2D(uD,g1*.9).rgb*1.25; float ro=smoothstep(.35,.65,wt.y+(b2-.5)*.5); diffuseColor.rgb=mix(mix(tg,ts,smoothstep(.3,.7,wt.x+(b2-.5)*.6)),td,ro)*wt.z;
  float cl=texture2D(uB,vW.xz*.006+uT*.004).r; diffuseColor.rgb*=1.+br; diffuseColor.rgb*=mix(.62,1.12,smoothstep(.36,.62,cl)); diffuseColor.rgb*=mix(.55,1.06,smoothstep(.55,.97,vWN.y)); specularStrength=max(0.,br)*.25;
+ { float m1=texture2D(uB,vW.xz*.0135+.4).r, m2=texture2D(uB,vW.zx*.052).r, st=texture2D(uB,vec2(vW.x*.7+vW.z*.35,vW.z*.09)*.5).r; float bl=smoothstep(.40,.60,m1*.6+m2*.4); vec3 ca=mix(mix(vec3(.62,1.02,.78),vec3(1.32,1.10,.70),bl),mix(vec3(.74,.96,1.16),vec3(1.10,1.10,1.12),bl),smoothstep(.3,.7,wt.x)); diffuseColor.rgb*=mix(ca,vec3(1.),ro*.6)*(1.+(st-.5)*.55);
+ float iso=abs(fract(vW.y*.85+m2*.5)-.5), sl=smoothstep(.985,.90,vWN.y); diffuseColor.rgb*=1.-.62*smoothstep(.10,.02,iso)*sl; }
 #else
 #ifdef ROAD
  float br=(texture2D(uB,vW.xz*.05).r-.5)*1.1; diffuseColor.rgb=texture2D(uG,vW.xz*.142).rgb*(1.+br)*vec3(1.22,1.12,1.04); float ed=min(vUv.x,1.-vUv.x); diffuseColor.a=smoothstep(.0,.11,ed+(texture2D(uB,vW.xz*.16).r-.5)*.2); specularStrength=.05+max(0.,diffuseColor.r-.6)*.35;
@@ -155,6 +157,15 @@ vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform
 #if defined(GROUND) || defined(ROAD)
  float fd=length(vW.xz-uFr.xy)+(texture2D(uB,vW.xz*.07).r-.5)*9., fm=uFr.w*smoothstep(uFr.z,uFr.z-5.,fd); float cr=smoothstep(.56,.64,texture2D(uB,vW.zx*.11).r); outgoingLight=mix(outgoingLight,mix(vec3(.42,.66,.80),vec3(.80,.96,1.),cr),fm*.8)+vec3(.5,.9,1.)*uFr.w*smoothstep(3.,0.,abs(fd-uFr.z))*.7;
 #endif
+ { // la lumière des cartes : une moitié claire, une moitié d'ombre, séparées net
+ float nl=dot(wn,vec3(-.729,.611,.306)), gr=texture2D(uB,vW.xz*.23+vW.y*.17).r-.5;
+#if defined(GROUND)
+ float cut=smoothstep(.42,.60,nl+gr*.22); outgoingLight*=mix(vec3(.60,.70,.86),vec3(1.10,1.05,.98),cut);
+#elif !defined(ROAD)
+ float cut=smoothstep(-.03,.09,nl+gr*.20); outgoingLight*=mix(vec3(.46,.53,.70),vec3(1.30,1.20,1.04),cut); outgoingLight*=1.-.55*smoothstep(.02,.0,abs(nl+gr*.20+.045))*(1.-glw);
+ float go=smoothstep(.10,.30,alb.r-alb.b)*smoothstep(.0,.08,alb.r-alb.g)*smoothstep(.22,.40,alb.g)*vFx.x; vec3 hv=normalize(vd+vec3(-.729,.611,.306)); outgoingLight+=vec3(1.,.74,.34)*pow(max(0.,dot(hv,wn)),14.)*go*1.1;
+#endif
+ }
  float lu=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(lu),outgoingLight,1.02); float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+(pk-.62)/(1.+(pk-.62)*1.9))/pk; vec3 q=clamp(outgoingLight,0.,1.); outgoingLight=mix(outgoingLight,q*q*(3.-2.*q),.45);
  { // passage à l'encre : couleurs un peu éteintes, ombres froides, hachures de plume dans le sombre
  float l2=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(l2),outgoingLight,.80)*mix(vec3(.86,.95,1.08),vec3(1.03,1.,.95),smoothstep(.05,.55,l2));
@@ -163,18 +174,33 @@ vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform
   };
   return m;
 };
+// contour à l'encre : la même forme, retournée et à peine gonflée
+ART.ink = anim => { const m = new THREE.ShaderMaterial({ side: THREE.BackSide, defines: anim ? { ANIM: 1 } : {}, uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }, vertexShader: LIMB.replace(/#ifdef TEX[\s\S]*?#endif/, 'varying vec3 vO, vLN;') + `
+void main(){ vec3 lp=position, n=normal, iw=vec3(modelMatrix[3]);
+#ifdef USE_INSTANCING
+ iw=vec3(instanceMatrix[3]);
+#endif
+ bend(lp,n,iw); vFx=fx; vTeam=0.; vO=lp; vLN=n; vec4 q=vec4(lp,1.);
+#ifdef USE_INSTANCING
+ q=instanceMatrix*q; n=mat3(instanceMatrix)*n;
+#endif
+ q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); q.xyz+=vWN*clamp(d*.00135,.012,.13); vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
+void main(){ if(vFx.y>.5) discard; gl_FragColor=vec4(veil(vec3(.018,.010,.009),vW,uB,uT),1.); }` }); return m; };
 ART.road = () => ART.paint({ road: 1, map: FORGE.tex.road, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo, uWs: U.ws }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
  vec4 q4=vec4(transformed,1.);
 #ifdef USE_INSTANCING
  q4=instanceMatrix*q4;
 #endif
  vW=(modelMatrix*q4).xyz;`); s.fragmentShader = 'varying vec3 vW; uniform sampler2D uFg; uniform float uFo, uWs;\n' + s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'float ff=uFo<.5?1.:smoothstep(.15,.8,texture2D(uFg,vW.xz/(128.*uWs)+.5).r); gl_FragColor=vec4(outgoingLight,diffuseColor.a*ff);'); }; return m; };
 Object.assign(ART, { T: { brush, cobble, glow, shock, slash, rune, halo, beam, chev } });
+// décalque peint au sol, éclairé d'un ton et voilé par le brouillard
+ART.decal = (map, dark = 1) => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { map: { value: map }, k: { value: new THREE.Color(dark, dark, dark) }, uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }, vertexShader: 'varying vec2 u; varying vec3 w; void main(){ u=uv; vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }', fragmentShader: `varying vec2 u; varying vec3 w; uniform sampler2D map, uB; uniform vec3 k; uniform float uT; ${FOGF}
+void main(){ vec4 c=texture2D(map,u); if(c.a<.02) discard; gl_FragColor=vec4(veil(c.rgb*k,w,uB,uT),c.a); }` }); return m; };
 ART.plane = () => new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
 
 /* ----- mer ----- */
-ART.sea = () => new THREE.ShaderMaterial({ uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uI: { value: ART.isle.t } }, vertexShader: 'varying vec3 w; void main(){ w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }', fragmentShader: `varying vec3 w; uniform float uT; uniform sampler2D uB, uI; ${FOGF}
+ART.sea = () => new THREE.ShaderMaterial({ uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo, uI: { value: ART.isle.t } }, vertexShader: 'varying vec3 w; void main(){ w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }', fragmentShader: `varying vec3 w; uniform float uT; uniform sampler2D uB, uI; ${FOGF}
 float wob(vec2 p){ return sin(p.x*.31+p.y*.17)*.5+sin(p.x*.13-p.y*.29+2.)*.5+sin(p.x*.71+1.)*sin(p.y*.63)*.3; }
 void main(){ vec2 p=w.xz; float e=texture2D(uI,p/(160.*uWs)+.5).r*3.2-2.; e=mix(e,-2.,smoothstep(76.,80.,max(abs(p.x),abs(p.y))/uWs)); float a=texture2D(uB,p*.03+vec2(uT*.008,uT*.005)).r, b=texture2D(uB,p.yx*.071-vec2(uT*.011,-uT*.006)).r; float n=a+b-1.;
  vec3 c=mix(vec3(.018,.075,.105),vec3(.05,.27,.30),smoothstep(-2.2,.1,e)); c*=1.+n*1.7; float gl=smoothstep(.17,.34,n); c+=vec3(1.,.62,.32)*gl*.34*smoothstep(40.,-70.,p.x);
@@ -192,6 +218,6 @@ ART.points = n => {
 };
 
 /* ----- portraits peints (SVG) ----- */
-const src = {}; for (const k of ['hades', 'hel', 'zeus', 'odin', 'poseidon', 'thor', 'medee', 'brynhild', 'skadi', 'ulysse', 'ajax', 'hogni']) src[k] = `art/${k}.webp`; ART.portrait = src;
+const src = {}; for (const k of ['hades', 'hel', 'zeus', 'odin', 'poseidon', 'thor', 'medee', 'brynhild', 'skadi', 'ulysse', 'ajax', 'hogni', 'ares', 'loki', 'circe', 'starkad']) src[k] = `art/${k}.webp`; ART.portrait = src;
 ART.img = (g, crop) => { const i = new Image(); i.alt = ''; i.src = src[g]; i.className = crop ? 'fc' : 'pt'; return i; };
 }

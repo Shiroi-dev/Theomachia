@@ -1,0 +1,15 @@
+// Installation sur l'écran d'accueil (Android et iPhone).
+(() => {
+  const web = /github\.io$|^localhost$|^127\./.test(location.hostname), alone = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone;
+  if (!web || top !== self) return;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if (alone) return;
+  const b = document.getElementById('inst'), h = document.getElementById('insth'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let ev = null;
+  if (!ios && !/Android/.test(navigator.userAgent) && !('onbeforeinstallprompt' in window)) return;
+  b.hidden = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; }); addEventListener('appinstalled', () => { b.hidden = true; h.hidden = true; });
+  const L = ios ? ["Open this page in Safari.", "Tap the Share button (the square with an arrow pointing up).", "Choose “Add to Home Screen”, then “Add”."] : ["Open this page in Chrome, not inside another app.", "Tap the ⋮ menu at the top right.", "Choose “Add to Home screen”, then “Install”."];
+  h.querySelector('ol').innerHTML = L.map(t => `<li>${t}</li>`).join('');
+  b.onclick = async () => { if (!ev) { h.hidden = false; return; } const e = ev; ev = null; e.prompt(); const r = await e.userChoice; if (r.outcome === 'accepted') b.hidden = true; };
+  h.onclick = e => { if (e.target === h || e.target.closest('button')) h.hidden = true; };
+})();

@@ -1,11 +1,13 @@
 // Charge les modèles sculptés (dossier forge/) : géométrie légère + textures cuites depuis la version haute définition.
 const FORGE = { tex: {}, m: {} }; {
 const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 3);
-const img = (src, half) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => { if (!half) return ok(i); const c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => ko(new Error(src)); i.src = src; });
+// un réseau de téléphone lâche parfois : chaque fichier a quatre essais
+const re = async f => { for (let n = 0; ; n++) try { return await f(); } catch (e) { if (n > 2) throw e; await new Promise(r => setTimeout(r, 600 * (n + 1))); } }, get = u => re(async () => { const r = await fetch(VU(u)); if (!r.ok) throw new Error(u + ' ' + r.status); return /json$/.test(u) ? r.json() : r.arrayBuffer(); });
+const img1 = (src, half) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => { if (!half) return ok(i); const c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => ko(new Error(src)); i.src = VU(src); }), img = (s, h) => re(() => img1(s, h));
 const tx = (i, rep) => { const t = new THREE.Texture(i); t.flipY = false; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
 FORGE.load = async step => {
   let n = 0; const all = 12, tick = v => { step(++n / all); return v; }, P = 'forge/';
-  const [meta, bin] = await Promise.all([fetch(P + 'geo.json').then(r => r.json()).then(tick), fetch(P + 'geo.bin').then(r => r.arrayBuffer()).then(tick), ...['A', 'B', 'E'].flatMap(a => ['c', 'n'].map(k => img(P + a + k + '.webp', lowMem).then(i => { FORGE.tex[a + k] = tx(i); }).then(tick))), ...['road', 'grass', 'snow', 'dirt'].map(k => img(P + k + '.webp').then(i => { FORGE.tex[k] = tx(i, true); }).then(tick))]);
+  const [meta, bin] = await Promise.all([get(P + 'geo.json').then(tick), get(P + 'geo.bin').then(tick), ...['A', 'B', 'E'].flatMap(a => ['c', 'n'].map(k => img(P + a + k + '.webp', lowMem).then(i => { FORGE.tex[a + k] = tx(i); }).then(tick))), ...['road', 'grass', 'snow', 'dirt'].map(k => img(P + k + '.webp').then(i => { FORGE.tex[k] = tx(i, true); }).then(tick))]);
   FORGE.m = meta.m; FORGE.bin = bin;
 };
 const cache = {};

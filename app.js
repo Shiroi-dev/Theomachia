@@ -1,8 +1,9 @@
 // Installation sur l'écran d'accueil (Android et iPhone).
+boot();
 (() => {
   const web = /github\.io$|^localhost$|^127\./.test(location.hostname), alone = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone;
   if (!web || top !== self) return;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator) { const f = () => setTimeout(() => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => { }), 6000); f(); }
   if (alone) return;
   const b = document.getElementById('inst'), h = document.getElementById('insth'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let ev = null;
   if (!ios && !/Android/.test(navigator.userAgent) && !('onbeforeinstallprompt' in window)) return;

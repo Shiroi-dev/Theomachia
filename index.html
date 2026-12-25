@@ -52,8 +52,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-height:480px){#home h1{width:250px}#home>p{display:none}#cta,#nav{width:min(100%,520px)}#cta{grid-auto-flow:column}.card{display:grid;grid-template-columns:200px 1fr;column-gap:24px;align-content:start;justify-items:start}.arch{grid-row:1/4;width:180px;height:100%}#dots{padding:4px}}
 </style>
 <div id="stage"></div>
-<div id="forge"><canvas id="sfc"></canvas><div class="sfb"><img class="sl" src="art/sf_lune.webp" alt=""><img class="sm" src="art/sf_marteau.webp" alt=""><img class="s1 ag" src="art/sf_forge.webp" alt=""><img class="s2 ag" src="art/sf_shiroi.webp" alt=""><img class="s1 ht" src="art/sf_forge_h.webp" alt=""><img class="s2 ht" src="art/sf_shiroi_h.webp" alt="Shiroi Forge"></div><b class="sff"></b><p class="ig">Touche pour entrer</p></div>
-<div id="intro"><div class="is"><b class="rg"></b><img class="ro" src="art/rond.webp" alt=""><img class="hl" src="art/intro1.webp" alt=""><img class="hr" src="art/intro2.webp" alt=""><b class="sw"></b></div><img class="il" src="art/logo.webp" alt="Theomachia"><p class="ip">La guerre des panthéons</p><b class="fl"></b></div>
+<div id="forge"><canvas id="sfc"></canvas><div class="sfb"><img class="sl" data-src="art/sf_lune.webp" alt=""><img class="sm" data-src="art/sf_marteau.webp" alt=""><img class="s1 ag" data-src="art/sf_forge.webp" alt=""><img class="s2 ag" data-src="art/sf_shiroi.webp" alt=""><img class="s1 ht" data-src="art/sf_forge_h.webp" alt=""><img class="s2 ht" data-src="art/sf_shiroi_h.webp" alt="Shiroi Forge"></div><b class="sff"></b></div>
+<div id="intro"><div class="is"><b class="rg"></b><img class="ro" data-src="art/rond.webp" alt=""><img class="hl" data-src="art/intro1.webp" alt=""><img class="hr" data-src="art/intro2.webp" alt=""><b class="sw"></b></div><img class="il" data-src="art/logo.webp" alt="Theomachia"><p class="ip">La guerre des panthéons</p><b class="fl"></b></div>
 <div id="load"><div><p id="ldt">Les dieux se réveillent…</p><s><u id="ldb"></u></s></div></div>
 <div id="wait" hidden><img src="art/anneau.webp" alt=""><p id="waitt"></p></div>
 <div id="nom" hidden><div class="pl"><div class="lgs"><button data-lg="fr">Français</button><button data-lg="en">English</button></div><h2>Comment les dieux doivent-ils t'appeler ?</h2><input id="nomi" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ton pseudo" aria-label="Ton pseudo"><div class="avs" id="noma"></div><div class="pns" id="nomp"></div><button class="gold" id="nomok">C'est mon nom</button></div></div>
@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <radialGradient id="mH"><stop stop-color="#ff8a3c" stop-opacity=".85"/><stop offset=".5" stop-color="#c0301a" stop-opacity=".35"/><stop offset="1" stop-color="#c0301a" stop-opacity="0"/></radialGradient>
 <filter id="mR" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>
 <ellipse cx="320" cy="134" rx="290" ry="160" fill="url(#mH)"/>
-<image href="art/rond.webp" x="180" y="-6" width="280" height="280"/><image href="art/intro1.webp" x="180" y="-6" width="280" height="280"/><image href="art/intro2.webp" x="180" y="-6" width="280" height="280"/><image href="art/logo.webp" x="0" y="236" width="640" height="190"/></svg></h1><p id="fav">La guerre des panthéons</p>
+<image data-src="art/rond.webp" x="180" y="-6" width="280" height="280"/><image data-src="art/intro1.webp" x="180" y="-6" width="280" height="280"/><image data-src="art/intro2.webp" x="180" y="-6" width="280" height="280"/><image data-src="art/logo.webp" x="0" y="236" width="640" height="190"/></svg></h1><p id="fav">La guerre des panthéons</p>
   <button id="yul" hidden></button><div id="cta"><button class="pl" id="resume" hidden></button><button class="gold" id="hcp"><b>Campagne</b><span id="hcs"></span></button><button class="pl" data-go="gods" id="hfr"><b>Partie libre</b><span>Ton dieu, ta carte, tes règles</span></button></div>
   <nav id="nav"><button class="pl" data-go="runs"><i data-ic="flag" data-s="44"></i>Parties</button><button class="pl" data-go="cards"><i data-ic="scroll" data-s="44"></i>Cartes</button><button class="pl" data-go="sanc"><i data-ic="temple" data-s="44"></i>Temple<b id="fvb" hidden></b></button><button class="pl" data-go="opts"><i data-ic="gear" data-s="44"></i>Réglages</button></nav><button id="inst" hidden>Installer sur mon téléphone</button><div id="insth" hidden><div class="pl"><h2>Installer le jeu</h2><ol></ol><button class="gold">Compris</button></div></div>
  </section>
@@ -290,6 +290,7 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
 .lgs{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.lgs button{min-height:42px;padding:0 16px;border-radius:5px;font:800 18px "Grenze Gotisch",serif;color:var(--dim);background:var(--em),#33271b;background-blend-mode:multiply;box-shadow:0 0 0 1px #120a05,0 0 0 2px #7a5c33}.lgs .on{color:#fff0cc;background:var(--em),#7a2a1a;background-blend-mode:multiply}
 @media(max-height:480px){#row{padding-top:0!important}#ordl{display:none}}
 /* ouverture Shiroi Forge */
+#load.ko{inset:0;background:#0a0706;z-index:70}#load.ko>div{display:grid;gap:14px;justify-items:center;padding:20px}#load.ko p{font-size:25px}#load.ko small{font-size:14px;color:#8f8371}
 #forge{position:fixed;inset:0;z-index:62;background:#000;overflow:hidden;display:grid;place-items:center;transition:opacity .55s}#forge.bye{opacity:0;pointer-events:none}#sfc{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.sfb{position:relative;width:min(84vw,62vh);aspect-ratio:1/1.2}.sfb img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#forge .ig{position:absolute;bottom:14%;margin:0;color:#c9cfd6;animation:ig 1.2s infinite alternate}#forge.go .ig,#forge.wait .ig,#forge.still .ig{display:none}
 #forge:not(.go):not(.still) .sl{opacity:.16}
 #forge.still img:not(.ht){opacity:1}.sff{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
@@ -358,7 +359,19 @@ h1,h2,.t,#sheet h2,.dp h2,.bar h2,.card h3,#wn{color:var(--os)!important;text-sh
  <div id="pz" class="scn dk" hidden><div class="bar"><span></span><h2>Pause</h2><span></span></div><div class="col" id="pzl"></div></div>
 </div>
 <script>
-const LANG = (() => { try { const l = JSON.parse(localStorage.getItem('pantheons-lang')); if (l) return l; } catch (e) { } return /^fr/i.test(navigator.language || '') ? 'fr' : 'en'; })(); document.documentElement.lang = LANG;
-for (const f of [...(LANG === 'en' ? ['en/page'] : []), ...'three.min art forge regions world models heroes kit game voix cite alerte sons ux monde rivaux parties profil app'.split(' ').map(f => LANG === 'en' && !/^(three.min|art|forge|models)$/.test(f) ? 'en/' + f : f)]) { const s = document.createElement('script'); s.src = f + '.js'; s.async = false; document.body.append(s); }
+// VER change à chaque mise en ligne (même numéro dans sw.js) : tout le jeu vient alors de la même version.
+const VER = '9', LANG = (() => { try { const l = JSON.parse(localStorage.getItem('pantheons-lang')); if (l) return l; } catch (e) { } return /^fr/i.test(navigator.language || '') ? 'fr' : 'en'; })(), VU = u => /github\.io$|^localhost$|^127\./.test(location.hostname) ? u + '?v=' + VER : u; document.documentElement.lang = LANG;
+const bootKo = e => { // réessaie seul, une fois, sur des mémoires vides ; sinon laisse un bouton
+  console.error(e); const L = document.getElementById('load'), again = async () => { try { for (const k of await caches.keys()) await caches.delete(k); } catch (x) { } location.reload(); }; let n = 9; try { n = +sessionStorage.getItem('ko') || 0; sessionStorage.setItem('ko', n + 1); } catch (x) { }
+  if (n < 1 && navigator.onLine !== false) return again(); if (!L) return; for (const k of ['forge', 'intro']) { const f = document.getElementById(k); if (f) f.remove(); } const fr = LANG === 'fr'; L.className = 'ko'; L.innerHTML = `<div><p>${fr ? 'Le jeu n\'a pas pu se charger.' : 'The game could not load.'}</p><button class="gold">${fr ? 'Réessayer' : 'Try again'}</button><small></small></div>`; L.querySelector('small').textContent = String(e && e.message || e || '').slice(0, 120); L.querySelector('button').onclick = again;
+};
+(async () => {
+  try { for (const k of await caches.keys()) if (k.startsWith('theomachia-') && k !== 'theomachia-' + VER) await caches.delete(k); } catch (e) { }
+  for (const m of document.querySelectorAll('[data-src]')) m.setAttribute(m.tagName.toLowerCase() === 'image' ? 'href' : 'src', VU(m.dataset.src));
+  const run = (f, n = 0) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = VU(f + '.js') + (n ? (VU('').length ? '&r=' : '?r=') + n : ''); s.async = false; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(f + '.js')); }; document.body.append(s); });
+  const F = [...(LANG === 'en' ? ['en/page'] : []), ...'three.min art forge regions world models heroes kit game voix cite alerte sons ux monde rivaux parties profil app'.split(' ').map(f => LANG === 'en' && !/^(three.min|art|forge|models)$/.test(f) ? 'en/' + f : f)];
+  for (const f of F) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = VU(f + '.js'); document.head.append(l); }
+  try { for (const f of F) { for (let n = 0; ; n++) try { await run(f, n); break; } catch (e) { if (n > 2) throw e; await new Promise(r => setTimeout(r, 500 * (n + 1))); } } } catch (e) { bootKo(e); }
+})();
 </script>
 </body></html>

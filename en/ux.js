@@ -7,14 +7,18 @@ function note(o) {
   if (o.talk) { for (const c of [...box.children]) if (c.getAttribute('aria-label') === o.t) c.remove(); while (box.children.length > 1) box.lastChild.remove(); const b = document.createElement('button'); b.className = 'nt talk'; b.innerHTML = o.img ? `<img src="${o.img}" alt="">` : ic(o.ic || 'scroll', 32); b.setAttribute('aria-label', o.t); b.dataset.n = id; b.onclick = () => nGo(id); box.prepend(b); }
   nQ.push([o, id]); if (nQ.length > 4) nQ.splice(0, nQ.length - 4); if (!nT) nNext(); jrnUI();
 }
-function nNext() { const q = nQ.shift(), e = $('nbn'); clearTimeout(nT); if (!q || !G || G.demo) { nT = 0; e.className = ''; return; } const [o, id] = q; e.innerHTML = `${o.img ? `<img src="${o.img}" alt="">` : ic(o.ic || 'compass', 24)}<span>${esc(o.t)}</span>`; e.dataset.n = id; const imp = o.talk || o.big || /attaqu|s'empare|assiège|marchera|rival|trahi|perdu|alliance|rompue|guerre|seizes|march|war|lost|betray/i.test(o.t); e.className = ''; void e.offsetWidth; e.className = imp ? 'on big' : 'on'; if (imp) buzz([30, 40, 30]); sfx('notif', .45); buzz(12); nT = setTimeout(() => { e.className = ''; nT = setTimeout(nNext, 260); }, imp ? 5200 : nQ.length > 1 ? 1900 : 3400); }
+// la barre du haut : toujours la dernière nouvelle. Un appui ouvre l'historique
+let nbT = 0; const nbH = (o, k) => { const e = $('nbar'), n = nNew(); e.className = k; e.innerHTML = `${o.img ? `<img src="${o.img}" alt="">` : ic(o.ic || 'compass', 28)}<span>${teinte(esc(o.t))}</span><em>${ic('scroll', 24)}<b>${n ? n > 9 ? '9+' : n : ''}</b></em>`; };
+const nbRepos = () => { const l = (G.log || [])[0]; nbH(l ? { ic: l[0], t: l[1], img: l[3] } : { ic: 'scroll', t: "All is calm" }, ''); };
+function nNext() { clearTimeout(nT); nT = 0; if (!G || G.demo) return; const q = nQ.shift(); if (!q) return nbRepos(); const [o] = q, imp = o.talk || o.big || /attaqu|s'empare|assiège|marchera|rival|trahi|perdu|alliance|rompue|guerre|seizes|attacks|march|war|lost|betray/i.test(o.t); nbH(o, imp ? 'big' : ''); void $('nbar').offsetWidth; $('nbar').classList.add('neuf'); if (imp) buzz([30, 40, 30]); else buzz(12); sfx('notif', .45); nT = setTimeout(nNext, imp ? 4200 : nQ.length ? 1700 : 3000); }
+function nbDit(t) { if (!G || G.demo) return; clearTimeout(nT); nbH({ ic: 'bulle', t }, 'dit'); nT = setTimeout(nNext, 2600); }
 // ouvrir une nouvelle : elle est lue, et elle mène à son lieu ou à son dialogue tant que c'est possible
 function nGo(id) { const o = nF.get(id), l = (G.log || []).find(x => x[5] === id); if (G.over || G.pause) return; if (l) l[4] = 1; jrnUI(); if (!o) return; if (o.talk && G.st !== 'calm') { if (l) l[4] = 0; jrnUI(); toast("Finish this wave, then come back and talk."); return sfx('bad', .4); } nF.delete(id); const b = $('notes').querySelector(`[data-n="${id}"]`); if (b) b.remove(); closeSheet(); sfx('click', .6); o.f(); }
 const nNew = () => (G.log || []).filter(l => l[4] === 0).length;
-function jrnUI() { const n = G && !G.demo ? nNew() : 0, b = $('jrn'); b.lastElementChild.textContent = n > 9 ? '9+' : n; b.classList.toggle('on', n > 0); }
+function jrnUI() { const n = G && !G.demo ? nNew() : 0, b = $('nbar').querySelector('em b'); if (b) b.textContent = n ? n > 9 ? '9+' : n : ''; }
 function jrnSheet() { const vu = (G.log || []).filter(l => l[4] === 0); openSheet({ t: '~', ic: 'scroll', ti: 'Journal', h: () => jrnH(vu) }); for (const l of vu) l[4] = 1; jrnUI(); }
 function jrnH(vu = []) { const L = G.log || []; if (!L.length) return "<p>Nothing to report yet.</p>"; let w = -1; return L.map(l => { const [i, t, n, img, , id] = l, nv = vu.includes(l), h = n !== w ? `<h3>${n ? 'Horde ' + n : "Before the first horde"}</h3>` : ''; w = n; const go = id && nF.has(id); return h + `<button class="jl${nv ? ' nv' : ''}" ${go ? `data-a="~jr ${id}"` : 'disabled'}>${img ? `<img src="${img}" alt="">` : ic(i || 'scroll', 30)}<span>${esc(t)}</span><em>${nv ? "Unread" : "Read"}${go ? "<i>View</i>" : ''}</em></button>`; }).join(''); }
-$('jrn').onclick = () => { if (G && !G.over && !G.demo) { sfx('open', .5); jrnSheet(); } }; $('nbn').onclick = () => { const id = +$('nbn').dataset.n; $('nbn').className = ''; nGo(id); };
+$('nbar').onclick = () => { if (G && !G.over && !G.demo && !G.pause) { sfx('open', .5); jrnSheet(); } };
 /* ---------- SÉLECTION ET CHANTIERS ---------- */
 function markSel(s) { SEL = s.t === 'city' ? { x: G.cities[s.c].x, z: G.cities[s.c].z, r: 8.2 * G.cities[s.c].k } : s.t === 'pad' ? { x: PADS[s.p].x, z: PADS[s.p].z, r: 3 } : s.t === 'mt' ? { x: MTS[s.m].x, z: MTS[s.m].z, r: MTS[s.m].r + 1 } : s.t === 'spot' ? { x: SPOTS[s.i].x, z: SPOTS[s.i].z, r: 5.6 } : null; }
 function pick(t, c) { openSheet({ t, c: c.i }); look(c.x, c.z); }
@@ -76,7 +80,7 @@ const TUTS = () => {
     { t: H ? "See the green lights? Their souls are going home to you. <b>The more we kill, the harder you hit.</b>" : "See the dead getting back up? Those are ours. <b>In your house, falling is only a pause.</b>", b: "Good" },
     { t: `The rest is yours. Your powers, your realm and your story are behind <b>your medallion</b>.`, at: () => elR('#dieu'), b: "To war" }];
 };
-function tutStart() { TUT = { i: -1, S: TUTS() }; store.set('seen', 1); hint(''); $('say').className = 'pl off'; tutGo(); }
+function tutStart() { TUT = { i: -1, S: TUTS() }; store.set('seen', 1); hint(''); $('say').className = 'pl2 off'; tutGo(); }
 function tutGo() { TUT.i++; TUT.on = 0; if (TUT.i >= TUT.S.length) return tutEnd(); }
 function tutEnd() { TUT = null; store.set('tuto', 1); $('tut').hidden = $('spot').hidden = $('doigt').hidden = true; if (G) G.tut = 9; hint(''); }
 function tutTick() {

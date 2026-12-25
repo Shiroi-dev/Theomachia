@@ -16,10 +16,11 @@ ren.domElement.addEventListener('pointerdown', () => armOpen(false));
 let gbK = null, gbG = null; const gbFold = v => { $('goal').classList.toggle('pli', v); store.set('gpli', v ? 1 : 0); };
 function goalUI() {
   const C = CAMP && !G.over, t = C ? CAMP.goal.t : `Fais tomber ${GODS[G.foe].name}`, p = C ? CAMP.goal.p() : `Horde ${G.wave}/${G.W}`, k = t + '|' + p, e = $('goal'); e.hidden = !!(G.demo || G.over);
-  if (gbG !== G) { gbG = G; gbK = null; e.classList.toggle('pli', !!store.get('gpli')); } if (gbK === k) return; const neuf = gbK && gbK.split('|')[0] !== t; gbK = k; e.innerHTML = `<div><small>Ton dessein</small><p><span>${t}</span><b>${p}</b></p></div><i>${ic('laurel', 26)}</i>`; if (neuf) { gbFold(false); e.classList.remove('neuf'); void e.offsetWidth; e.classList.add('neuf'); }
+  if (gbG !== G) { gbG = G; gbK = null; e.classList.toggle('pli', !!store.get('gpli')); } if (gbK === k) return; const neuf = gbK && gbK.split('|')[0] !== t; gbK = k; e.innerHTML = `<div><small>Ton dessein</small><p><span>${teinte(t)}</span><b>${teinte(p)}</b></p></div><i>${ic('laurel', 26)}</i>`; if (neuf) { gbFold(false); e.classList.remove('neuf'); void e.offsetWidth; e.classList.add('neuf'); }
 }
-$('goal').onclick = () => { sfx('open', .4); gbFold(!$('goal').classList.contains('pli')); };
-let hudT = 0; function hudStep(rd) { if (!G || G.demo) return; vifStep(rd); if ((hudT -= rd) > 0) return; hudT = .25; goalUI(); { const n = G.armies.length, b = $('armt'), c = G.armies.some(a => a.fight); b.classList.toggle('cb', c); b.classList.toggle('dit', aDire().length > 0); const t = n > 1 ? n : ''; if (b.lastElementChild.textContent !== String(t)) b.lastElementChild.textContent = t; } if ($('armd').classList.contains('on')) { if (G.over || sheetC) armOpen(false); else armdUI(); } }
+$('goal').onclick = () => { if (!G || G.over || G.pause) return; sfx('open', .4); if ($('goal').classList.contains('pli')) return gbFold(false); objSheet(); };
+{ let x0 = 0; $('goal').addEventListener('pointerdown', e => { x0 = e.clientX; }); $('goal').addEventListener('pointerup', e => { if (x0 - e.clientX > 34) { gbFold(true); e.stopPropagation(); } }); }
+let hudT = 0; function hudStep(rd) { if (!G || G.demo) return; vifStep(rd); urgStep(rd); if ((hudT -= rd) > 0) return; hudT = .25; goalUI(); { const n = G.armies.length, b = $('armt'), c = G.armies.some(a => a.fight); b.classList.toggle('cb', c); b.classList.toggle('dit', aDire().length > 0); const t = n > 1 ? n : ''; if (b.lastElementChild.textContent !== String(t)) b.lastElementChild.textContent = t; } if ($('armd').classList.contains('on')) { if (G.over || sheetC) armOpen(false); else armdUI(); } }
 $('frz').onclick = () => $('tp').onclick();
 /* ---------- UNE FICHE OUVERTE VIT : on ne remplace que ce qui a changé ---------- */
 function vif(e, h) {

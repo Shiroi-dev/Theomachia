@@ -156,6 +156,9 @@ vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform
  float fd=length(vW.xz-uFr.xy)+(texture2D(uB,vW.xz*.07).r-.5)*9., fm=uFr.w*smoothstep(uFr.z,uFr.z-5.,fd); float cr=smoothstep(.56,.64,texture2D(uB,vW.zx*.11).r); outgoingLight=mix(outgoingLight,mix(vec3(.42,.66,.80),vec3(.80,.96,1.),cr),fm*.8)+vec3(.5,.9,1.)*uFr.w*smoothstep(3.,0.,abs(fd-uFr.z))*.7;
 #endif
  float lu=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(lu),outgoingLight,1.02); float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+(pk-.62)/(1.+(pk-.62)*1.9))/pk; vec3 q=clamp(outgoingLight,0.,1.); outgoingLight=mix(outgoingLight,q*q*(3.-2.*q),.45);
+ { // passage à l'encre : couleurs un peu éteintes, ombres froides, hachures de plume dans le sombre
+ float l2=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(l2),outgoingLight,.80)*mix(vec3(.86,.95,1.08),vec3(1.03,1.,.95),smoothstep(.05,.55,l2));
+ float hd=1.-smoothstep(26.,62.,length(cameraPosition-vW)); if(hd>.01){ float hs=(vW.x*.62+vW.z*.62+vW.y*1.1)*3.4+texture2D(uB,vW.xz*.09).r*2.2, ht=abs(fract(hs)-.5); outgoingLight*=1.-.42*hd*smoothstep(.34,.14,ht)*smoothstep(.36,.10,l2); } }
  gl_FragColor=vec4(veil(outgoingLight,vW,uB,uT),diffuseColor.a);`);
   };
   return m;

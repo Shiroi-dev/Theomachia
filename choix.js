@@ -4,12 +4,12 @@ const ARCN = { jason: ['0', 'Le Fou'], ulysse: ['I', 'Le Bateleur'], medee: ['II
 const ARCQ = { jason: 'Parti avec une seule sandale, sans savoir où.', ulysse: 'Le tour est joué avant que tu regardes ses mains.', medee: 'Elle sait, et elle garde le rideau fermé.', hera: 'Celle qui règne, avec ou sans lui.', zeus: 'Le trône, l\'ordre et la foudre.', thor: 'Son marteau bénit les mariages autant qu\'il tue les géants.', freyja: 'L\'amour, et ce qu\'il oblige à choisir.', ares: 'La guerre qui avance toute seule.', heracles: 'Un homme, un lion, des mains nues.', skadi: 'Seule sur sa montagne, et très bien comme ça.', starkad: 'Béni par Odin, maudit par Thor. Trois vies de suite.', brynhild: 'Elle décide qui tombe. Une fois, elle a dit non.', odin: 'Neuf nuits pendu à l\'arbre, pour apprendre les runes.', hades: 'La carte que personne ne nomme.', circe: 'Tout est dans le mélange.', hogni: 'L\'or tient la chaîne.', ajax: 'Le rempart des Grecs. Même les tours tombent.', sigurd: 'Le plus brillant, et le plus loin.', hel: 'Deux visages, deux loups, et la nuit entre les deux.', achille: 'Une vie courte, en pleine lumière.', hervor: 'Elle a réveillé son père mort pour réclamer son épée.', poseidon: 'Il en fait le tour, et il le secoue.', loki: 'Il n\'y a que vingt-deux arcanes. Il s\'est glissé dedans quand même.' };
 // ce qui change vraiment d'un dieu à l'autre : d'où vient sa ressource, et comment naît son armée
 const CHD = {
-  hades: ['Chaque mort', 'helmG', 'Payée en âmes', 'Un hoplite coûte des âmes, jamais de l\'or.'],
-  hel: ['Tes morts', 'tombe', 'Revient à table', 'Les places sont comptées, mais un convive tombé revient sans rien coûter.'],
-  zeus: ['Ennemis d\'affilée', 'poing', 'Rare et forte', 'Un tiers de soldats en moins, chacun presque deux fois plus fort.'],
-  odin: ['Lieux découverts', 'chope', 'Le Valhalla', 'Un soldat tombé près d\'une de tes villes a une chance sur deux de se relever.'],
-  hera: ['Villes et alliés', 'masque', 'Monstres soumis', 'Un monstre à genoux se bat pour toi pendant une minute.'],
-  freyja: ['Soldats tombés', 'lance', 'Des Valkyries', 'Tous les 22 morts, une Valkyrie de plus suit ton champion.'] };
+  hades: ['Chaque mort', 'helmG', 'Le nombre', 'Un hoplite coûte quelques âmes. Tu auras la plus grande armée de toutes.'],
+  hel: ['Les morts des deux camps', 'siege', 'Des places à table', 'Les places sont comptées, mais un convive tombé revient sans rien coûter.'],
+  zeus: ['Tes villes te prient', 'poing', 'Une offrande', 'Tes villes t\'envoient peu de guerriers, sans rien demander. Chacun en vaut deux.'],
+  odin: ['Lieux découverts', 'chope', 'Le Valhalla', 'Peu de braves, mais tes morts reviennent après la horde, plus forts à chaque fois.'],
+  hera: ['Fidélité des tiens', 'masque', 'Prêtée, ou soumise', 'Tes peuples alliés te prêtent des soldats, et les monstres à genoux se battent pour toi.'],
+  freyja: ['Soldats pleurés', 'lance', 'Des Valkyries', 'Peu de braves. Tous les 22 morts, une Valkyrie de plus suit ton champion.'] };
 let chK = 1, chG = '';
 const choixCartes = () => { $('car').innerHTML = SELG.map(k => `<article class="card"><div class="arch"><div class="cd"><img src="${CA(k)}" alt="${GODS[k].name}"><img class="bk" src="art/c_dos.webp" alt=""><u></u></div></div></article>`).join(''); };
 function choixUI() {

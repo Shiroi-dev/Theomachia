@@ -20,7 +20,7 @@ const etatG = () => { const o = G.cities.filter(c => c.o === 0).length, e = G.ci
 function conseilG(h) {
   const v = vers(), P = PADS.filter((p, i) => padOk(i) && !G.pads[i]).length, L = G.court.filter(x => x !== h && loy(x) < 40), k = (G.camps || []).filter(c => known(c.x, c.z) && c.k !== 'boss' && !c.amb && specF(c.s) < armyF(0) * .7)[0];
   if (G.st === 'calm' && G.tm < 70 && v.length) return `Horde ${G.wave + 1} is aiming for ${v[0]}. That's where people are needed.`; if (L.length) return `${HEROES[L[0]].n} is having doubts. Go and talk before it's too late.`; if (P) return P > 1 ? `${P} platforms are empty. One more tower can change a battle.` : "One platform is empty. One more tower can change a battle.";
-  if ((G.sols || 0) >= solCap()) return "Your cities are full. Grow one before recruiting more."; if (k) return `${k.nm} wouldn't stand against you. There's plenty to help yourself to.`; if (UPS.some(u => upCost(u) <= G.gold)) return "You can afford an upgrade. Sleeping gold doesn't fight."; return "Nothing is urgent. A good time to explore.";
+  if ((G.sols || 0) >= solCap()) return "Your cities are full. Grow one before recruiting more."; if (k) return `${k.nm} wouldn't stand against you. There's plenty to help yourself to.`; if (UPS.some(u => upCost(u) <= G.gold)) return "You can afford an upgrade. Spend it. Full stores never won a war."; return "Nothing is urgent. A good time to explore.";
 }
 function parleG(h) { G.tg = G.tg || {}; const n = G.tg[h] !== G.wave; G.tg[h] = G.wave; if (n && HEROES[h] && h !== hero0()) loyAdd(h, 3, 1); bavarder(h, (GUERRE[h] || GUERRE.starkad)[etatG()], `<span style="color:#ffe08a">${conseilG(h)}</span>`); }
 /* ---------- QUESTIONNER UN DIEU : il parle de lui, et laisse voir ce qu'il aime ---------- */

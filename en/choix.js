@@ -4,12 +4,12 @@ const ARCN = { jason: ['0', "The Fool"], ulysse: ['I', "The Magician"], medee: [
 const ARCQ = { jason: "He set off with a single sandal and no idea where to.", ulysse: "The trick is over before you look at his hands.", medee: "She knows, and she keeps the curtain closed.", hera: "The one who rules, with or without him.", zeus: "The throne, the order and the lightning.", thor: "His hammer blesses weddings as often as it kills giants.", freyja: "Love, and the choice it forces on you.", ares: "War, rolling along by itself.", heracles: "A man, a lion, bare hands.", skadi: "Alone on her mountain, and quite happy there.", starkad: "Blessed by Odin, cursed by Thor. Three lives in a row.", brynhild: "She decides who falls. Once, she said no.", odin: "Nine nights hanging from the tree, to learn the runes.", hades: "The card nobody names.", circe: "It's all in the mixing.", hogni: "Gold holds the chain.", ajax: "The rampart of the Greeks. Even towers fall.", sigurd: "The brightest, and the furthest away.", hel: "Two faces, two wolves, and the night in between.", achille: "A short life, in full light.", hervor: "She woke her dead father to claim her sword.", poseidon: "He goes all the way around it, and he shakes it.", loki: "There are only twenty-two arcana. He slipped in anyway." };
 // ce qui change vraiment d'un dieu à l'autre : d'où vient sa ressource, et comment naît son armée
 const CHD = {
-  hades: ["Every death", 'helmG', "Paid in souls", "A hoplite costs souls, never gold."],
-  hel: ["Your dead", 'tombe', "Back to the table", "Seats are limited, but a fallen guest comes back for free."],
-  zeus: ["Kills in a row", 'poing', "Rare and strong", "A third fewer soldiers, each almost twice as strong."],
-  odin: ["Places discovered", 'chope', "Valhalla", "A soldier who falls near one of your towns has a one in two chance of rising again."],
-  hera: ["Towns and allies", 'masque', "Tamed monsters", "A kneeling monster fights for you for one minute."],
-  freyja: ["Fallen soldiers", 'lance', "Valkyries", "Every 22 dead, one more Valkyrie follows your champion."] };
+  hades: ["Every death", 'helmG', "Sheer numbers", "A hoplite costs a few souls. You'll have the largest army of all."],
+  hel: ["The dead of both sides", 'siege', "Seats at the table", "Seats are limited, but a fallen guest comes back for free."],
+  zeus: ["Your towns pray to you", 'poing', "An offering", "Your towns send you few warriors and ask for nothing. Each is worth two."],
+  odin: ["Places discovered", 'chope', "Valhalla", "Few warriors, but your dead come back after the horde, stronger every time."],
+  hera: ["Your people's loyalty", 'masque', "Lent, or tamed", "Your allied peoples lend you soldiers, and kneeling monsters fight for you."],
+  freyja: ["Soldiers mourned", 'lance', "Valkyries", "Few warriors. Every 22 dead, one more Valkyrie follows your champion."] };
 let chK = 1, chG = '';
 const choixCartes = () => { $('car').innerHTML = SELG.map(k => `<article class="card"><div class="arch"><div class="cd"><img src="${CA(k)}" alt="${GODS[k].name}"><img class="bk" src="art/c_dos.webp" alt=""><u></u></div></div></article>`).join(''); };
 function choixUI() {

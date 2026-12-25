@@ -43,6 +43,6 @@ function vieStep(dt) {
   if (r > .86) { const e = G.mev.find(e => GENS[e.k] && vis(e.x, e.z)); if (e) return void dit(e, dire(GENS[e.k])); }
   const big = L.filter(u => u.hid || u.k === 'hero'), P = R() < .4 && big.length ? big : L; for (let n = 0; n < 5; n++) if (P.length && mot(P[R() * P.length | 0])) return;
 }
-function vieLab() { if (bulG !== G) return; for (const b of bul) { b.s = scr(b.o.x, 3, b.o.z); place(b.e, b.o.x, (b.o.sc || 1.3) * 2.3 + .7 + (b.o.y || 0), b.o.z, !b.o.s && G.armies.some(a => Math.hypot(a.x - b.o.x, a.z - b.o.z) < 6) ? 2.1 : 1); b.e.style.opacity = Math.min(1, b.t * 4); } }
+function vieLab() { if (bulG !== G) return; for (const b of bul) { b.s = scr(b.o.x, 3, b.o.z); place(b.e, b.o.x, (b.o.sc || 1.3) * 2.3 + .7 + (b.o.y || 0), b.o.z, !b.o.s && G.armies.some(a => Math.hypot(a.x - b.o.x, a.z - b.o.z) < 6) ? 2.1 : 1); b.e.style.opacity = Math.min(1, b.t * 4); if (G.armies.some(a => a.fight && Math.hypot(a.x - b.o.x, a.z - b.o.z) < 13)) b.e.style.visibility = 'hidden'; } }
 /* ---------- DÉPART : on part des toits de la capitale, puis on recule pendant que l'armée sort ---------- */
 // ce qui doit attendre la fin du départ : tutoriel, règles, prologue de campagne

@@ -29,7 +29,7 @@ function tieGod(k) { const t = GTIES[k]; if (!t || !inC(t.h) || G.over) return; 
 /* ---------- RIVAUX ---------- */
 let rid = 200;
 const rivLoad = L => { G.rv = L.map(([h, n, w]) => ({ h, id: rid++, on: n >= 0 ? 1 : 0, n: n >= 0 ? n : 0, x: n >= 0 ? NODES[n].x : 0, z: n >= 0 ? NODES[n].z : 0, w, c: -1, sie: 0 })); };
-function newRiv(h) { if (isRiv(h)) return; G.rv.push({ h, id: rid++, on: 0, n: 0, x: 0, z: 0, w: 60 + R() * 30, c: -1, sie: 0 }); note({ img: ART.portrait[h], t: `${HEROES[h].n} is raising an army against you and will march in about a minute` }); }
+function newRiv(h) { if (isRiv(h)) return; G.rv.push({ h, id: rid++, on: 0, n: 0, x: 0, z: 0, w: 60 + R() * 30, c: -1, sie: 0 }); note({ img: ART.portrait[h], t: gG(h, `${HEROES[h].n} is raising an army against you and will march in about a minute`) }); }
 function rivTroops(r) { const n = Math.min(26, 8 + G.wave), H = spawnU('champ', 1, r.x, r.z, r.h); H.gd = r.id; H.y = 14; H.vy = -6; H.entr = 1; tag(H, HEROES[r.h].n); for (let i = 0; i < n; i++) { const u = spawnU(i % 6 === 5 ? 'big' : i % 5 === 4 ? 'fast' : 'small', 1, r.x + R() * 7 - 3.5, r.z + R() * 7 - 3.5); u.gd = r.id; u.em = .5 + R() * .4; } }
 function rivStep(dt) {
   if ((G.st === 'wave') && court('circe') && (G.pigT -= dt) <= 0) { G.pigT = 3 / court('circe'); const L = G.U.filter(u => u.s && u.gd < 0 && u.k !== 'boss' && u.k !== 'champ' && u.k !== 'big' && vis(u.x, u.z)), u = rnd(L); if (u) { u.fl = 0; hurt(u, 1e6, 0, 0, 3); burst(u.x, 1.4, u.z, '#ff9ab8', 16, 6); smoke(u.x, 1, u.z, 1.8, '#e8a0b0', 1); pop(u.x, 3, u.z, '+5', 24); G.gold += 5; } }
@@ -41,5 +41,5 @@ function rivStep(dt) {
   }
 }
 function rivLost(gd) { // vaincu : son armée se disperse, et tu décides de son sort
-  const r = rivOf(gd); if (!r) return; G.rv = G.rv.filter(x => x !== r); for (const u of G.U) if (u.gd === gd && !u.hid) { u.gd = -1; u.hp = Math.min(u.hp, 1); smoke(u.x, 1, u.z, 1.4, '#8a7a5c', 1); u.kx = R() * 20 - 10; u.kz = R() * 20 - 10; } G.gold += 120; pop(r.x, 6, r.z, '+120', 34); feat('ares', 40); Qd('rival'); feat('odin', 12); G.ev.push({ h: r.h, t: HEROES[r.h].n + " is your prisoner", f: () => prisoner(r.h) }); note({ img: ART.portrait[r.h], t: `${HEROES[r.h].n} is defeated, +120 gold. Their fate will be in your hands` });
+  const r = rivOf(gd); if (!r) return; G.rv = G.rv.filter(x => x !== r); for (const u of G.U) if (u.gd === gd && !u.hid) { u.gd = -1; u.hp = Math.min(u.hp, 1); smoke(u.x, 1, u.z, 1.4, '#8a7a5c', 1); u.kx = R() * 20 - 10; u.kz = R() * 20 - 10; } G.gold += 120; pop(r.x, 6, r.z, '+120', 34); feat('ares', 40); Qd('rival'); feat('odin', 12); G.ev.push({ h: r.h, t: gG(r.h, HEROES[r.h].n + " is your prisoner"), f: () => prisoner(r.h) }); note({ img: ART.portrait[r.h], t: `${HEROES[r.h].n} is defeated, +120 gold. Their fate will be in your hands` });
 }

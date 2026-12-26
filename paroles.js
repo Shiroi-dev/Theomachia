@@ -22,7 +22,7 @@ function conseilG(h) {
   if (G.st === 'calm' && G.tm < 70 && v.length) return `La horde ${G.wave + 1} vise ${v[0]}. C'est là qu'il faut du monde.`; if (L.length) return `${HEROES[L[0]].n} doute. Va lui parler avant qu'il ne soit trop tard.`; if (P) return P > 1 ? `${P} socles sont vides. Une tour de plus change une bataille.` : 'Un socle est vide. Une tour de plus change une bataille.';
   if ((G.sols || 0) >= solCap()) return 'Tes villes sont pleines. Agrandis-en une avant de recruter encore.'; if (k) return `${k.nm} ne tiendrait pas contre toi. Il y a de quoi se servir.`; if (UPS.some(u => upCost(u) <= G.gold)) return 'Tu as de quoi payer un progrès. Dépense, une réserve pleine ne gagne aucune guerre.'; return 'Rien ne presse. Profite-en pour explorer.';
 }
-function parleG(h) { G.tg = G.tg || {}; const n = G.tg[h] !== G.wave; G.tg[h] = G.wave; if (n && HEROES[h] && h !== hero0()) loyAdd(h, 3, 1); bavarder(h, (GUERRE[h] || GUERRE.starkad)[etatG()], `<span style="color:#ffe08a">${conseilG(h)}</span>`); }
+function parleG(h) { G.tg = G.tg || {}; const n = G.tg[h] !== G.wave; G.tg[h] = G.wave; if (n && HEROES[h] && h !== hero0()) loyAdd(h, 3, 1); bavarder(h, (GUERRE[h] || GUERRE.starkad)[etatG()], `<span style="color:#ffe08a">Son conseil : ${conseilG(h)}</span>`); }
 /* ---------- QUESTIONNER UN DIEU : il parle de lui, et laisse voir ce qu'il aime ---------- */
 const QDX = {
   zeus: ['Que veux-tu, au fond ?', 'Qu\'on lève la tête quand je passe. C\'est tout. Ça a l\'air simple, et pourtant.', 'Il aime qu\'on l\'admire'],

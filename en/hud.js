@@ -2,7 +2,7 @@
 const armOpen = v => { const e = $('armd'); e.classList.toggle('on', v); $('armt').classList.toggle('open', v); if (v) armdUI(); };
 const ORDN = { att: ['att', "Attacking"], hold: ['hold', "Holding position"], back: ['back', "Falling back"] };
 // ceux qui ont quelque chose à te dire : personne ne leur a parlé depuis la dernière horde
-const neuf = h => G.wave > 0 && !(G.tk && G.tk[h] === G.wave), aDire = () => [hero0(), ...G.court].filter(neuf);
+const attend = h => { const u = (G.urg || []).find(u => u.k === h); return u && $('notes').querySelector(`[data-n="${u.id}"]`); }, neuf = h => !!attend(h), aDire = () => [hero0(), ...G.court].filter(neuf);
 const causeB = h => capi(h) ? '' : `<button class="cz ${neuf(h) ? 'nw' : ''}" data-h="${h}" aria-label="Talk to ${nomP(h)}">${ic('bulle', 34)}</button>`;
 const courL = () => { const L = G.court.filter(h => !G.armies.some(a => a.hid === h)); return L.length ? `<div class="crl">${L.map(h => `<button data-h="${h}" class="${neuf(h) ? 'nw' : ''}"><span class="mdl"><img src="${ART.portrait[h]}" alt=""></span><small>${ic('bulle', 18)}${nomP(h)}</small></button>`).join('')}</div>` : ''; };
 function armdUI() {

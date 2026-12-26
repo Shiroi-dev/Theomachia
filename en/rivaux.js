@@ -18,7 +18,7 @@ function clash(h, sub, q, o) { // h pose un ultimatum : lui, l'autre, ou la paix
   dip({ ...base, sub: `<strong style="color:#ff8a70">${sub}</strong>`, q, ch: [
     { n: `Keep ${H.n}`, t: `${o.n} leaves${o.riv ? " and becomes your rival" : ''}`, f: () => { o.drop(); undip(); toast(`${o.n} leaves your court.`); } },
     { n: `Keep ${o.n}`, t: `${H.n} leaves and becomes your rival`, f: () => { leave(h, 1); undip(); toast(`${H.n} leaves your court.`); } },
-    { n: "Reconcile them", t: `120 gold. ${p}% chance. Success: they both stay, and the army hits 12% harder`, off: G.gold < 120, f: () => { G.gold -= 120; if (R() * 100 < p) { G.peace = (G.peace || 0) + 1; sfx('good', .7); dip({ ...base, big: 1, sub: "Peace is made", q: "A chair each, and nobody next to the knives. Very well. I'll stay.", ch: bye }); save(); } else { sfx('bad', .7); leave(h, 1); dip({ ...base, sub: "The table went flying", q: "You tried. I'll remember that when I burn down your walls.", ch: bye }); } } }] });
+    { n: "Reconcile them", t: `120 gold. ${p}% chance. Success: they both stay, and the army hits 12% harder`, off: G.gold < 120, f: () => { G.gold -= 120; if (R() * 100 < p) { G.peace = (G.peace || 0) + 1; sfx('good', .7); dip({ ...base, big: 1, sub: "Peace is made", q: "We'll never be friends. But we'll fight together, for you.", ch: bye }); save(); } else { sfx('bad', .7); leave(h, 1); dip({ ...base, sub: "They couldn't get along", q: "You tried, thank you. But it's impossible. I'm leaving.", ch: bye }); } } }] });
 }
 function tie(h) {
   if (!inC(h) || G.over) return; for (const t of tiesOf(h)) { const o = t.a === h ? t.b : t.a; if (t.d > 0) { note({ img: ART.portrait[o], t: `${t.why}: your army hits 8% harder` }); toast(t.q); feat('odin', 6); continue; }

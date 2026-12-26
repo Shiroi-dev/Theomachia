@@ -21,13 +21,14 @@ function loyInit(h, base) { G.loy = G.loy || {}; const l = LOYAL[h] && LOYAL[h][
 /* ---------- ACCUEIL : il s'est présenté, à toi de répondre ---------- */
 // l : à quel point il a envie de venir ; un héros conquis peut être accueilli tout de suite, un autre se négocie
 function accueil(h, foe, v, base, sub, nego, end) {
-  const C = COEUR[h], c0 = hero0(), nm = GODS[G.god].heroName, l = LOYAL[h] && LOYAL[h][G.god] || [0], veut = !foe && (l[0] >= 12 || v >= 55), K = { why: 0, av: 0 };
-  const Q = (REBOND[h] || {})[G.god] || [], av = `${GODS[G.god].heroName} se bat à mes côtés`; K.n = Q.length ? 0 : 1;
-  const go = q => dipG(h, { ...base, sub: sub(), q, tip: veut ? 'Il veut venir. Tu peux l\'accueillir maintenant, ou apprendre d\'abord à qui tu ouvres ta porte.' : 'Il hésite. Réponds-lui, ou essaie de le convaincre.', ch: [
-    ...K.n === 0 ? Q.map(([d, r]) => ({ n: d, f: () => { K.n = 1; cnSet(h, c => { c.t = Math.min(traits(h).length, c.t + 1); }); go(r); } })) : [
-      ...K.why ? [] : [{ n: 'Qu\'est-ce qui t\'amène ici, au fond ?', t: 'Ce qu\'il cherche', f: () => { K.why = 1; cnSet(h, c => { c.v = Math.max(2, c.v); c.w = 1; }); go(C.w[G.god]); } }], ...K.av || !K.why ? [] : [{ n: av, t: 'Voir sa réaction', f: () => { K.av = 1; cnSet(h, c => { c.o = { ...(c.o || {}), [c0]: 1 }; }); go(avis(h)[1]); } }]],
+  const C = COEUR[h], c0 = hero0(), nm = GODS[G.god].heroName, l = LOYAL[h] && LOYAL[h][G.god] || [0], veut = !foe && (l[0] >= 12 || v >= 55), K = { why: 0, av: 0, n: 0 };
+  const T = HT[h], av = `${GODS[G.god].heroName} se bat avec moi. Tu le connais ?`;
+  const go = q => dipG(h, { ...base, sub: sub(), q, tip: veut ? 'Il a envie de venir. Tu peux l\'accueillir maintenant, ou lui poser des questions d\'abord.' : 'Il hésite. Pose-lui des questions, ou essaie de le convaincre.', ch: [
+    ...K.n ? [] : [{ n: 'Que sais-tu faire ?', i: 'att', t: 'Ce qu\'il t\'apporterait', f: () => { K.n = 1; cnSet(h, c => { c.t = Math.min(traits(h).length, c.t + 1); }); go(T.fait); } }],
+    ...K.why ? [] : [{ n: 'Pourquoi m\'aiderais-tu ?', i: 'bulle', t: 'Ce qu\'il cherche', f: () => { K.why = 1; cnSet(h, c => { c.v = Math.max(2, c.v); c.w = 1; }); go(T.raison); } }],
+    ...K.av || !avis(h)[1] ? [] : [{ n: av, i: 'masque', t: 'Savoir s\'ils s\'entendront', f: () => { K.av = 1; cnSet(h, c => { c.o = { ...(c.o || {}), [c0]: 1 }; }); go(avis(h)[1]); } }],
     veut ? { n: 'L\'accueillir', t: 'Il rejoint ta cour tout de suite', main: 1, f: () => end(true) } : { n: 'Le convaincre', t: 'Deux arguments pour gagner sa confiance', main: 1, f: () => nego() },
-    { n: foe ? 'Le renvoyer' : 'Décliner', t: veut ? 'Il repart, sans rancune' : '', f: () => veut ? (G.gone.push(h), dipG(h, { ...base, sub: 'Reprend la route', q: hv(h, 'no'), ch: bye })) : end(false) }] });
+    { n: foe ? 'Le renvoyer' : 'Décliner', t: veut ? 'Il repart, sans rancune' : '', f: () => veut ? (G.gone.push(h), dipG(h, { ...base, sub: 'Reprend la route', q: 'Je comprends. Bonne chance pour la suite.', ch: bye })) : end(false) }] });
   go(hv(h, 'hi'));
 }
 /* ---------- LA VIE À LA COUR ---------- */
@@ -42,10 +43,9 @@ function loyAct(k, h) {
   if (k === 'ltalk') { bavarder(h); return 1; } return 0;
 }
 // une conversation : il se confie, et tu choisis comment répondre. La bonne réponse dépend de lui
-const REPS = [['ecoute', 'L\'écouter sans rien dire'], ['franc', 'Lui répondre franchement'], ['rire', 'Le faire rire']], TOUCHE = { ulysse: 'rire', medee: 'ecoute', ajax: 'ecoute', circe: 'rire', brynhild: 'franc', skadi: 'franc', hogni: 'rire', starkad: 'franc' };
 function causer(h) {
-  const H = HEROES[h], C = COEUR[h], base = { n: H.n, img: ART.portrait[h], col: H.col }, i = cnOf(h).cf || 0, low = loy(h) < 28, q = low ? C.do : C.c[i % C.c.length]; if (!low) cnSet(h, c => { c.cf = (c.cf || 0) + 1; c.t = Math.min(traits(h).length, c.t + 1); });
-  dipG(h, { ...base, sub: low ? 'Il évite ton regard' : 'Il se confie', q, ch: REPS.map(([k, n]) => ({ n, f: () => { const ok = TOUCHE[h] === k, d = ok ? 18 : 7; loyAdd(h, d, 1); dipG(h, { ...base, sub: `<strong style="color:#8dffb0">Loyauté +${d}</strong>`, q: hv(h, 'ok')[ok ? 1 : 0], ch: [{ n: 'Parler encore', f: () => bavarder(h) }, ...bye] }); } })) });
+  const H = HEROES[h], T = HT[h], base = { n: H.n, img: ART.portrait[h], col: H.col }, i = cnOf(h).cf || 0, low = loy(h) < 28, C = T.conf[i % T.conf.length], q = low ? T.doute : C[0], L = low ? DOU : C.slice(1).map(([t, k, r]) => [t, k > 0 ? 18 : k < 0 ? -6 : 7, r]); if (!low) cnSet(h, c => { c.cf = (c.cf || 0) + 1; c.t = Math.min(traits(h).length, c.t + 1); });
+  dipG(h, { ...base, sub: low ? 'Il pense à partir' : 'Il se confie à toi', q, ch: L.map(([n, d, r]) => ({ n, f: () => { loyAdd(h, d, 1); sfx(d > 0 ? 'good' : 'bad', .5); dipG(h, { ...base, sub: `<strong style="color:${d > 0 ? '#8dffb0' : '#ff8a70'}">Loyauté ${signe(d)}</strong>`, q: r, ch: [{ n: 'Parler encore', f: () => bavarder(h, 'Je t\'écoute. Autre chose ?') }, ...bye] }); } })) });
 }
 /* ---------- LE TEMPS QUI PASSE : après chaque horde, chacun fait ses comptes ---------- */
 function loyWave() {
@@ -57,10 +57,10 @@ function loyWave() {
 }
 function serment(h) { if (!G.court.includes(h)) return; const H = HEROES[h]; dipG(h, { n: H.n, img: ART.portrait[h], col: H.col, big: 1, sub: 'Serment de loyauté. Son armée frappe 15 % plus fort, et il ne te trahira jamais.', q: COEUR[h].s, ch: [{ n: 'Accepter son serment', main: 1, f: () => { G.loy[h] = 100; undip(); [392, 523, 659, 784].forEach((f, i) => tone(f, .5, 'triangle', .16, f, i * .1)); save(); } }] }); }
 const jure = h => ((G.srm || {})[h] && G.loy[h] >= 80 ? 1.15 : 1) * (sait(h, 0) ? 1.06 : 1);
-function doute(h) { if (!G.court.includes(h)) return; const H = HEROES[h], base = { n: H.n, img: ART.portrait[h], col: H.col }, nm = GODS[G.god].heroName; dipG(h, { ...base, sub: '<strong style="color:#ff8a70">Prêt à trahir</strong>', q: COEUR[h].do, tip: 'S\'il reste dans cet état encore deux hordes, il passera à l\'acte.', ch: [{ n: 'Lui offrir 80 or', t: 'Loyauté +20', off: G.gold < 80, f: () => { G.gold -= 80; loyAdd(h, 20, 1); dipG(h, { ...base, sub: 'Reste, pour l\'instant', q: hv(h, 'ok')[0], ch: bye }); } }, { n: 'Lui parler', t: 'Il se confie', f: () => causer(h) }, { n: 'Le renvoyer', t: 'Il part sans se battre', f: () => { leave(h, 0); dipG(h, { ...base, sub: 'Reprend la route', q: hv(h, 'no'), ch: bye }); } }, { n: `Prévenir ${nm}`, t: 'Il sera sur ses gardes', f: () => { G.gd = G.gd || {}; G.gd[h] = 1; undip(); toast(`${nm} dormira avec son épée`); } }] }); }
+function doute(h) { if (!G.court.includes(h)) return; const H = HEROES[h], base = { n: H.n, img: ART.portrait[h], col: H.col }, nm = GODS[G.god].heroName; dipG(h, { ...base, sub: '<strong style="color:#ff8a70">Prêt à trahir</strong>', q: COEUR[h].do, tip: 'S\'il reste dans cet état encore deux hordes, il passera à l\'acte.', ch: [{ n: 'Lui offrir 80 or', t: 'Loyauté +20', off: G.gold < 80, f: () => { G.gold -= 80; loyAdd(h, 20, 1); dipG(h, { ...base, sub: 'Reste, pour l\'instant', q: 'Merci. Ça m\'aide, et ça me touche. Je reste.', ch: bye }); } }, { n: 'Lui parler', t: 'Il se confie', f: () => causer(h) }, { n: 'Le renvoyer', t: 'Il part sans se battre', f: () => { leave(h, 0); dipG(h, { ...base, sub: 'Reprend la route', q: 'C\'est sans doute mieux comme ça. Adieu.', ch: bye }); } }, { n: `Prévenir ${nm}`, t: 'Il sera sur ses gardes', f: () => { G.gd = G.gd || {}; G.gd[h] = 1; undip(); toast(`${nm} dormira avec son épée`); } }] }); }
 function trahir(h) {
   if (!G.court.includes(h)) return; if (loy(h) >= 28) return; const H = HEROES[h], nm = GODS[G.god].heroName, base = { n: H.n, img: ART.portrait[h], col: H.col }, g = (G.gd || {})[h]; sfx4('chair1', 1); buzz([60, 40, 160]); flash('#a01810'); G.shake = .8; cnSet(h, c => { c.tr = 1; });
-  if (g) { const k = armyOf(h); if (k > 0) dropArmy(k); G.court = G.court.filter(x => x !== h); G.U = G.U.filter(u => u.hid !== h || u.s); dipG(h, { ...base, sub: `<strong style="color:#8dffb0">${nm} l'attendait</strong>`, q: 'Tu savais. Bien. Fais vite, alors.', ch: [{ n: 'Prendre ses biens et le bannir', t: '+120 or', f: () => { G.gone.push(h); G.gold += 120; undip(); save(); } }, { n: 'Le garder prisonnier', t: 'Tu décideras plus tard de son sort', f: () => { G.capt.push(h); undip(); save(); } }] }); return; }
+  if (g) { const k = armyOf(h); if (k > 0) dropArmy(k); G.court = G.court.filter(x => x !== h); G.U = G.U.filter(u => u.hid !== h || u.s); dipG(h, { ...base, sub: `<strong style="color:#8dffb0">${nm} l'attendait</strong>`, q: 'Vous m\'attendiez. J\'ai perdu. Décide de mon sort.', ch: [{ n: 'Prendre ses biens et le bannir', t: '+120 or', f: () => { G.gone.push(h); G.gold += 120; undip(); save(); } }, { n: 'Le garder prisonnier', t: 'Tu décideras plus tard de son sort', f: () => { G.capt.push(h); undip(); save(); } }] }); return; }
   const u = G.U.find(x => x.k === 'hero' && !x.s); if (u) { burst(u.x, 1.6, u.z, '#c8201a', 40, 9); u.hp = 0; G.army.heroT = 40; } G.gold = Math.round(G.gold * .7); leave(h, 1);
   dipG(h, { ...base, sub: `<strong style="color:#ff8a70">Il a poignardé ${nm}</strong>. ${nm} revient dans 40 s, et une partie de tes réserves a disparu.`, q: COEUR[h].tr, ch: [{ n: 'Je m\'en souviendrai', main: 1, f: undip }] });
 }

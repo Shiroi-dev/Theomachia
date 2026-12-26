@@ -46,13 +46,14 @@ const ditK = (h, o) => ((store.get('dits') || {})[h] || []).includes(o), ditS = 
 /* le menu d'une conversation, avec quelqu'un qui est déjà des tiens */
 const autresL = h => Object.keys(SAIT[h] || {}).filter(o => o === hero0() || o === G.foe || HEROES[o] && o !== h), dieuxL = h => Object.keys(DIEUX[h] || {}).filter(d => d !== G.god && DEITY[d] && G.eye[d] !== undefined);
 function bavarder(h, q, sub) {
+  if (!q) { const b = attend(h); if (b) return b.click(); }
   if (capi(h)) { selArmy(armyOf(h)); return openSheet({ t: 'camp' }); }
   const H = h === hero0() ? null : HEROES[h], L = [...autresL(h), ...dieuxL(h)], base = fcP(h), tk = G.tk && G.tk[h] === G.wave, nv = SOI.filter(([k], i) => !sait(h, i)).length;
-  dipG(h, { ...base, sub: sub || (H ? `<span style="color:${loyT(h)[2]}">${gG(h, loyT(h)[1])}</span>` : "At your side from the start"), q: q || (H ? hv(h, 'ok')[1] : PARLE[h][0]), ch: [
-    { n: "And you, how are you?", i: 'coeur', t: tk ? "You have just talked about it" : H ? "He opens up, his loyalty may rise" : "He opens up", off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], "He opens up"); } },
+  dipG(h, { ...base, sub: sub || (H ? `<span style="color:${loyT(h)[2]}">${gG(h, loyT(h)[1])}</span>` : "At your side from the start"), q: q || accH(h), ch: [
+    { n: "How are you?", i: 'coeur', t: tk ? "You have just talked about it" : H ? "Ask how he's doing. His loyalty may rise" : "Ask how he's doing", off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], "He opens up to you"); } },
     { n: "Tell me about you", i: 'bulle', t: nv ? "His fighting, his needs, his fears" : "You know all there is to know", f: () => deLui(h) },
-    { n: "What do you think of this war?", i: 'att', t: (G.tg || {})[h] === G.wave ? '' : "A view, and some advice", f: () => parleG(h) },
-    ...L.length ? [{ n: "Tell me about the others", i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: "Later", main: 1, f: undip }] });
+    { n: "How is the war going?", i: 'att', t: (G.tg || {})[h] === G.wave ? '' : "A view, and some advice", f: () => parleG(h) },
+    ...L.length ? [{ n: "Tell me about the others", i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: "That's all for now", main: 1, f: undip }] });
 }
 /* ---------- LUI : plus il te fait confiance, plus il en dit. Et ce que tu sais de lui sert ---------- */
 // question, icône, confiance qu'il faut, ce que ça change
@@ -84,17 +85,17 @@ const DIEUX = {
 };
 const nomA = o => HEROES[o] || !DEITY[o] ? nomP(o) : DEITY[o].n, sait = (h, i) => !!((G.cx || {})[h] >> i & 1), foiH = h => HEROES[h] && h !== hero0() ? loy(h) : 40 + G.wave * 7 + (G.cf0 || 0);
 function deLui(h, q, sub) {
-  const L = LUI[h], base = fcP(h), f0 = foiH(h); dipG(h, { ...base, sub: sub || `<span class="cfi">${ic('coeur', 18)}Trust ${Math.min(100, Math.round(f0))}%</span>`, q: q || PARLE2[h] || "What do you want to know?", ch: [...SOI.map(([n, i, s, e], k) => ({ n, i: sait(h, k) ? i : f0 >= s ? i : 'verrou', t: sait(h, k) ? `<span style="color:#8dffb0">${e}</span>` : f0 >= s ? '' : `He opens up at ${s}% trust`, f: () => {
-    if (!sait(h, k) && f0 < s) { sfx('bad', .4); return deLui(h, L[4], "He doesn't trust you enough yet"); } const nv = !sait(h, k); if (nv) { G.cx = G.cx || {}; G.cx[h] = (G.cx[h] || 0) | 1 << k; if (HEROES[h]) { loyAdd(h, k === 2 ? 10 : 2, 1); cnSet(h, c => { c.t = Math.min(traits(h).length, c.t + 1); }); } sfx('good', .6); save(); } deLui(h, L[k], nv ? `<strong style="color:#8dffb0">${e}</strong>` : "He had already told you"); } })), { n: "Talk about something else", i: 'back', f: () => bavarder(h) }] });
+  const L = LUI[h], base = fcP(h), f0 = foiH(h); dipG(h, { ...base, sub: sub || `<span class="cfi">${ic('coeur', 18)}Trust ${Math.min(100, Math.round(f0))}%</span>`, q: q || "All right. What do you want to know?", ch: [...SOI.map(([n, i, s, e], k) => ({ n, i: sait(h, k) ? i : f0 >= s ? i : 'verrou', t: sait(h, k) ? `<span style="color:#8dffb0">${e}</span>` : f0 >= s ? '' : `He opens up at ${s}% trust`, f: () => {
+    if (!sait(h, k) && f0 < s) { sfx('bad', .4); return deLui(h, L[4], "He doesn't trust you enough yet"); } const nv = !sait(h, k); if (nv) { G.cx = G.cx || {}; G.cx[h] = (G.cx[h] || 0) | 1 << k; if (HEROES[h]) { loyAdd(h, k === 2 ? 10 : 2, 1); cnSet(h, c => { c.t = Math.min(traits(h).length, c.t + 1); }); } sfx('good', .6); save(); } deLui(h, L[k], nv ? `<strong style="color:#8dffb0">${e}</strong>` : "He had already told you"); } })), { n: "Talk about something else", i: 'back', f: () => bavarder(h, "Of course. What do you want to talk about?") }] });
 }
 const PARLE2 = { achille: "Me? People usually ask who I've killed.", sigurd: "Ask. I can't lie, it's very awkward at dinner.", ulysse: "My favourite subject. I'm listening to you listen.", medee: "People don't ask me questions. They lend me answers. Go on.", ajax: "Fine. But quick, I'm not very interesting.", circe: "Me? At last, a guest with manners.", brynhild: "I'll answer. Don't pretend to listen.", skadi: "Keep it short, then.", hogni: "Taking notes? You're right, I would too.", starkad: "Sit down. Three lives take a while." };
 const cnOf0 = h => { const o = store.get('conf') || {}; o[h] = (o[h] || 0) + 1; store.set('conf', o); return o[h]; };
 function desAutres(h, q, sub) {
-  const S = SAIT[h] || {}, D = DIEUX[h] || {}; dipG(h, { ...fcP(h), sub: sub || "What does he know about the others?", q: q || { achille: "Who do you want to talk about? I will be honest. Not kind, but honest.", sigurd: "I will tell you what I saw. For the rest, ask the birds.", ulysse: "Gossip? Sit down, I have ten years' worth.", hogni: "Information costs money. Fine. The first one is free." }[h] || "Who do you want to talk about?", ch: [
+  const S = SAIT[h] || {}, D = DIEUX[h] || {}; dipG(h, { ...fcP(h), sub: sub || "What he knows about the others", q: q || "Who do you want to talk about?", ch: [
     ...autresL(h).map(o => ({ n: o === G.foe ? `${GODS[o].name} and the army` : nomP(o), i: ditK(h, o) ? 'bulle' : 0, t: ditK(h, o) ? "Already told" : G.court.includes(o) ? "In your court" : HEROES[o] ? "To learn how to approach them" : '', f: () => { ditS(h, o); const a = apprend(o); desAutres(h, S[o], a || "Good to know"); } })),
     ...dieuxL(h).map(o => ({ n: DEITY[o].n, i: ditK(h, o) ? 'bulle' : 'laurel', t: ditK(h, o) ? "Already told" : "What he knows of this god", f: () => { const nv = !((G.dx = G.dx || {})[o]); ditS(h, o); G.dx[o] = 1; if (nv) feat(o, 8); desAutres(h, D[o], nv ? `<strong style="color:#8dffb0">You know how to talk to them now: ${DEITY[o].n} thinks better of you</strong>` : "Good to know"); } })),
-    { n: "Talk about something else", i: 'back', f: () => bavarder(h) }] });
+    { n: "Talk about something else", i: 'back', f: () => bavarder(h, "Of course. What do you want to talk about?") }] });
 }
 /* il vient te voir de lui-même */
 function initiative() { if (G.demo || TUT || G.wave < 1) return; G.ini = G.ini || []; const L = [hero0(), ...G.court.filter(h => loy(h) >= 28)].filter(h => VIENT[h] && !G.ini.includes(h)); if (!L.length || R() < .35) return; const h = L[R() * L.length | 0]; G.ini.push(h); G.ev.push({ h, t: `${nomP(h)} has something to tell you`, f: () => vient(h) }); }
-function vient(h) { const [q, ...C] = VIENT[h], base = fcP(h); dipG(h, { ...base, sub: "Comes to see you unprompted", q, ch: C.map(([n, r, e]) => ({ n, t: `${ic(EFF[e][1], 18)} ${EFF[e][0]}`, f: () => { EFF[e][2](h); if (HEROES[h]) loyAdd(h, 6, 1); sfx('good', .6); dipG(h, { ...base, sub: `<strong style="color:#8dffb0">${EFF[e][0]}</strong>`, q: r, ch: [{ n: "Keep talking", f: () => bavarder(h) }, ...bye] }); } })) }); }
+function vient(h) { const [q, ...C] = VIENT[h], base = fcP(h); dipG(h, { ...base, sub: "Comes to see you unprompted", q, ch: C.map(([n, r, e]) => ({ n, t: `${ic(EFF[e][1], 18)} ${EFF[e][0]}`, f: () => { EFF[e][2](h); if (HEROES[h]) loyAdd(h, 6, 1); sfx('good', .6); dipG(h, { ...base, sub: `<strong style="color:#8dffb0">${EFF[e][0]}</strong>`, q: r, ch: [{ n: "Keep talking", f: () => bavarder(h, "I'm listening. Anything else?") }, ...bye] }); } })) }); }

@@ -15,7 +15,7 @@ ren.domElement.addEventListener('pointerdown', () => armOpen(false));
 /* ---------- LA BANDEROLE ---------- */
 let gbK = null, gbG = null; const gbFold = v => { $('goal').classList.toggle('pli', v); store.set('gpli', v ? 1 : 0); };
 function goalUI() {
-  const C = CAMP && !G.over, t = C ? CAMP.goal.t : `Bring down ${DU.on ? DU.a.n : GODS[G.foe].name}`, p = C ? CAMP.goal.p() : `Horde ${G.wave}/${G.W}`, k = t + '|' + p, e = $('goal'); e.hidden = !!(G.demo || G.over);
+  const C = CAMP && !G.over, t = C ? CAMP.goal.t : `Bring down ${DU.on ? DU.a.n : GODS[G.foe].name}`, p = C ? CAMP.goal.p() : G.th && G.th.lib ? WAYS_TO_WIN().sort((a, b) => b[3] - a[3])[0][4] : `Horde ${G.wave}/${G.W}`, k = t + '|' + p, e = $('goal'); e.hidden = !!(G.demo || G.over);
   if (gbG !== G) { gbG = G; gbK = null; e.classList.toggle('pli', !!store.get('gpli')); } if (gbK === k) return; const neuf = gbK && gbK.split('|')[0] !== t; gbK = k; e.innerHTML = `<div><small>Your design</small><p><span>${teinte(t)}</span><b>${teinte(p)}</b></p></div><i>${ic('laurel', 26)}</i>`; if (neuf) { gbFold(false); e.classList.remove('neuf'); void e.offsetWidth; e.classList.add('neuf'); }
 }
 $('goal').onclick = () => { if (!G || G.over || G.pause) return; sfx('open', .4); if ($('goal').classList.contains('pli')) return gbFold(false); objSheet(); };

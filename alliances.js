@@ -62,7 +62,7 @@ function allSheet(c) {
   if (e) h += `<div class="it bat">${ic('masque', 46)}<b>Ton espion est au travail</b><span>${Math.ceil(e.t)} s</span></div>`; else if (cib) h += `<button class="it" data-a="~pp espion" data-c="${espCout()}">${ic('masque', 46)}<b>Envoyer un espion</b><span>${ESPION[G.god][0]}. ${Math.round(espP(k) * 100)} % de chances de nuire à ${nq(cib)}</span><em>${ic('coin', 20)}${espCout()}</em></button>`;
   if (!P.trade && !P.ally) h += P.r >= 25 ? item('Ouvrir le commerce', 'Une route marchande : +30/min', 0, '~pp trade') : '<p>Dès 25 de confiance, ils accepteront de commercer.</p>';
   if (P.ally || P.r >= 45) { const cd = (P.mc || 0) - G.t; h += cd > 0 ? `<p>Ils pourront te prêter des guerriers dans ${mmss(cd)}.</p>` : item('Demander des guerriers', P.ally ? '8 soldats rejoignent l\'armée choisie' : '8 soldats rejoignent l\'armée choisie, −15 de confiance', 0, '~pp men'); }
-  if (!P.ally) h += item('Menacer', 'Selon ta renommée : la peur, ou la colère', 0, '~pp threat') + item('Déclarer la guerre', pr && pr !== 'me' ? `${nq(pr)} le prendra très mal` : 'Les autres peuples n\'aimeront pas ça', 0, '~pp war'); return h;
+  if (!P.ally) h += (P.tc > G.t ? '' : `<button class="it" data-a="~pp threat" data-c="0">${ic('poing', 46)}<b>Menacer</b><span>${menP()} % de chances : +60. Sinon −20 de confiance. On te craint davantage</span></button>`) + item('Déclarer la guerre', pr && pr !== 'me' ? `${nq(pr)} le prendra très mal` : 'Les autres peuples n\'aimeront pas ça', 0, '~pp war'); return h;
 }
 { const f = peopleSheet; peopleSheet = c => G.th && petit(c.p) ? allSheet(c) : f(c); }
 { const f = peopleAct; peopleAct = (a, cost, btn) => {

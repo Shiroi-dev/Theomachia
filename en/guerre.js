@@ -27,7 +27,7 @@ function ennemis(a, b) {
 const setG = (a, b, v) => { G.th.gu[[a, b].sort().join()] = v; };
 let thA = 0, thN = 5000;
 function thNew(sv) {
-  const s = sv && sv.mo && sv.mo.th; G.th = s ? { ...s, T: [] } : { ch: 0, nx: 0, gu: {}, T: [], ga: null, nt: {}, vu: {}, mem: {}, nm: {}, ev: 150, ap: 0, gv: {}, or: {}, sac: {} }; thN = 5000; thA = 0; CAMP = sagaOf(G.god, G.th.ch); if (!CAMP) return;
+  const s = sv && sv.mo && sv.mo.th; G.th = s ? { ...s, T: [] } : { ch: 0, nx: 0, gu: {}, T: [], ga: null, nt: {}, vu: {}, mem: {}, nm: {}, ev: 150, ap: 0, gv: {}, or: {}, sac: {} }; thN = 5000; thA = 0; { const lib = s ? !!s.lib : !CAMP; G.th.lib = lib ? 1 : 0; CAMP = lib ? null : sagaOf(G.god, G.th.ch); if (!CAMP && !lib) return; }
   G.cities.forEach((c, i) => { if (s && s.ga) { c.ga = s.ga[i] ?? 0; return; } const d = (GEO.C.find(q => GODS[q[3]] && GODS[q[3]].cap === c.name) || [])[3]; c.ga = c.o === 0 ? 0 : c.i === 4 ? 60 : c.i === 3 ? 34 : c.p ? d ? 38 : 20 : 7 + (i * 5) % 8; });
   if (!s) PADS.forEach((p, i) => { if (p.c.length === 1 && p.c[0] === 0) G.pads[i] = { k: 0, l: 1, b: 0, bt: 1, cd: 0 }; });
   if (s) for (const h in G.th.nm) G.th.nm[h].rep = Math.min(G.th.nm[h].rep, 200); if (s) for (const a of s.T) { if (!NODES[a.n]) continue; const A = { ...a, id: thN++, x: NODES[a.n].x, z: NODES[a.n].z, tg: a.n, st: 'hold', c: -1 }; G.th.T.push(A); }

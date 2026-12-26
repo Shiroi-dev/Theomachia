@@ -4,8 +4,8 @@ const DN = { hades: ['Gouffre d\'âmes', 'Marché des oboles', 'Autel d\'Hécate
 Object.assign(NAME_IC, { 'Gouffre d\'âmes': 'soul', 'Marché des oboles': 'market', 'Autel d\'Hécate': 'altar', 'Murs du Styx': 'wall', 'Champs d\'asphodèles': 'obel', 'Atelier de Dédale': 'cata', 'Cour des Myrmidons': 'helmG', 'Embarcadère de Charon': 'nagl', 'Grande Table': 'siege', 'Comptoir d\'ambre': 'market', 'Cercle de runes': 'rune', 'Rempart de glace': 'fimb', 'Halle des morts': 'skull', 'Forge des nains': 'anvil', 'Salle des berserkrs': 'helmN', 'Relais des traîneaux': 'wolf' });
 const DISTS = g => DIST0(g).map((d, i) => ({ ...d, n: DN[g][i] })), DIST0 = g => [
   { n: 'Caserne', c: 70, r: 'Armée', e: l => `recrute ici, ${Math.round(60 * DL[l])} % plus vite` },
-  { n: 'Marché', c: 80, r: 'Récolte', e: l => `+${Math.round(72 * DL[l])} ${RES[g].n} par minute` },
-  { n: 'Autel', c: 80, r: 'Pouvoirs', e: l => `+${Math.round(30 * DL[l])} ${RES[g].n} par minute, et ta foi grandit` },
+  { n: 'Marché', c: 80, r: 'Récolte', e: l => `+${Math.round(72 * DL[l])} ${RES[g].n}/min` },
+  { n: 'Autel', c: 80, r: 'Pouvoirs', e: l => `+${Math.round(30 * DL[l])} ${RES[g].n}/min, et ta foi grandit` },
   { n: 'Remparts', c: 90, r: 'Défense', e: l => `${pc(50 * DL[l])} de vie pour la ville, qui tire sur les assaillants` },
   { n: 'Grenier', c: 75, r: 'Armée', e: l => `limite de soldats +${Math.round(6 * DL[l])}` },
   { n: 'Atelier', c: 85, r: 'Défense', e: l => `tours proches : ${pc(40 * DL[l])} de dégâts, ${pc(12 * DL[l])} de portée` },

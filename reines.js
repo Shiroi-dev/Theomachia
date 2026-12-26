@@ -1,8 +1,8 @@
 // Les deux reines : Héra, qui fait s'agenouiller, et Freyja, qui choisit les morts.
 /* ---------- CE QU'ELLES RÉCOLTENT ---------- */
 Object.assign(RES, {
-  hera: { ic: 'alliance', n: LANG === 'en' ? 'vows' : 'serments', N: 'Serments', un: 'vow', col: '#d8b0ff', t: 'Tout ce qui se jure passe par toi. Plus on t\'est fidèle, plus tu peux payer : villes, héros et peuples comptent tous.', g: [['Tes villes', '+7 par min et par niveau'], ['Chaque héros à ta cour', '+12 par min'], ['Chaque peuple allié', '+30 par min'], ['Un ennemi tombe', 'un peu']] },
-  freyja: { ic: 'larme', n: LANG === 'en' ? 'tears' : 'larmes', N: 'Larmes d\'or', un: 'tear', col: '#ffcf6a', t: 'Quand tu pleures, c\'est de l\'or, et cet or paie tout : tes murs, tes braves et tes pouvoirs.', g: [['Un des tiens tombe', '+8'], ['Un ennemi tombe', '+1 environ'], ['Tes villes', '+7 par min et par niveau']] }
+  hera: { ic: 'alliance', n: LANG === 'en' ? 'vows' : 'serments', N: 'Serments', un: 'vow', col: '#d8b0ff', t: 'Tout ce qui se jure passe par toi. Plus on t\'est fidèle, plus tu peux payer : villes, héros et peuples comptent tous.', g: [['Tes villes', '+7/min et par niveau'], ['Chaque héros à ta cour', '+12/min'], ['Chaque peuple allié', '+30/min'], ['Un ennemi tombe', 'un peu']] },
+  freyja: { ic: 'larme', n: LANG === 'en' ? 'tears' : 'larmes', N: 'Larmes d\'or', un: 'tear', col: '#ffcf6a', t: 'Quand tu pleures, c\'est de l\'or, et cet or paie tout : tes murs, tes braves et tes pouvoirs.', g: [['Un des tiens tombe', '+8'], ['Un ennemi tombe', '+1 environ'], ['Tes villes', '+7/min et par niveau']] }
 });
 Object.assign(PAL_FX, { vow: ['#ffffff', '#e8c8ff', '#a45cf0', '#3a2a52'], tear: ['#ffffff', '#fff0b0', '#ffb03a', '#6a3a2a'] });
 Object.assign(PWI, { hera: ['argos', 'hydre', 'masque', 'crown', 'galaxie'], freyja: ['faucon', 'lynx', 'larme', 'seidr', 'collier'] });

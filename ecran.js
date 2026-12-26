@@ -8,7 +8,7 @@ $('armt').onclick = () => { if (!G || G.over || G.demo) return; sfx('click', .5)
 // un mot par pouvoir : on sait ce qu'on touche avant de toucher
 const PWC = { hades: ['Fleuve', 'Cerbère', 'Mains', 'Morts', 'Coupe'], zeus: ['Foudre', 'Tempête', 'Aigles', 'Colonnes', 'Égide'], hera: ['Argos', 'Hydre', 'Jalousie', 'Verdict', 'Lait'], hel: ['Navire', 'Hiver', 'Famine', 'Tombes', 'Corne'], odin: ['Lance', 'Valkyries', 'Corbeaux', 'Runes', 'Festin'], freyja: ['Faucon', 'Lynx', 'Or', 'Seiðr', 'Collier'] };
 const pwNoms = () => { for (const i of [0, 1]) $('p' + i).parentElement.dataset.n = PWC[G.god][i]; };
-function ecranStep() { // quatre fois par seconde : le portrait de l'armée choisie, ses soldats, sa santé
+function ecranStep() { // quatre fois/s : le portrait de l'armée choisie, ses soldats, sa santé
   const A = cur(), e = $('armt'), s = ART.portrait[A.hid || GODS[G.god].hero], h = Math.round(santeA(G.sel) * 100), n = String(troops(G.sel)); if (e.firstChild.src !== s) e.firstChild.src = s; if (e.children[1].textContent !== n) e.children[1].textContent = n; e.style.setProperty('--v', h * 3.6 + 'deg'); e.style.setProperty('--vc', h > 60 ? '#8dffb0' : h > 35 ? '#ffc060' : '#ff5a3a');
 }
 /* ---------- UNE HORDE S'ANNONCE EN GRAND, PUIS SE RÉDUIT À UN ROND ---------- */

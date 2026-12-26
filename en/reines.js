@@ -1,8 +1,8 @@
 // Les deux reines : Héra, qui fait s'agenouiller, et Freyja, qui choisit les morts.
 /* ---------- CE QU'ELLES RÉCOLTENT ---------- */
 Object.assign(RES, {
-  hera: { ic: 'alliance', n: LANG === 'en' ? 'vows' : 'serments', N: "Vows", un: 'vow', col: '#d8b0ff', t: "Everything sworn goes through you. The more loyal they are, the more you can spend: towns, heroes and peoples all count.", g: [["Your cities", "+7 per min and per level"], ["Each hero at your court", "+12 per min"], ["Each allied people", "+30 per min"], ["An enemy falls", "a little"]] },
-  freyja: { ic: 'larme', n: LANG === 'en' ? 'tears' : 'larmes', N: "Golden tears", un: 'tear', col: '#ffcf6a', t: "When you weep, it's gold, and that gold pays for everything: your walls, your warriors and your powers.", g: [["One of yours falls", '+8'], ["An enemy falls", "about +1"], ["Your cities", "+7 per min and per level"]] }
+  hera: { ic: 'alliance', n: LANG === 'en' ? 'vows' : 'serments', N: "Vows", un: 'vow', col: '#d8b0ff', t: "Everything sworn goes through you. The more loyal they are, the more you can spend: towns, heroes and peoples all count.", g: [["Your cities", "+7/min and per level"], ["Each hero at your court", '+12/min'], ["Each allied people", '+30/min'], ["An enemy falls", "a little"]] },
+  freyja: { ic: 'larme', n: LANG === 'en' ? 'tears' : 'larmes', N: "Golden tears", un: 'tear', col: '#ffcf6a', t: "When you weep, it's gold, and that gold pays for everything: your walls, your warriors and your powers.", g: [["One of yours falls", '+8'], ["An enemy falls", "about +1"], ["Your cities", "+7/min and per level"]] }
 });
 Object.assign(PAL_FX, { vow: ['#ffffff', '#e8c8ff', '#a45cf0', '#3a2a52'], tear: ['#ffffff', '#fff0b0', '#ffb03a', '#6a3a2a'] });
 Object.assign(PWI, { hera: ['argos', 'hydre', 'masque', 'crown', 'galaxie'], freyja: ['faucon', 'lynx', 'larme', 'seidr', 'collier'] });

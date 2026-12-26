@@ -4,8 +4,8 @@ const DN = { hades: ["Pit of Souls", "Obol Market", "Altar of Hecate", "Walls of
 Object.assign(NAME_IC, { "Pit of Souls": 'soul', "Obol Market": 'market', "Altar of Hecate": 'altar', "Walls of the Styx": 'wall', "Asphodel Fields": 'obel', "Workshop of Daedalus": 'cata', "Court of the Myrmidons": 'helmG', "Charon's Landing": 'nagl', "Great Table": 'siege', "Amber Exchange": 'market', "Rune Circle": 'rune', "Ice Rampart": 'fimb', "Hall of the Dead": 'skull', "Dwarven Forge": 'anvil', "Berserkers' Hall": 'helmN', "Sled Relay": 'wolf' });
 const DISTS = g => DIST0(g).map((d, i) => ({ ...d, n: DN[g][i] })), DIST0 = g => [
   { n: "Barracks", c: 70, r: "Army", e: l => `recruits here, ${Math.round(60 * DL[l])}% faster` },
-  { n: "Market", c: 80, r: "Yield", e: l => `+${Math.round(72 * DL[l])} ${RES[g].n} per minute` },
-  { n: "Altar", c: 80, r: "Powers", e: l => `+${Math.round(30 * DL[l])} ${RES[g].n} per minute, and your faith grows` },
+  { n: "Market", c: 80, r: "Yield", e: l => `+${Math.round(72 * DL[l])} ${RES[g].n}/min` },
+  { n: "Altar", c: 80, r: "Powers", e: l => `+${Math.round(30 * DL[l])} ${RES[g].n}/min, and your faith grows` },
   { n: "Ramparts", c: 90, r: "Defence", e: l => `${pc(50 * DL[l])} city health, and it shoots at attackers` },
   { n: "Granary", c: 75, r: "Army", e: l => `soldier limit +${Math.round(6 * DL[l])}` },
   { n: "Workshop", c: 85, r: "Defence", e: l => `nearby towers: ${pc(40 * DL[l])} damage, ${pc(12 * DL[l])} range` },

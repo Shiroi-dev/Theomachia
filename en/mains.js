@@ -1,13 +1,13 @@
 // Commander depuis la grande carte : un petit menu près de ce qu'on touche, des routes toujours visibles, et tout ce qui est à toi éclaire son chemin.
 let mnO = null, mnG = null, mnA = null, mnH = '', mnTi = 0, mnPt = 0, MX = null, mnTap = 0;
 $('hud').insertAdjacentHTML('beforeend', '<div id="mini" hidden></div>');
-const mnCt = () => !!(G && G.th && !TUT && ctk >= .5);
+const mnCt = () => !!(G && G.th && !TUT && ctOn());
 /* ---------- LES ROUTES : armées, assauts, bâtisseurs, émissaires ---------- */
 const mnTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; for (const [w, s] of [[24, '#0b0705d0'], [12, '#fff']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(14, 44); g.lineTo(32, 22); g.lineTo(50, 44); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; return t; })();
 const mnR = new Map(); let mnRt = 0, mnRg = null;
 function mnRoute(k, A, tg, col, o, w) {
-  const S = mnCt() ? ctS : scene; let r = mnR.get(k); if (!r) { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ map: mnTex, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = 8; mnR.set(k, r = { m, c: '' }); }
-  if (r.m.parent !== S) { S.add(r.m); r.c = ''; } w *= S === ctS ? cam.d * .0085 : cl(cam.d * .013, .55, 1.3); const c = `${A.n}>${tg}|${Math.round(Math.log(w) * 6)}|${Math.round(A.x * 2)}|${Math.round(A.z * 2)}`;
+  const S = ctk >= .5 ? ctS : scene; let r = mnR.get(k); if (!r) { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ map: mnTex, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = 8; mnR.set(k, r = { m, c: '' }); }
+  if (r.m.parent !== S) { S.add(r.m); r.c = ''; } w *= S === ctS ? cam.d * .0085 : cl(cam.d * .013, .55, 3.4); const c = `${A.n}>${tg}|${Math.round(Math.log(w) * 6)}|${Math.round(A.x * 2)}|${Math.round(A.z * 2)}`;
   if (r.c !== c) { r.c = c; const P = chemin(A.n, tg); P[0] = [A.x, A.z]; if (P.length > 2 && Math.hypot(P[1][0] - A.x, P[1][1] - A.z) < .6) P.splice(1, 1); r.m.geometry.dispose(); r.m.geometry = P.length > 1 ? ribbon(P, w, .42) : new THREE.BufferGeometry(); } r.m.material.color.set(col); r.m.material.opacity = o; r.vu = mnRt;
 }
 function mnRoutes(rd) {
@@ -15,8 +15,13 @@ function mnRoutes(rd) {
   if ((mnPt -= rd) > 0 && !mnG) return; mnPt = .2; mnRt++; if (!G.demo && !G.over && !cine && !scn) { const col = GODS[G.god].col;
     G.armies.forEach((A, i) => { if (mnG && mnG.i === i) return mnG.n !== A.n ? mnRoute('a' + i, A, mnG.n, '#fff3cf', 1, 1.15) : 0; if (A.n !== A.tg && troops(i)) mnRoute('a' + i, A, A.tg, col, i === G.sel ? 1 : .72, 1); });
     for (const e of G.expe || []) if (e.n !== e.tg) mnRoute('e' + e.id, e, e.tg, e.ret ? '#d8c49a' : '#ffb14a', .95, .85); if (G.th) { for (const e of envL()) if (e.moi && e.n !== e.tg) mnRoute('v' + e.id, e, e.tg, col, .45, .6); for (const b of batL()) if (b.n !== b.tg) mnRoute('b' + b.id, b, b.tg, col, .45, .6); }
-    if (mnA && mnO) { const s = mnA.src; if (s.n !== mnA.T.n) mnRoute('p', { n: s.n, x: s.x, z: s.z }, mnA.T.n, '#ffb14a', .6 + Math.sin(performance.now() / 180) * .3, 1.1); } }
+    mnEnne(); if (mnA && mnO) { const s = mnA.src; if (s.n !== mnA.T.n) mnRoute('p', { n: s.n, x: s.x, z: s.z }, mnA.T.n, '#ffb14a', .6 + Math.sin(performance.now() / 180) * .3, 1.1); } }
   for (const [k, r] of mnR) if (r.vu !== mnRt) { if (r.m.parent) r.m.parent.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); mnR.delete(k); }
+}
+// ceux qui viennent vers toi : la même route, en rouge
+function mnEnne() {
+  if (!G.th || TUT) return; for (const A of G.th.T) if (A.n !== A.tg && ennemis('me', A.k) && (vis(A.x, A.z) || A.vuC > G.t || G.cities[A.c] && G.cities[A.c].o === 0)) mnRoute('t' + A.id, A, A.tg, '#ff4a2a', .9, 1);
+  if (ctOn() && hSu()) for (const [i, c] of cols().entries()) { const n = c.u ? c.u.pn ?? c.n : c.n, q = c.u || c; if (G.cities[c.t] && n !== G.cities[c.t].n) mnRoute('h' + i, { n, x: q.x, z: q.z }, G.cities[c.t].n, '#ff4a2a', .9, 1); } for (const r of G.rv) if (r.on && r.c >= 0 && !r.sie && r.n !== G.cities[r.c].n) mnRoute('r' + r.h, r, G.cities[r.c].n, '#ff4a2a', .85, .9);
 }
 /* ---------- CE QUI EST À TOI ÉCLAIRE SON CHEMIN ---------- */
 let mnGr = [], mnGm = new Map();
@@ -25,7 +30,7 @@ function mnGroupes() { // les soldats en chemin vers leur armée : un nom, une l
 }
 { const f = mondeSee; mondeSee = see => { f(see); const r = WS > 1.5 ? 1 : .75; for (const e of G.expe || []) see(e.x, e.z, 19 * r); if (G.th) { for (const e of envL()) if (e.moi) see(e.x, e.z, 14); for (const b of batL()) see(b.x, b.z, 14); } mnGr = mnGroupes(); for (const g of mnGr) see(g.x, g.z, 14 * r); }; }
 function mnLab() {
-  const V = new Set(); if (!G.demo && !TUT) mnGr.forEach((g, i) => { V.add(i); let l = mnGm.get(i); if (!l || !l.isConnected) { l = mkLabel('army exl ren'); mnGm.set(i, l); } const A = G.armies[g.i], h = A ? `${ic('sol', 18)}${g.n}${ic('pas', 16)}<img src="${ART.portrait[A.hid || hero0()]}" alt="">` : ''; if (l.v !== h) { l.v = h; l.innerHTML = h; } if (mnCt() || cam.d > 150) l.style.visibility = 'hidden'; else place(l, g.x, 3.4, g.z); }); for (const [k, l] of mnGm) if (!V.has(k)) { l.remove(); mnGm.delete(k); }
+  const V = new Set(); if (!G.demo && !TUT) mnGr.forEach((g, i) => { V.add(i); let l = mnGm.get(i); if (!l || !l.isConnected) { l = mkLabel('ren'); mnGm.set(i, l); } const A = G.armies[g.i], h = A ? `<b>${g.n}</b><img src="${ART.portrait[A.hid || hero0()]}" alt="">` : ''; if (l.v !== h) { l.v = h; l.innerHTML = h; } if (mnCt() || cam.d > 150) l.style.visibility = 'hidden'; else place(l, g.x, 2.8, g.z); }); for (const [k, l] of mnGm) if (!V.has(k)) { l.remove(); mnGm.delete(k); }
 }
 { const f = ctJetons; ctJetons = () => { ctW++; const col = GODS[G.god].col; for (const e of asL()) ctTok('x' + e.id, `${e.cp && ART.portrait[e.cp] ? `<img src="${ART.portrait[e.cp]}" alt="">` : ''}${ic(mnMis(e)[0], 22)}<b>${ic('sol', 15)}${expU(e.id).length}</b>`, '#ffb14a', e.x, e.z, 'tarm tmoi'); mnGr.forEach((g, i) => ctTok('g' + i, `${ic('sol', 16)}${g.n}`, col, g.x, g.z, 'tarm tgr')); ctW--; f(); }; }
 /* ---------- LES MISSIONS D'ASSAUT : ce qu'une armée ne sait pas faire ---------- */

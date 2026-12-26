@@ -1,6 +1,6 @@
 // Haut de l'écran allégé : armées en déroulé, ordre du dieu en banderole, journal et carte à droite.
 const armOpen = v => { const e = $('armd'); e.classList.toggle('on', v); $('armt').classList.toggle('open', v); if (v) armdUI(); };
-const ORDN = { att: ['att', "Attacking"], hold: ['hold', "Holding position"], back: ['back', "Falling back"] };
+const ORDN = { att: ['att', "Attacking"], hold: ['hold', "Holding position"], back: ['tente', "Falling back"] };
 // ceux qui ont quelque chose à te dire : personne ne leur a parlé depuis la dernière horde
 const attend = h => { const u = (G.urg || []).find(u => u.k === h); return u && $('notes').querySelector(`[data-n="${u.id}"]`); }, neuf = h => !!attend(h), aDire = () => [hero0(), ...G.court].filter(neuf);
 const causeB = h => capi(h) ? '' : `<button class="cz ${neuf(h) ? 'nw' : ''}" data-h="${h}" aria-label="Talk to ${nomP(h)}">${ic('bulle', 34)}</button>`;

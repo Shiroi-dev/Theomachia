@@ -47,7 +47,54 @@ mat3 lM=mat3(1.);
 #ifdef ANIM
 attribute vec4 anim;
 #endif
-void bend(inout vec3 p, inout vec3 n, vec3 w){ float ty=limb.x; if(ty<.5) return; float a=0.,b=0.,c=0.;
+mat3 RX(float a){float S=sin(a),C=cos(a);return mat3(1.,0.,0.,0.,C,S,0.,-S,C);} mat3 RY(float a){float S=sin(a),C=cos(a);return mat3(C,0.,-S,0.,1.,0.,S,0.,C);} mat3 RZ(float a){float S=sin(a),C=cos(a);return mat3(C,S,0.,-S,C,0.,0.,0.,1.);}
+void tourne(inout vec3 p, vec3 o, mat3 m){ p=m*(p-o)+o; lM=m*lM; }
+// corps souples : hanches, genoux, coudes, buste, chevelure et tissus. Le poids de chaque sommet est dans la partie décimale du type.
+// pas d'une jambe : x = hanche, y = genou. Les tissus relisent la même fonction, ils ne sont donc jamais traversés.
+vec2 pas(float g, float s, float co, float mv, float fen){ float q=s*g, r=co*g, rep=1.-mv; return vec2(q*.44*mv-.06*mv+fen*(g>0.?-.42:.30)-rep*(g>0.?.15:-.02), (.12+.72*max(0.,-r)*(.55+.45*max(0.,1.-abs(q))))*mv+rep*(1.-fen)*(g>0.?.22:.02)+fen*(g>0.?.42:.12)); }
+// recul ou avance d'une jambe à une hauteur donnée
+float ou_(vec2 j, float H){ float d=max(0.,1.17-H), c=min(d,.51); return -tan(j.x)*c-tan(clamp(j.x+j.y,-1.1,1.1))*max(0.,d-.51); }
+void corps(inout vec3 p, inout vec3 n, float ty){ float bo=floor(ty)-20., we=min(1.,fract(ty)/.96), f=0., mv=0., k=0., id=0.;
+#ifdef ANIM
+  f=anim.x; mv=anim.y; k=anim.z; id=anim.w*20.;
+#endif
+  float t=uT+id, s=sin(f), co=cos(f), H=p.y, rep=(1.-mv);
+  float frap=(1.-smoothstep(.62,.86,k))*smoothstep(0.,.5,k), arme=smoothstep(.62,.86,k)*(1.-smoothstep(.92,1.,k)); // k part de 1 : le bras se lève, frappe, puis revient en garde
+  float fen=max(frap,arme*.35);
+  if(bo>.5&&bo<2.5){ float g=bo<1.5?1.:-1.; vec2 j=pas(g,s,co,mv,fen); vec3 ge=vec3(limb.y*1.08,.66,.02); float kn=smoothstep(ge.y+.10,ge.y-.09,H);
+    if(H<.17) tourne(p,vec3(ge.x,.13,-.02),RX(-(j.x*.35+j.y*.25)*.8)); if(kn>0.) tourne(p,ge,RX(j.y*kn)); tourne(p,limb.yzw,RX(j.x*we)*RZ((bo<1.5?-.07:.04)*rep*we)); }
+  bool haut=(bo<.5||bo>2.5)&&abs(bo-10.)>.5;
+  if(bo>2.5&&bo<4.5||bo>13.5&&bo<15.5){ bool dr=bo<4.5?bo>3.5:bo<14.5; float sg=dr?1.:-1., W=bo>13.?1.:we, st=floor(limb.w*1000.+.5); vec3 e=vec3(limb.y*1.42,limb.z-.37,-.03); float el=bo>13.?1.:smoothstep(e.y+.09,e.y-.08,H);
+    float a=(dr?s:-s)*.28*mv+.04+sin(t*1.7)*.03*rep, c2=-.22-mv*.30-sin(t*1.7+1.)*.04, z=sg*(.05+.05*mv), w=dr?.04+.16*mv:0.; vec3 A, F; if(!dr&&st>2.5){ a=-.42-.10*mv+sin(t*1.3)*.05; c2=-1.05+sin(t*1.3+.8)*.07; } else if(!dr&&st<1.5){ a=a*.55-.06; c2=c2*.6-.30; } float zA=0.;
+    if(dr){ if(st<.5){ A=vec3(.62,-1.55,1.22); F=vec3(-1.38,-.12,1.36); zA=.20; } else if(st<1.5){ A=vec3(-1.95,-.95,-.75); F=vec3(-.92,-.18,.98); zA=.16; } else if(st<2.5){ A=vec3(-1.05,-1.75,0.); F=vec3(-.75,-1.30,0.); zA=.45; } else { A=vec3(-1.70,-.55,-.18); F=vec3(-1.42,-.16,.42); zA=.10; } }
+    else { if(st>1.5&&st<2.5){ A=vec3(-1.46,-.06,0.); F=A; } else if(st>2.5){ A=vec3(-.70,-.60,0.); F=vec3(-1.25,-.25,0.); zA=.25; } else { A=vec3(-.30,-.77,0.); F=vec3(.22,-.30,0.); } }
+    a=mix(mix(a,A.x,arme),F.x,frap); c2=mix(mix(c2,A.y,arme),F.y,frap); w=mix(mix(w,A.z,arme),F.z,frap); z=mix(z,zA*sg,max(arme,st>1.5?frap:0.));
+    if(bo>14.&&st<1.5) tourne(p,vec3(limb.y*1.50,1.13,.10),RY(mix(-1.32,-.42,fen))); // le bouclier repose contre le flanc, il ne vient devant que pour le coup
+    if(bo>13.) tourne(p,vec3(limb.y*1.62,1.11,.13),RX(dr||st>1.5&&st<2.5?w-a-c2:-(a+c2)*.92));
+    if(el>0.) tourne(p,e,RX(c2*el)); tourne(p,vec3(limb.yz,0.),RX(a*W)*RZ(z*W)); }
+  if(bo>5.5&&bo<7.5){ float g=bo<6.5?-1.:1., d=abs(p.x-limb.y), v=.10+.16*mv+.22*fen; tourne(p,limb.yzw,RY(g*(.32-.20*mv))*RZ(g*(.10+sin(t*(2.2+3.*mv)-d*.9)*v))); }
+  if(bo>7.5&&bo<8.5) tourne(p,limb.yzw,RY((sin(t*.55)*.26*rep-.04*s*mv)*we)*RX((-.06*mv+sin(t*1.3)*.035)*we)*RZ(sin(t*.8)*.04*we));
+  if(bo>8.5&&bo<9.5){ float d=max(0.,limb.z-H); p.z-=d*d*(.10+.34*mv)*step(p.z,.02); p.x+=(sin(t*2.1-d*3.)*.030+sin(f-d*2.2)*.05*mv)*d; p.y+=d*d*.10*mv; }
+  if(bo>4.5&&bo<5.5||bo>9.5&&bo<10.5){ // tissus : le devant suit la jambe qui avance, l'arrière celle qui recule
+    float d=max(0.,limb.z-H), x=p.x, L=ou_(pas(1.,s,co,mv,fen),H)*smoothstep(.20,-.03,x), R=ou_(pas(-1.,s,co,mv,fen),H)*smoothstep(-.20,.03,x), av=max(max(L,R),0.), ar=min(min(L,R),0.), cote=x<0.?L:R;
+    if(bo<6.){ p.z+=ar*1.06-d*d*(.05+.20*mv)-d*(.5+.5*sin(t*2.4-d*3.4+p.x*3.))*(.03+.04*mv); p.x+=d*sin(t*1.5-d*2.)*.035; p.y+=d*d*.08*mv; }
+    else { float q=smoothstep(-.13,.13,p.z), l=mix(ar,av,q); p.z+=mix(l,mix(l,cote,.5),4.*q*(1.-q))*1.08+(q-.5)*(.03*mv+.02*fen)*smoothstep(0.,.3,d); p.x*=1.+.05*mv*smoothstep(0.,.4,d); p.z+=d*sin(t*2.-d*3.+x*4.)*.010; p.x+=d*sin(t*1.4-d*2.4)*.014; } }
+  float tw=bo<.5?we:1.; if(haut){ if(bo<.5) p.z+=sin(t*1.7)*.010*rep*we*smoothstep(.0,.12,p.z);
+    mat3 m=RY((.11*s*mv+ -.34*arme+.38*frap)*tw)*RX((.05*mv-.08*arme+.20*frap)*tw)*RZ((-.03*s*mv+.06*rep)*tw); tourne(p,vec3(0.,1.29,0.),m); }
+  p.y-=.07*fen*smoothstep(.2,1.1,H); p.x+=(.022*s*mv+(.035+sin(t*.9)*.008)*rep)*smoothstep(.15,1.2,H)-.014*rep*smoothstep(1.35,1.9,H); n=lM*n; }
+// bêtes : trot en diagonale, tête vivante, queue souple, corps qui bondit pour mordre
+void bete(inout vec3 p, inout vec3 n, float ty){ float bo=floor(ty)-40., we=min(1.,fract(ty)/.96), f=0., mv=0., k=0., id=0.;
+#ifdef ANIM
+  f=anim.x; mv=anim.y; k=anim.z; id=anim.w*20.;
+#endif
+  float t=uT+id, frap=(1.-smoothstep(.62,.86,k))*smoothstep(0.,.5,k), arme=smoothstep(.62,.86,k)*(1.-smoothstep(.92,1.,k)), H=p.y;
+  if(bo>.5&&bo<4.5){ float g=(bo<1.5||bo>3.5)?1.:-1., av=bo<2.5?1.:-1., s=sin(f+(av<0.?.35:0.))*g, r=cos(f+(av<0.?.35:0.))*g, y=limb.z*.52, kn=smoothstep(y+.08,y-.08,H);
+    if(kn>0.) tourne(p,vec3(limb.y,y,limb.w),RX(av*(.10+.62*max(0.,-r))*mv*kn)); tourne(p,limb.yzw,RX((s*.42*mv-(av>0.?frap*.45:-frap*.25))*we)); }
+  else if(bo>7.5&&bo<8.5) tourne(p,limb.yzw,RY((sin(t*.7+limb.y*6.)*.20*(1.-mv)+sin(t*1.6+limb.y*9.)*.06)*we)*RX((sin(t*1.5+limb.y*5.)*.05+.06*sin(f*2.)*mv-.30*arme+.34*frap)*we));
+  else if(bo>8.5&&bo<9.5){ float d=max(0.,limb.w-p.z); p.x+=sin(t*2.3-d*2.6)*d*(.12+.05*mv); p.y+=sin(t*1.5-d*2.)*d*.05+d*.10*mv; }
+  else if(bo<.5) p.x*=1.+sin(t*1.8)*.012;
+  tourne(p,vec3(0.,.8,-.4),RX(-.05*sin(f*2.)*mv-.12*arme+.10*frap)); p.z+=-.12*arme+.30*frap; n=lM*n; }
+void bend(inout vec3 p, inout vec3 n, vec3 w){ float ty=limb.x; if(ty<.5) return; if(ty>39.5){ bete(p,n,ty); return; } if(ty>19.5){ corps(p,n,ty); return; } float a=0.,b=0.,c=0.;
 #ifdef ANIM
   float s=sin(anim.x), k=anim.z, mv=anim.y;
   if(ty<1.5) a=s*.95*mv; else if(ty<2.5) a=-s*.95*mv;

@@ -31,7 +31,7 @@ const santeA = i => { let h = 0, m = 0; for (const u of G.U) if (u.s === 0 && u.
 const soinC = A => { const c = closest(A.n, c => c.o === 0); return c >= 0 ? G.cities[c] : null; };
 /* ---------- FICHE D'UNE VILLE : quatre onglets, une question chacun ---------- */
 const VT = [['v', 'Ville', 'up'], ['b', 'Bâtir', 'anvil'], ['t', 'Troupes', 'helm'], ['a', 'Assaut', 'flag']]; let vTab = 'v';
-const vtabs = (on, L) => `<div class="tabs vt">${L.map(([k, n, i, b]) => `<button data-a="~vt ${k}" class="${on === k ? 'on' : ''}">${ic(i === 'helm' ? 'helm' + (froidG(G.god) ? 'N' : 'G') : i, 28)}${n}${b ? `<em>${b}</em>` : ''}</button>`).join('')}</div>`;
+let vtabs = (on, L) => `<div class="tabs vt">${L.map(([k, n, i, b]) => `<button data-a="~vt ${k}" class="${on === k ? 'on' : ''}">${ic(i === 'helm' ? 'helm' + (froidG(G.god) ? 'N' : 'G') : i, 28)}${n}${b ? `<em>${b}</em>` : ''}</button>`).join('')}</div>`;
 /* ---------- FICHE D'UNE ARMÉE ---------- */
 let aTab = 'e'; const AT = [['r', 'Renforcer', 'up'], ['e', 'État', 'dev'], ['f', 'Formation', 'shield'], ['o', 'Ordres', 'flag']];
 /* ---------- COMMENT FAIRE ? ---------- */

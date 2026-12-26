@@ -70,7 +70,7 @@ const sagaOf = (god, k) => { const c = CAMPS[god] && CAMPS[god][k]; return c ? {
 // entre deux chapitres, on souffle : le monde continue sans rien te demander
 const ENTR = etapes({ ic: 'hour', a: 'Le calme', t: 'Renforce tes villes. La suite viendra à toi', p: () => mmss(Math.max(0, G.th.nx - G.t)), ok: () => 0 });
 function thIntro() {
-  const k = CAMP.k; parole(HIST[CAMP.god][k], { ti: CAMP.n, st: `Chapitre ${k + 1}`, fin: () => { const a = CAMP.goal.L[0]; banner(`Acte I, ${a.a}`, a.t, a.ic || 'laurel'); if (!store.get('tuto')) setTimeout(() => G && !G.over && !G.demo && !TUT && tutStart(), 900); } });
+  const k = CAMP.k; parole(HIST[CAMP.god][k], { ti: CAMP.n, st: `Chapitre ${k + 1}`, fin: () => { if (G.pp) return; const a = CAMP.goal.L[0]; banner(`Acte I, ${a.a}`, a.t, a.ic || 'laurel'); } });
 }
 // un chapitre se termine : la scène, la récompense, puis du temps libre avant le suivant
 function thChap() {

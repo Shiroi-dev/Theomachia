@@ -43,7 +43,7 @@ function vocSet(i, k) { const c = G.cities[i], L = VOC[k][3]; if (!c || c.o !== 
 const vocNeuf = c => { if (c.i === 0 || G.demo) return; c.v = undefined; c.vn = 1; note({ ic: 'flag', big: 1, t: `${c.name} est à toi : donne-lui une vocation`, f: () => { look(c.x, c.z); c.v === undefined && c.o === 0 ? vocSheet(c) : pick('city', c); } }); };
 /* ---------- LISTE DES DESSEINS ---------- */
 function objH() {
-  let h = ''; if (CAMP && CAMP.goal.L) { const n = G.gs || 0; h += `<h3>Chapitre ${CAMP.k + 1}, ${CAMP.n}</h3>` + CAMP.goal.L.map((o, i) => `<div class="obj ${i < n ? 'ok' : i === n ? 'cur' : ''}">${ic(i < n ? 'laurel' : i === n ? 'flag' : 'verrou', 32)}<b>${o.t}</b><em>${i < n ? 'Fait' : i === n ? o.p() : ''}</em></div>`).join(''); }
+  let h = ''; if (msEn()) h = msH(); else if (CAMP && CAMP.goal.L) { const n = G.gs || 0; h += `<h3>Chapitre ${CAMP.k + 1}, ${CAMP.n}</h3>` + CAMP.goal.L.map((o, i) => `<div class="obj ${i < n ? 'ok' : i === n ? 'cur' : ''}">${ic(i < n ? 'laurel' : i === n ? 'flag' : 'verrou', 32)}<b>${o.t}</b><em>${i < n ? 'Fait' : i === n ? o.p() : ''}</em></div>`).join(''); }
   else h += '<h3>Trois façons de gagner</h3>' + WAYS_TO_WIN().map(wayRow).join(''); const a = afaire(); if (a.length) h += `<h3>À faire maintenant</h3>${a.map(([i, t, d, k, u]) => `<button class="it todo${u ? ' urg' : ''}" data-a="${k}">${ic(i, 38)}<b>${t}</b><span>${d}</span></button>`).join('')}`;
   h += '<h3>Quêtes</h3>' + quests().flatMap(([S, L]) => S.q.map((i, j) => [L[i][2], S.p[j], L[i][1]])).slice(0, 6).map(([t, p, m]) => `<div class="obj ${p >= m ? 'ok' : ''}">${ic(p >= m ? 'laurel' : 'star', 30)}<b>${t}</b><em>${p >= m ? 'Fait' : `${p}/${m}`}</em></div>`).join(''); return h;
 }

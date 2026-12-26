@@ -35,7 +35,7 @@ function parole(L0, o = {}) {
   const next = () => { if (choix) return; if (i >= 0 && !full) { clearInterval(scnT); p.innerHTML = teinte(esc(show.t)); full = 1; return; } if (++i >= L.length) return end(); show(); };
   scn = { next, end }; e.onclick = v => { const b = v.target.closest('button'); if (b && b.dataset.c) { const [t, R2, f] = L[i].c[+b.dataset.c], E = EFC[f] && EFC[f](); sfx('good', .5); if (E) E[2](); L.splice(i, 1, [me, t], ...R2); choix = 0; full = 1; show(); return; } sfx('click', .3); if (b) return end(); next(); }; next();
 }
-function campIntro() { if (!CAMP || !G || G.over) return; parole(HIST[CAMP.god][CAMP.k], { ti: CAMP.n, st: `Chapter ${CAMP.k + 1}`, fin: () => { banner("Objective", CAMP.goal.t, 'laurel'); if (!store.get('tuto')) setTimeout(() => G && !G.over && !G.demo && !TUT && tutStart(), 900); } }); }
+function campIntro() { if (!CAMP || !G || G.over) return; parole(HIST[CAMP.god][CAMP.k], { ti: CAMP.n, st: `Chapter ${CAMP.k + 1}`, fin: () => { banner(CAMP.goal.L[0].a ? `Act I, ${CAMP.goal.L[0].a}` : "Objective", CAMP.goal.t, CAMP.goal.L[0].ic || 'laurel'); if (!store.get('tuto')) setTimeout(() => G && !G.over && !G.demo && !TUT && tutStart(), 900); } }); }
 /* ---------- OUVERTURE en trois plans : la capitale, le héros qui en sort, puis la route devant lui ---------- */
 let cine = null; const C1 = 2.8, C2 = 7, C3 = 9.4;
 function depart() {

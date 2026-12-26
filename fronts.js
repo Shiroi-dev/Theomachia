@@ -37,7 +37,7 @@ function frontL() {
   for (const r of G.rv) if (r.on && r.c >= 0) { const C = G.cities[r.c]; if (C.o !== 0) continue; if (r.sie) pris.add(C.i); F.push({ img: ART.portrait[r.h], to: C.name, s: r.sie ? 0 : ND[r.n][C.n] / (2.6 * (WS > 1.5 ? 1.3 : 1)) + Math.max(0, r.w), x: r.x, z: r.z, c: 'e', h: r.sie ? C.hp / cmax(C) : -1, p: r.sie ? 0 : 1.6 }); }
   for (const C of G.cities) if (C.o === 0 && C.hit > -2 && C.hp < cmax(C) * .995 && !pris.has(C.i)) F.push({ i: 'skull', to: C.name, s: 0, x: C.x, z: C.z, c: 'e', h: C.hp / cmax(C), p: 0 });
   G.armies.forEach((A, i) => { if (!A.fight && !A.siege) return; const c = A.siege || (A.here && A.here.o === 0 ? A.here : null), q = !c && (G.camps || []).find(q => Math.hypot(q.x - A.x, q.z - A.z) < 12); F.push({ img: ART.portrait[A.hid || GODS[G.god].hero], to: c ? c.name : q ? q.nm : 'en route', s: 0, x: A.x, z: A.z, c: 'm', h: A.siege ? A.siege.hp / cmax(A.siege) : santeA(i), p: 1, lose: A.lose }); });
-  for (const e of G.expe || []) F.push({ i: 'siege', n: expU(e.id).length, to: 'Assaut', s: 0, x: e.x, z: e.z, c: 'm', h: -1, p: 2.2 });
+  for (const e of asL()) F.push({ i: 'siege', n: expU(e.id).length, to: 'Assaut', s: 0, x: e.x, z: e.z, c: 'm', h: -1, p: 2.2 });
   return F.sort((a, b) => a.p - b.p || a.s - b.s);
 }
 // la première colonne est la plus grosse ; les autres se partagent le reste

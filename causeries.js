@@ -46,6 +46,7 @@ const ditK = (h, o) => ((store.get('dits') || {})[h] || []).includes(o), ditS = 
 /* le menu d'une conversation, avec quelqu'un qui est déjà des tiens */
 const autresL = h => Object.keys(SAIT[h] || {}).filter(o => o === hero0() || o === G.foe || HEROES[o] && o !== h), dieuxL = h => Object.keys(DIEUX[h] || {}).filter(d => d !== G.god && DEITY[d] && G.eye[d] !== undefined);
 function bavarder(h, q, sub) {
+  if (capi(h)) { selArmy(armyOf(h)); return openSheet({ t: 'camp' }); }
   const H = h === hero0() ? null : HEROES[h], L = [...autresL(h), ...dieuxL(h)], base = fcP(h), tk = G.tk && G.tk[h] === G.wave, nv = SOI.filter(([k], i) => !sait(h, i)).length;
   dipG(h, { ...base, sub: sub || (H ? `<span style="color:${loyT(h)[2]}">${gG(h, loyT(h)[1])}</span>` : 'À tes côtés depuis le début'), q: q || (H ? hv(h, 'ok')[1] : PARLE[h][0]), ch: [
     { n: 'Et toi, comment vas-tu ?', i: 'coeur', t: tk ? 'Vous venez d\'en parler' : H ? 'Il se confie, sa loyauté peut monter' : 'Il se confie', off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], 'Il se confie'); } },

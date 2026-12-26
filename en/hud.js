@@ -3,10 +3,10 @@ const armOpen = v => { const e = $('armd'); e.classList.toggle('on', v); $('armt
 const ORDN = { att: ['att', "Attacking"], hold: ['hold', "Holding position"], back: ['back', "Falling back"] };
 // ceux qui ont quelque chose à te dire : personne ne leur a parlé depuis la dernière horde
 const neuf = h => G.wave > 0 && !(G.tk && G.tk[h] === G.wave), aDire = () => [hero0(), ...G.court].filter(neuf);
-const causeB = h => `<button class="cz ${neuf(h) ? 'nw' : ''}" data-h="${h}" aria-label="Talk to ${nomP(h)}">${ic('bulle', 34)}</button>`;
+const causeB = h => capi(h) ? '' : `<button class="cz ${neuf(h) ? 'nw' : ''}" data-h="${h}" aria-label="Talk to ${nomP(h)}">${ic('bulle', 34)}</button>`;
 const courL = () => { const L = G.court.filter(h => !G.armies.some(a => a.hid === h)); return L.length ? `<div class="crl">${L.map(h => `<button data-h="${h}" class="${neuf(h) ? 'nw' : ''}"><span class="mdl"><img src="${ART.portrait[h]}" alt=""></span><small>${ic('bulle', 18)}${nomP(h)}</small></button>`).join('')}</div>` : ''; };
 function armdUI() {
-  const h = G.armies.map((A, i) => { const s = Math.round(santeA(i) * 100), o = A.fight ? ['att', "In battle"] : ORDN[A.o] || ORDN.hold, bas = s && s < 45; return `<div class="lg"><button data-i="${i}" class="${i === G.sel ? 'on' : ''}"><span class="mdl"><img src="${ART.portrait[A.hid || GODS[G.god].hero]}" alt=""></span><span class="nm"><b>${heroOf(A)}</b><small>${ic(o[0], 18)}${o[1]}</small><i class="${bas ? 'bas' : ''}"><u style="width:${s}%"></u></i></span><span class="ch"><b>${ic('sol', 20)}${troops(i)}</b><small>Force ${armyF(i)}</small></span></button>${causeB(A.hid || hero0())}</div>`; }).join('') + courL() + `<button data-all="1" class="tt">${ic('flag', 24)}Manage my armies</button>`;
+  const h = G.armies.map((A, i) => { const s = Math.round(santeA(i) * 100), o = A.fight ? ['att', "In battle"] : A.rl ? ROLE[A.rl] : ORDN[A.o] || ORDN.hold, bas = s && s < 45; return `<div class="lg"><button data-i="${i}" class="${i === G.sel ? 'on' : ''}"><span class="mdl"><img src="${ART.portrait[A.hid || GODS[G.god].hero]}" alt=""></span><span class="nm"><b>${heroOf(A)}</b><small>${ic(o[0], 18)}${o[1]}</small><i class="${bas ? 'bas' : ''}"><u style="width:${s}%"></u></i></span><span class="ch"><b>${ic('sol', 20)}${troops(i)}</b><small>Force ${armyF(i)}</small></span></button>${causeB(A.hid || hero0())}</div>`; }).join('') + courL() + `<button data-all="1" class="tt">${ic('flag', 24)}Manage my armies</button>`;
   if ($('armd').v !== h) { $('armd').v = h; $('armd').innerHTML = h; }
 }
 $('armt').onclick = () => { if (!G || G.over || G.demo) return; sfx('click', .5); closeSheet(); armOpen(!$('armd').classList.contains('on')); };
@@ -20,7 +20,7 @@ function goalUI() {
 }
 $('goal').onclick = () => { if (!G || G.over || G.pause) return; sfx('open', .4); if ($('goal').classList.contains('pli')) return gbFold(false); objSheet(); };
 { let x0 = 0; $('goal').addEventListener('pointerdown', e => { x0 = e.clientX; }); $('goal').addEventListener('pointerup', e => { if (x0 - e.clientX > 34) { gbFold(true); e.stopPropagation(); } }); }
-let hudT = 0; function hudStep(rd) { if (!G || G.demo) return; duelStep(rd); vifStep(rd); urgStep(rd); if ((hudT -= rd) > 0) return; hudT = .25; ecranStep(); goalUI(); { const n = G.armies.length, b = $('armt'), c = G.armies.some(a => a.fight); b.classList.toggle('cb', c); b.classList.toggle('dit', aDire().length > 0); const t = n > 1 ? n : ''; if (b.lastElementChild.textContent !== String(t)) b.lastElementChild.textContent = t; } if ($('armd').classList.contains('on')) { if (G.over || sheetC) armOpen(false); else armdUI(); } }
+let hudT = 0; function hudStep(rd) { if (!G || G.demo) return; duelStep(rd); vifStep(rd); urgStep(rd); if ((hudT -= rd) > 0) return; hudT = .25; ecranStep(); goalUI(); misUI(); { const n = G.armies.length, b = $('armt'), c = G.armies.some(a => a.fight); b.classList.toggle('cb', c); b.classList.toggle('dit', aDire().length > 0); const t = n > 1 ? n : ''; if (b.lastElementChild.textContent !== String(t)) b.lastElementChild.textContent = t; } if ($('armd').classList.contains('on')) { if (G.over || sheetC) armOpen(false); else armdUI(); } }
 $('frz').onclick = () => $('tp').onclick();
 /* ---------- UNE FICHE OUVERTE VIT : on ne remplace que ce qui a changé ---------- */
 function vif(e, h) {

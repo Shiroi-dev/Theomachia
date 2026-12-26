@@ -4,7 +4,7 @@ const CAPD = LANG === 'en' ? ['from the north', 'from the north-east', 'from the
 const cap8 = (a, b) => CAPD[(Math.round(Math.atan2(a.x - b.x, b.z - a.z) / .7854) + 8) % 8];
 const vHorde = () => WS > 1.5 ? 4.6 : 2.7;
 function colMake(w) {
-  const own = G.cities.filter(c => c.o === 0); if (!own.length) return []; const nb = own.length > 1 ? TUT || w < 2 ? 1 : Math.min(own.length, w < 5 ? 2 : w < 8 ? 3 : 4) : w >= 6 ? 2 : 1, L = [], sec = lerp(15, 62, Math.min(1, w / (G.W * .8))) * (G.dif === 0 ? 1.15 : 1);
+  const own = G.cities.filter(c => c.o === 0); if (!own.length) return []; const nb = own.length > 1 ? TUT || w < 2 ? 1 : Math.min(own.length, w < 5 ? 2 : w < 8 ? 3 : 4) : w >= 6 ? 2 : 1, L = [], sec = lerp(15, 62, Math.min(1, w / (Math.min(20, G.W) * .8))) * (G.dif === 0 ? 1.15 : 1);
   // les cibles d'abord : dès que tu as plusieurs villes, la horde se sépare et chacune prend la sienne
   const cap = own.find(c => c.i === 0), au = own.filter(c => c !== cap).sort(() => R() - .5), T = own.length > 1 && !TUT && w > 1 ? [...(cap && (w >= G.W || R() < .75) ? [cap] : []), ...au].slice(0, nb) : [];
   const near1 = NODES.map((_, n) => { let b = own[0], m = 1e9; for (const c of own) if (ND[n][c.n] < m) { m = ND[n][c.n]; b = c; } return [b, m]; }), far = Math.max(...near1.map(q => q[1] < 1e8 ? q[1] : 0));

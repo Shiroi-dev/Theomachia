@@ -34,10 +34,10 @@ function soinH() { const A = cur(), s = Math.round(santeA(G.sel) * 100), c = soi
 const VT = [['v', "City", 'up'], ['b', "Build", 'anvil'], ['t', "Troops", 'helm'], ['a', "Assault", 'flag']]; let vTab = 'v';
 const vtabs = (on, L) => `<div class="tabs vt">${L.map(([k, n, i, b]) => `<button data-a="~vt ${k}" class="${on === k ? 'on' : ''}">${ic(i === 'helm' ? 'helm' + (froidG(G.god) ? 'N' : 'G') : i, 28)}${n}${b ? `<em>${b}</em>` : ''}</button>`).join('')}</div>`;
 function citySheet(c) {
-  const F = DISTS(G.god), max = placeV(c), free = Math.max(0, max - c.d.length - (c.q && !c.d.includes(c.q.d) ? 1 : 0)), aft = f => { c.l++; const v = f(c); c.l--; return v; }, busy = c.b > 0 || c.q; if (c.i && c.v === undefined && c.vn) return vocH(c); const qui = capiV(c) && vTab === 'v' ? `<div class="capt">${ic('crown', 42)}<div><b>Your capital</b><span>Anything can be built here, on ${max} plots. If it falls, you lose.</span></div></div>` : c.v !== undefined && vTab === 'v' ? `<p>${vocT(c)}</p>` : ''; let h = vtabs(vTab, VT.map(t => [...t, t[0] === 'b' && free && !c.q ? free : t[0] === 'v' && c.b <= 0 && c.l < 5 && G.gold >= ctCost(c) ? '▲' : '']));
+  const F = DISTS(G.god), max = placeV(c), free = Math.max(0, max - c.d.length - (c.q && !c.d.includes(c.q.d) ? 1 : 0)), aft = f => { c.l++; const v = f(c); c.l--; return v; }, busy = c.b > 0 || c.q; if (c.i && c.v === undefined && c.vn) return vocH(c); const qui = capiV(c) && vTab === 'v' ? `<div class="capt">${ic('crown', 42)}<div><b>Your capital</b><span>Anything can be built here, on ${max} plots. ${G.th ? "If it falls, you lose half of your reserves" : "If it falls, you lose"}.</span></div></div>` : c.v !== undefined && vTab === 'v' ? `<p>${vocT(c)}</p>` : ''; let h = vtabs(vTab, VT.map(t => [...t, t[0] === 'b' && free && !c.q ? free : t[0] === 'v' && c.b <= 0 && c.l < 5 && G.gold >= ctCost(c) ? '▲' : '']));
   const wp = c.b > 0 ? wip("Expansion to level " + (c.l + 1), 'up') : c.q ? wip(F[c.q.d].n + (dlv(c, c.q.d) ? " level " + (dlv(c, c.q.d) + 1) : ''), nameIc(F[c.q.d].n)) : '';
   if (vTab === 'v') {
-    h += viteVille(c) + wp + villeS(c);
+    h += viteVille(c) + wp + villeS(c) + gouvH(c);
     h += surPlace(c) + toursH(c); const S = SYN.filter(s => syn(c, s[0])); if (S.length) h += "<h3>Districts working together</h3>" + S.map(s => `<div class="syn">${ic('star', 30)}<b>${s[1]}</b><span>${s[3]}</span></div>`).join(''); return h + richH(c) + qui;
   }
   if (vTab === 'b') {
@@ -83,7 +83,7 @@ function viteArmee() {
   return vfs([!ici && c && s < .97 && vfT('dev', "Heal", pied(eta(A, c.n)), '~go ' + c.n, { s: c.name, on: s < .45 ? 'hot' : '' }), h && vfT('wall', "Defend", pied(eta(A, h.n)), '~go ' + h.n, { s: h.name, on: 'hot' }), q && vfT(q.ic, "Attack", pied(eta(A, q.n)), '~go ' + q.n, { s: q.nm }), b >= 0 && vfT('compass', "Explore", pied(eta(A, NC + b)), '~go ' + (NC + b), { s: G.found2.includes(b) ? spotN(b) : "Unknown" })]);
 }
 // les mêmes gestes depuis le gros bouton rouge, sans ouvrir de fiche
-function payer(c) { if (G.gold < c) { bad(); return 0; } G.gold -= c; sfx('hammer', .7); buzz(20); return 1; }
+function payer(c) { if (G.gold < c) { bad(); return 0; } G.gold -= c; if (!G.muet) { sfx('hammer', .7); buzz(20); } return 1; }
 function vitTour(q) { if (!payer(q.c)) return; const p = PADS[q.i], t = G.pads[q.i]; Qd('tower'); if (t) { t.l++; t.b = t.bt = 3 + t.l; } else G.pads[q.i] = { k: 0, l: 1, b: 4, bt: 4, cd: 0 }; towerMesh(q.i); look(p.x, p.z); ring(p.x, p.z, 5, '#ffd35c'); }
 function vitQuart(c, q) { if (!payer(q.c)) return; const T = 6 + q.l * 4; c.q = { d: q.k, t: T, T }; look(c.x, c.z); ring(c.x, c.z, 7, '#ffd35c'); for (let i = 0; i < 4; i++) smoke(c.x + R() * 6 - 3, .5, c.z + R() * 6 - 3, 1.8, '#8a7a5c', 1); }
 function vitVille(c) { if (!payer(ctCost(c))) return; c.b = c.bt = 4 + c.l * 3; look(c.x, c.z); ring(c.x, c.z, 7, '#ffd35c'); }

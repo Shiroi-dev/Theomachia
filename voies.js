@@ -3,7 +3,8 @@
 const VIS = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><path d="M12 1.5V7.5M12 16.5V22.5M1.5 12H7.5M16.5 12H22.5"/><circle class="p" cx="12" cy="12" r="1.7"/></svg>';
 let navO = null, navP = null, navT = 0, capR = null;
 const icic = () => ({ x: cam.x, z: cam.z, d: cam.d }), volA = (x, z, d) => { cam.vx = cam.vz = 0; cam.to = { x, z, d, t: 0 }; };
-function va(x, z, d) { closeSheet(); sfx('click', .5); volA(x, z + 3, d || Math.min(56, Math.max(40, cam.d))); ring(x, z, 6, '#fff3cf'); }
+const viseeD = d => cam.d > 120 ? 74 : cl(Math.max(d || 0, cam.d), 62, 92); // on arrive en vue d'ensemble, jamais le nez sur la cible
+function va(x, z, d) { closeSheet(); sfx('click', .5); volA(x, z + 3, viseeD(d)); ring(x, z, 6, '#fff3cf'); }
 function ouEst(s) { // c ville, a armée, e assaut, b bâtisseurs, n lieu
   const v = +s.slice(1), k = s[0], o = k === 'c' ? G.cities[v] : k === 'a' ? G.armies[v] : k === 'e' ? (G.expe || []).find(e => e.id === v) : k === 'b' ? batL().find(b => b.id === v) : NODES[v]; return o && [o.x, o.z];
 }

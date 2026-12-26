@@ -21,9 +21,9 @@ function parole(L0, o = {}) {
 }
 function campIntro() { if (!CAMP || !G || G.over) return; if (G.th) return thIntro(); parole(HIST[CAMP.god][CAMP.k], { ti: CAMP.n, st: `Chapter ${CAMP.k + 1}`, fin: () => { banner(CAMP.goal.L[0].a ? `Act I, ${CAMP.goal.L[0].a}` : "Objective", CAMP.goal.t, CAMP.goal.L[0].ic || 'laurel'); if (!store.get('tuto')) setTimeout(() => G && !G.over && !G.demo && !TUT && tutStart(), 900); } }); }
 /* ---------- OUVERTURE en trois plans : la capitale, le héros qui en sort, puis la route devant lui ---------- */
-let cine = null; const C1 = 2.8, C2 = 7, C3 = 9.4;
+let cine = null; const C1 = 1.9, C2 = 4.5, C3 = 5.9;
 function depart() {
-  const c = G.cities[0]; cine = { t: 0, x: cam.x, z: cam.z, d: MAP.reg ? 52 : 46, y: 0, cap: -1 }; const a = Math.atan2(START[0] - c.x, START[1] - c.z); cine.a = a; Object.assign(cam, { x: c.x, z: c.z, d: 19, yaw: cine.y - .55 }); if (G.camI) { G.camI = 0; cine.fin = campIntro; }
+  const c = G.cities[0]; cine = { t: 0, x: cam.x, z: cam.z, d: MAP.reg ? 66 : 58, y: 0, cap: -1 }; const a = Math.atan2(START[0] - c.x, START[1] - c.z); cine.a = a; cine.vy = cl(Math.sin(a), -1, 1) * .3; Object.assign(cam, { x: c.x, z: c.z, d: 34, yaw: -.35 }); if (G.camI) { G.camI = 0; cine.fin = campIntro; }
   $('hud').classList.add('cine'); const b = $('cineb'); b.hidden = false; b.className = ''; b.innerHTML = "<p></p><small>Tap to skip</small>"; void b.offsetWidth; b.className = 'on'; sfx2('drums', .7);
   let i = 0; for (const u of G.U) if (!u.s && u.k !== 'dog' && Math.hypot(u.x - G.army.x, u.z - G.army.z) < 9) { const h = u.k === 'hero', q = h ? 0 : 1.1 + i * .5, w = h ? 0 : (i % 2 ? 1 : -1) * .8; Object.assign(u, { x: c.x + Math.sin(a) * (4.4 - q * .3) + Math.cos(a) * w, z: c.z + Math.cos(a) * (4.4 - q * .3) - Math.sin(a) * w, f: a, y: 0, vy: 0, entr: 0, em: h ? C1 - .3 : C1 + .5 + i++ * .22 }); if (h) cine.u = u; }
 }
@@ -32,8 +32,8 @@ const CAPT = () => [[GODS[G.god].cap, CAPS[G.god]], [GODS[G.god].heroName, HEROS
 function cineStep(rd) {
   if (!cine) return; if (G.demo) { cine = null; cineOut(); return; } const q = cine; q.t += Math.min(rd, .045); const t = q.t, c = G.cities[0], S = k => k * k * (3 - 2 * k), n = t < C1 ? 0 : t < C2 ? 1 : 2; if (n !== q.cap) { q.cap = n; const p = $('cineb').firstChild, L = CAPT()[n]; p.className = ''; p.innerHTML = `<b>${L[0]}</b><span>${L[1]}</span>`; void p.offsetWidth; p.className = 'on'; if (n === 1) sfx4('d' + G.god, .8); if (n === 2) { sfx('horn', .5); q.s = [cam.x, cam.z, cam.d, cam.yaw]; } }
   const u = q.u && q.u.hp > 0 ? q.u : G.army;
-  if (n === 0) { const k = t / C1; cam.d = lerp(21, 24, k); cam.yaw = lerp(q.y - .55, q.y - .15, k); cam.x = c.x; cam.z = c.z; }
-  else if (n === 1) { const k = cl((t - C1) / (C2 - C1), 0, 1), e = S(Math.min(1, k * 3.2)), tx = u.x + Math.sin(q.a) * 1.2, tz = u.z + Math.cos(q.a) * 1.2; cam.x = lerp(c.x, tx, e); cam.z = lerp(c.z, tz, e); cam.d = lerp(24, 16 + k * 4, e); cam.yaw = lerp(q.y - .15, q.y + .3, k); }
+  if (n === 0) { const k = t / C1; cam.d = lerp(34, 38, k); cam.yaw = lerp(-.35, -.12, k); cam.x = c.x; cam.z = c.z; }
+  else if (n === 1) { const k = cl((t - C1) / (C2 - C1), 0, 1), e = S(Math.min(1, k * 3.2)), tx = u.x + Math.sin(q.a) * 1.2, tz = u.z + Math.cos(q.a) * 1.2; cam.x = lerp(c.x, tx, e); cam.z = lerp(c.z, tz, e); cam.d = lerp(38, 30 + k * 3, e); cam.yaw = lerp(-.12, q.vy, k); }
   else { const k = S(cl((t - C2) / (C3 - C2), 0, 1)); cam.x = lerp(q.s[0], q.x, k); cam.z = lerp(q.s[1], q.z, k); cam.d = lerp(q.s[2], q.d, k); cam.yaw = lerp(q.s[3], q.y, k); }
   q.r = q.r || performance.now(); if (t >= C3 || performance.now() - q.r > 18000) cineFin();
 }

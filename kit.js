@@ -24,3 +24,9 @@ function sndPlay(k) { // une boucle par dieu, et une couche de tambours qui mont
 // un son joué une fois, en entier ; renvoie de quoi le couper
 function sndOne(k, v = 1, at = 0) { let s, g, off = 0; const c = SND.ctx; if (c && SND.opt.snd) sndLoad(k).then(b => { if (off) return; s = c.createBufferSource(); g = c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(SND.out); s.start(0, at); }).catch(() => 0); return () => { off = 1; if (g) g.gain.setTargetAtTime(0, c.currentTime, .12); }; }
 function sfx(k, v = 1, r = 1) { v *= Math.max(.22, MIX.k); const c = SND.ctx, b = SND.buf.sfx, q = SFX[k]; if (!c || !b || !q || !SND.opt.snd) return; const t = c.currentTime; if (t - (SND.n[k] || -9) < .07) return; SND.n[k] = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = r; g.gain.value = v; s.connect(g).connect(SND.out); s.start(t, q[0], q[1]); }
+
+// un texte qui s'écrit mot à mot, sans rien recalculer : le navigateur fait apparaître chaque mot tout seul
+function ecrit(p, t) {
+  p.innerHTML = teinte(esc(t)); if (calmMotion) return 0; const W2 = document.createTreeWalker(p, 4), L = []; while (W2.nextNode()) L.push(W2.currentNode); let n = 0;
+  for (const x of L) { const f = document.createDocumentFragment(); for (const m of x.nodeValue.split(/( +)/)) if (/^ *$/.test(m)) f.append(m); else { const s = document.createElement('span'); s.className = 'mo'; s.style.animationDelay = n++ * 42 + 'ms'; s.textContent = m; f.append(s); } x.replaceWith(f); } return n * 42 + 140;
+}

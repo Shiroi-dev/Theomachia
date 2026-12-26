@@ -57,7 +57,7 @@ function roamStep(dt) {
     if (w.cool <= 0 && G.st === 'calm' && !G.pause) { const k = G.armies.findIndex(a => Math.hypot(a.x - w.x, a.z - w.z) < 6.5); if (k >= 0) { w.cool = G.th ? 420 : 45; w.stop = 30; w.f = Math.atan2(G.armies[k].x - w.x, G.armies[k].z - w.z); note({ talk: 1, img: ART.portrait[w.h], t: `${HEROES[w.h].n} croise la route ${LANG === 'en' ? '' : /^[AÉEIOUHÔ]/i.test(heroOf(G.armies[k])) ? 'd\'' : 'de '}${heroOf(G.armies[k])}`, f: () => meet(w) }); } } }
   G.wand = G.wand.filter(w => { if (!G.court.includes(w.h) && !G.gone.includes(w.h) && !isRiv(w.h)) return true; if (w.e) w.e.remove(); return false; });
 }
-function meet(w) { G.metAt = [w.x, w.z]; look(w.x, w.z, 30); parley(w.h, HEROES[w.h].pan === GODS[G.god].pan ? 0 : 1); if (G.lead === w.h) G.lead = null; }
+function meet(w) { G.metAt = [w.x, w.z]; parley(w.h, HEROES[w.h].pan === GODS[G.god].pan ? 0 : 1); if (G.lead === w.h) G.lead = null; }
 /* ---------- ÉVÉNEMENTS DE CARTE ---------- */
 const stormK = (x, z) => { const s = G.storm; return s && Math.hypot(s.x - x, s.z - z) < s.r ? .62 : 1; };
 const EVS = {

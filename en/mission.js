@@ -2,49 +2,10 @@
 /* ---------- LES SEPT SORTES D'ACTES ---------- */
 const msOn = k => G.ms && G.ms.i === (G.gs || 0) && G.ms.k === k;
 const acteM = (k, ic, a, t, o) => ({ k, ic, a, t, ...o, p: () => msOn(k) ? msP() : '', ok: () => !!(msOn(k) && G.ms.ok) });
-const mCort = (n, a, t) => acteM('cort', 'soul', a, t, { n }), mTient = (s, a, t) => acteM("holds", 'hold', a, t, { s }), mBrise = (n, a, t, nm, ico = 'bolt') => acteM('brise', ico, a, t, { n, nm }), mTraq = (nm, a, t) => acteM('traq', 'skull', a, t, { nm }), mSauve = (a, t) => acteM('sauve', 'wall', a, t, {}), mBatit = (a, t) => acteM('batit', 'pick', a, t, {}), mDit = (o, ic, a, t) => Object.assign(o, { ic, a, t });
-const GUE = t => mTient(110, "The ford", t), CIEL = c => [`The seals ${c}`, `Break the three seals protecting ${c === "of Asgard" ? 'Asgard' : "Olympia"}`, `Seal ${c}`], FINAL = (c, t) => mDit(gCap(), 'crown', c, t);
+const mCort = (n, a, t, w) => acteM('cort', 'soul', a, t, { n, ...w }), mTient = (s, a, t, w) => acteM("holds", 'hold', a, t, { s, ...w }), mBrise = (n, a, t, nm, ico = 'bolt', w) => acteM('brise', ico || 'bolt', a, t, { n, nm, ...w }), mTraq = (nm, a, t, w) => acteM('traq', 'skull', a, t, { nm, ...w }), mSauve = (a, t, w) => acteM('sauve', 'wall', a, t, { ...w }), mBatit = (a, t, w) => acteM('batit', 'pick', a, t, { ...w }), mDit = (o, ic, a, t) => Object.assign(o, { ic, a, t });
+const CIEL = c => [`The seals ${c}`, `Break the three seals protecting ${c === "of Asgard" ? 'Asgard' : "Olympia"}`, `Seal ${c}`], FINAL = (c, t) => mDit(gCap(), 'crown', c, t);
 const DEUX = (t1, m, t2) => [mDit(gHero(1), 'helmG', "The first", t1), m, mDit(gHero(2), 'helmG', "The second", t2)], TROIS = (s, m, t) => [mSauve("The besieged city", s), m, mDit(gAlly(3), 'alliance', "Three peoples", t)];
-/* ---------- TRENTE CHAPITRES ---------- */
-const MIS = {
-  hades: [
-    [mCort(312, "The souls of the ford", "Find the three hundred and twelve, and bring them back to the Underworld"), mBrise(2, "The fires of the North", "Put out the two fires luring your dead to Hel", "Northern fire", 'soul'), GUE("Hold the ford, where it all began")],
-    DEUX("Find a hero who can fight in the sun", mTraq('Python', "The cave of the Moirai", "Slay Python, guardian of the cave of the Moirai"), "Rally a second hero before Zeus buys them"),
-    TROIS("Zeus is strangling a city that spoke to you. Free it", mBrise(3, "The altars of lightning", "Topple the three altars from which Zeus threatens the cities", "Altar of Lightning"), "Get three peoples to sign, without lying"),
-    [mTraq("The Keeper of Nails", "The guardian", "Slay the monster barring the road to the shipyard"), mBrise(3, "The shipyards of Naglfar", "Burn the three yards where the ship is being built", "Naglfar shipyard", 'nagl'), mTient(125, "The empty slipway", "Hold the slipway until you learn where the ship went")],
-    [mBrise(3, ...CIEL("of Asgard"), 'verrou'), mBatit("The bridge of the dead", "Build a bridge so your dead can climb to the sky"), FINAL("Only One Sky", "Take Asgard")]],
-  hel: [
-    [mCort(312, "The drenched", "Lead the three hundred and twelve drowned to your table"), mBrise(2, "Hades' lanterns", "Blow out the two lanterns calling them back to the Underworld", "Lantern of Hades", 'beacon'), GUE("Hold the ford against those coming to take them back")],
-    DEUX("Find someone a god has betrayed", mBrise(3, "Your family's chains", "Break the three chains Odin laid on your kin", "Odin's chain", 'verrou'), "Rally a second enemy of the gods"),
-    TROIS("Hades' creditors hold a town. Free it", mTient(120, "The banquet", "Guard the banquet hall until the last toast"), "Get three clans to drink to your health"),
-    [mBrise(3, "Three Planks", "Take back the three planks Zeus stole", "Plank of Naglfar", 'nagl'), mBatit('Naglfar', "Finish your ship while Zeus tries to burn it"), mTraq('Talos', "The bronze giant", "Slay Talos, who blocks the way out of the harbour")],
-    [mBrise(3, ...CIEL("of Asgard"), 'verrou'), mTient(130, "The Bifröst", "Hold the bridge while Naglfar docks"), FINAL("Going home", "Take Asgard")]],
-  zeus: [
-    [mBrise(2, "The one-eyed idols", "Topple the two idols Odin planted on your land", "One-eyed idol", 'eye'), mCort(60, "The survivors", "Bring back the survivors of the ford. They saw something"), GUE("Hold the ford, then put a temple on it")],
-    DEUX("Find a hero who isn't your son", mTraq("The Chimera", "The beast of the prophecy", "Slay the Chimera, woken by the prophecy"), "Rally a second hero"),
-    TROIS("Odin holds one of your cities. Free it", mBrise(3, "The stone ravens", "Silence the three ravens that speak at night", "Stone raven", 'corbeau'), "Get three peoples to sign, without turning into a bull"),
-    [mTient(120, "The crossroads of the dead", "Hold the crossroads while you have it out with your brother"), mTraq("Orthrus", "The two-headed dog", "Slay Orthrus, let loose by Loki"), mBrise(3, "Loki's hideouts", "Search Loki's three hideouts", "Loki's hideout", 'masque')],
-    [mBrise(3, ...CIEL("of Asgard"), 'verrou'), mBatit("The ladder to the sky", "Build a ladder tall enough for your army"), FINAL("Only One Sky", "Take Asgard")]],
-  odin: [
-    [mBrise(2, "Those who saw", "Silence the two camps who know who ordered the battle", "Witness camp", 'argos'), mCort(24, "The wounded of the ford", "Bring back the wounded. Listen to what they say"), GUE("Hold the ford, in the very place you chose")],
-    DEUX("Find someone who doesn't ask too many questions", mTraq('Níðhögg', "The one who gnaws the roots", "Slay Níðhögg before it reaches the trunk"), "Rally a second hero"),
-    TROIS("Zeus is drowning a town in rain. Free it", mBrise(3, "Three Buckets of Water", "Take back the three wells Zeus keeps for himself", "Stolen well", 'drain'), "Win over three clans, one bucket at a time"),
-    [mTraq("The Serpent of the rock", "The serpent", "Slay the serpent that watched over Loki"), mBrise(3, "The Cut Chains", "Get rid of the three chains your spear cut", "Cut chain", 'verrou'), mTient(120, "Loki's rock", "Hold the rock, and wait for Hel to find you there")],
-    [mBrise(3, ...CIEL("of Olympia"), 'verrou'), mTient(130, "The marble stairs", "Hold the stairs while the fire picks a side"), FINAL("Only One Sky", "Take Olympia")]],
-  hera: [
-    [mBrise(2, "The oathbreakers", "Judge the two camps that broke their oath", "Oathbreaker camp", 'laurel'), mCort(40, "The forty widows", "Escort the forty widows to your city"), GUE("Hold the ford long enough to search the mud")],
-    DEUX("Find a faithful hero. They exist", mTraq("The Lernaean Hydra", "The marsh of Lerna", "Slay the Hydra your husband forgot in a marsh"), "Rally a second hero"),
-    TROIS("Odin holds one of your cities. Free it", mBrise(3, "The false beggars", "Unmask the three beggars Odin speaks through", "False beggar", 'masque'), "Receive the oath of three peoples"),
-    [mTient(120, "Behind the Curtain", "Hold the throne room until Zeus confesses"), mTraq('Typhon', "The one who slept", "Slay Typhon, woken by Loki on his way out"), mBrise(3, "Loki's hideouts", "Search Loki's three hideouts", "Loki's hideout", 'masque')],
-    [mBrise(3, ...CIEL("of Asgard"), 'verrou'), mBatit("The throne for two", "Build a throne where people sit side by side"), FINAL("Enough", "Take Asgard")]],
-  freyja: [
-    [mCort(20, "The forgotten warriors", "Bring back the forgotten warriors. They saw everything"), mBrise(2, "The false lights", "Put out the two lights leading your dead astray", "False light", 'soul'), GUE("Hold the ford, and question the dead")],
-    DEUX("Find someone who answers when spoken to", mTraq('Hati', "The moon wolf", "Slay Hati before he swallows the moon"), "Rally a second hero"),
-    TROIS("Zeus wants a town all to himself. Free it", mTient(120, "The ballroom", "Keep the hall open until the last dance"), "Dance with three clans"),
-    [mBrise(3, "The Cut Chains", "Find the three chains the spear cut", "Cut chain", 'verrou'), mTraq('Garm', "Hel's hound", "Slay Garm, who guards Hel's gate"), mCort(156, "The hundred and fifty-six", "Bring back your hundred and fifty-six dead at last")],
-    [mBrise(3, ...CIEL("of Olympia"), 'verrou'), mBatit("The benches of the sky", "Build a thousand seats for a thousand dead"), FINAL("A sky to share", "Take Olympia")]]
-};
-for (const g in MIS) MIS[g].forEach((L, k) => { CAMPS[g][k].goal = etapes(...L); });
+/* ---------- TRENTE CHAPITRES : voir recit2.js ---------- */
 /* ---------- LE TERRAIN : où ça se passe ---------- */
 const NUM = ['I', 'II', 'III', 'IV', 'V'], msA = () => CAMP && CAMP.goal && CAMP.goal.L[Math.min(G.gs || 0, CAMP.goal.L.length - 1)], msEn = () => CAMP && G && !G.demo && !G.over && !G.won && G.camp === CAMP.id && CAMP.goal.L[0].ic;
 function msLieu(q, d, pris) { // un croisement à peu près à q du chemin entre toi et l'ennemi, loin des villes et des autres lieux
@@ -58,9 +19,9 @@ function msVague(o, f, nm) { // des ennemis sortent des bois autour d'un lieu
 const assG = o => G.U.some(u => u.s && u.hp > 0 && u.gd >= 0 && Math.hypot(u.x - o.x, u.z - o.z) < 11) || G.st === 'wave' && G.U.some(u => u.s && u.hp > 0 && Math.hypot(u.x - o.x, u.z - o.z) < 8), assA = (o, r = 9) => G.armies.some((A, i) => Math.hypot(A.x - o.x, A.z - o.z) < r && troops(i));
 function msNew(a) { // l'acte commence : on pose ce qu'il faut sur la carte
   const S = G.ms = { i: G.gs || 0, k: a.k || '', L: [], v: 0, w: 0 }, l = CAMP.k; if (!a.k) return;
-  if (a.k === 'cort') { S.L = [msLieu(l ? .5 : .4, 0, [])]; } if (a.k === "holds") S.L = [msLieu(l ? .5 : .38, 0, [])]; if (a.k === 'batit') { S.L = [msLieu(.16, 0, [])]; S.t = 0; }
-  if (a.k === 'brise') for (let i = 0; i < a.n; i++) { const o = msLieu(a.n === 2 ? [.32, .5][i] : [.3, .48, .66][i], 24, S.L); S.L.push(o); msCamp(700 + S.i * 10 + i, o, cl(2 + (l + i) / 2 | 0, 2, 4), 'bri', `${a.nm} ${NUM[i]}`); }
-  if (a.k === 'traq') { S.L = [msLieu(.52, 0, [])]; msCamp(700 + S.i * 10, S.L[0], 5, 'boss', a.nm); }
+  if (a.k === 'cort') { S.L = [msOu(a, 0, l ? .5 : .4, 0, [])]; } if (a.k === "holds") S.L = [msOu(a, 0, l ? .5 : .38, 0, [])]; if (a.k === 'batit') { S.L = [msOu(a, 0, .16, 0, [])]; S.t = 0; }
+  if (a.k === 'brise') for (let i = 0; i < a.n; i++) { const o = msOu(a, i, a.n === 2 ? [.32, .5][i] : [.3, .48, .66][i], 24, S.L); S.L.push(o); msCamp(700 + S.i * 10 + i, o, cl(2 + (l + i) / 2 | 0, 2, 4), 'bri', `${a.nm} ${NUM[i]}`); }
+  if (a.k === 'traq') { S.L = [msOu(a, 0, .52, 0, [])]; msCamp(700 + S.i * 10, S.L[0], 5, 'boss', a.nm); }
   if (a.k === 'sauve') { const h = G.cities[0].n, c = G.cities.filter(c => c.o !== 0 && c.i !== 4 && !c.p).sort((x, y) => ND[h][x.n] - ND[h][y.n])[0]; if (!c) { S.ok = 1; return; } S.c = c.i; let n = NX[c.n][h]; if (n === undefined || Math.hypot(NODES[n].x - c.x, NODES[n].z - c.z) < 9) n = NX[n ?? c.n][h]; S.L = [{ x: NODES[n].x, z: NODES[n].z }]; msCamp(700 + S.i * 10, S.L[0], cl(l + 1, 2, 4), 'bri', `Besiegers of ${c.name}`); devoile(c.x, c.z, 16); }
   for (const o of S.L) devoile(o.x, o.z, 15);
 }
@@ -109,7 +70,7 @@ function msH() { // la fiche : où, comment, et un seul geste pour y aller
   const L = CAMP.goal.L, n = Math.min(G.gs || 0, L.length - 1), a = L[n], S = G.ms, g = S && S.i === n ? msGo() : [], A = cur(), o = g.slice().sort((x, y) => Math.hypot(x.x - A.x, x.z - A.z) - Math.hypot(y.x - A.x, y.z - A.z))[0], st = a.k && S && S.i === n ? stageM() : ''; let T = [];
   if (o) { T.push(vfT('flag', "Take me there", pied(eta(A, o.n ?? nd(o))), '~msgo', { s: heroOf(A), on: 'hot' }), vfT('compass', "View", '', '~msvo', { s: "On the map" })); if (S.k === 'batit' && !(S.t > 0)) T.unshift(vfT('pick', `Floor ${S.v + 1}`, chp('hour', '35 s', 'k-tm'), '~msba', { c: batC(), s: "Build", no: G.gold < batC() })); }
   else if (a.ic === 'helmG') T.push(vfT('crown', "The people", '', 'Tgens', { s: "Realm" }), vfT('compass', "Map", '', '~msca', { s: "Where are they" })); else if (a.ic === 'alliance') T.push(vfT('compass', "Map", '', '~msca', { s: "The peoples" })); else if (a.ic === 'crown') T.push(vfT('flag', "Take me there", pied(eta(A, G.cities[4].n)), '~go ' + G.cities[4].n, { on: 'hot', s: G.cities[4].name, no: sealed(G.cities[4]) }));
-  return `<div class="mis"><header>${ic(a.ic || 'laurel', 54)}<div><small>Act ${NUM[n]}</small><b>${a.a || a.t}</b></div><em>${a.p()}</em></header><p>${a.t}.</p><s><u style="width:${msK() * 100}%"></u></s>${st ? `<p class="mst">${ic(st[0], 24)}${st[1]}</p>` : ''}${vfs(T)}<p class="mst">${ic('gift', 24)}${chp('coin', '+80', 'k-or')}${chp('sol', '+3', 'k-ve')}</p></div><div class="acts">${L.map((x, i) => `<div class="${i < n ? 'ok' : i === n ? 'cur' : ''}">${ic(i < n ? 'laurel' : x.ic || 'flag', 36)}<b>${x.a || x.t}</b><small>${i < n ? "Done" : i === n ? "Playing" : "Act " + NUM[i]}</small></div>`).join('')}</div>`;
+  return `<div class="mis"><header>${ic(a.ic || 'laurel', 54)}<div><small>Act ${NUM[n]}</small><b>${a.a || a.t}</b></div><em>${a.p()}</em></header><p>${a.t}.</p>${o && o.v || S && S.L && S.L[0] && S.L[0].v ? `<p class="mst">${ic('compass', 24)}Near ${(o && S.L.find(l => l.x === o.x && l.z === o.z) || S.L[0]).v || S.L[0].v}</p>` : ''}${a.pq ? `<p class="qt"><img src="${ART.portrait[G.god]}" alt="">“${a.pq}”</p>` : ''}<s><u style="width:${msK() * 100}%"></u></s>${st ? `<p class="mst">${ic(st[0], 24)}${st[1]}</p>` : ''}${vfs(T)}<p class="mst">${ic('gift', 24)}${chp('coin', '+80', 'k-or')}${chp('sol', '+3', 'k-ve')}</p></div><div class="acts">${L.map((x, i) => `<div class="${i < n ? 'ok' : i === n ? 'cur' : ''}">${ic(i < n ? 'laurel' : x.ic || 'flag', 36)}<b>${x.a || x.t}</b><small>${i < n ? "Done" : i === n ? "Playing" : "Act " + NUM[i]}</small></div>`).join('')}</div>`;
 }
 function msAct(k) {
   if (k === 'msgo') { const g = msGo(), A = cur(), o = g.slice().sort((x, y) => Math.hypot(x.x - A.x, x.z - A.z) - Math.hypot(y.x - A.x, y.z - A.z))[0]; closeSheet(); if (o) { A.rl = 0; order('att', o.n ?? nd(o)); look(A.x, A.z, 50); } return 1; }

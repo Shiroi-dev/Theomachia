@@ -1,6 +1,6 @@
 // Icônes, sons, musique.
 // cartes : le nom gravé change en anglais pour six d'entre elles
-const CA = k => `art/${LANG === 'en' && 'hades poseidon medee ulysse ares circe achille heracles hera'.includes(k) ? 'en_' : 'c_'}${k}.webp`;
+const CA = k => `art/${LANG === 'en' && 'hades poseidon medee ulysse ares circe achille heracles hera eris apollon'.includes(k) ? 'en_' : 'c_'}${k}.webp`;
 const ICX = 'coin soul horn hour pause att hold back crown phleg cerb nagl fimb helmG helmN temple gear star laurel beacon statue gate bow cata obel rune anvil shield eng chest dev barrack market altar wall skull wing cyclops wolf crystal pick drain rainbow up scroll flag prev gift play tree compass bolt pas main famine tombe coupe chope coeur peur verrou poing siege recrue bulle masque bourse ongle orage aigle colonne egide lance valk corbeau poigne alliance argos hydre galaxie larme lynx seidr collier faucon u_hoplite u_viking u_squelette u_harpie u_cyclope u_draugr u_loup u_geant u_myrmidon u_aigle u_lion u_einherjar u_ours u_lynx u_valkyrie'.split(' ');
 // en partie, la pièce prend le visage de la ressource du dieu
 const icR = n => { if (n !== 'coin' && n !== 'sol' && n[1] !== '_') return n; const p = typeof G !== 'undefined' && G && !G.demo; if (n === 'coin') return p && typeof RES !== 'undefined' ? RES[G.god].ic : n; if (n === 'sol') return 'u_' + GODS[p ? G.god : typeof PRE !== 'undefined' && PRE ? PRE.god : 'hades'].sol; return n[0] === 'f' ? 'u_' + GODS[p ? G.foe : 'hel'][n.slice(2)] : n; }; // sol : ton soldat ; f_small, f_fast, f_big : ceux d'en face

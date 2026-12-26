@@ -30,7 +30,7 @@ function dzSheet(d) { const I = DZI[d.k]; if (d.x !== undefined) look(d.x, d.z);
 /* ---------- CHRONIQUE ---------- */
 function log(i, t, img, id = 0) { if (!G || G.demo) return; (G.log = G.log || []).unshift([i, t, G.wave, img || '', id ? 0 : 1, id]); if (G.log.length > 60) G.log.pop(); }
 /* ---------- BULLES D'AIDE SUR LES RESSOURCES ---------- */
-const incB = l => .42 + .27 * (l - 1), incOf = c => ((incB(c.l) + (c.i ? 0 : .28)) * ecO().v + mkGold(c) + (c.rk === 2 ? .6 : 0)) * mk.t() * humR();
+let incOf; const incB = l => .42 + .27 * (l - 1); incOf = c => ((incB(c.l) + (c.i ? 0 : .28)) * ecO().v + mkGold(c) + (c.rk === 2 ? .6 : 0)) * mk.t() * humR();
 // le revenu propre à chaque dieu, en plus des villes
 const sigO = () => ({ odin: .35, hera: .2 * G.court.length + .5 * pplAllies() }[G.god] || 0), sigT = () => ({ odin: [['Tes corbeaux', '+21']], hera: [['Héros fidèles', `+${G.court.length * 12}`], ['Peuples alliés', `+${pplAllies() * 30}`]] }[G.god] || []);
 function resSheet(k) {

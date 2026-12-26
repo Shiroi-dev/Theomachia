@@ -29,9 +29,9 @@ function cortPas() {
 /* ---------- CE QUE ÇA CHANGE, ET CHEZ QUI ---------- */
 const fxC = (p, n, t) => `<i class="fxi ${n < 0 ? 'fxd' : 'fxu'}">${p}<span>${t} ${n > 0 ? '+' : '−'}${Math.abs(n)}</span></i>`, fxP = h => ART.portrait[h] ? `<img src="${ART.portrait[h]}" alt="">` : '', fxNm = h => HEROES[h] ? HEROES[h].n : DEITY[h] ? DEITY[h].n : GODS[h] ? GODS[h].name : '';
 // d'abord la personne en face, puis ta réputation, puis l'humeur de ton dieu
-function fxRow(k, f) {
-  const L = []; if (f && f.fx && PEOPLES[f.fx[0]]) { const [p, n] = f.fx; L.push(fxC(ic(PEOPLES[p].ic, 19), n, vilK(p)[0] ? vilK(p)[0].name : PEOPLES[p].n)); } else if (f && f.fx) { const [h, n] = f.fx; if (n === '?') L.push(`<i class="fxi">${fxP(h)}<span>${fxNm(h)} ?</span></i>`); else if (n) L.push(fxC(fxP(h), n, fxNm(h))); }
-  if (f && f.gain) L.push(fxC(ic(resO().ic, 19), f.gain, resO().n)); const T = TFX[k]; if (T && G && !G.demo && G.th) { if (T.rp > 0) L.push(fxC(ic('coeur', 19), T.rp, 'Aimé')); if (T.rp < 0) L.push(`<i class="fxi fxd">${ic('poing', 19)}<span>Craint +${-T.rp}</span></i>`); if (T.jg) L.push(fxC(ic(HUMD[G.god].ic, 19), T.jg, HUMD[G.god].n)); if (T.or) L.push(fxC(ic(resO().ic, 19), T.or, resO().n)); } return L.length ? `<small class="fxr">${L.join('')}</small>` : '';
+function fxRow(k, f, w, k2) {
+  const L = [], dn = w ? lnN(k2) : 0; if (dn) L.push(fxC(fxP(w), dn, fxNm(w))); if (f && f.fx && PEOPLES[f.fx[0]]) { const [p, n] = f.fx; L.push(fxC(ic(PEOPLES[p].ic, 19), n, vilK(p)[0] ? vilK(p)[0].name : PEOPLES[p].n)); } else if (f && f.fx) { const [h, n] = f.fx; if (n === '?') L.push(`<i class="fxi">${fxP(h)}<span>${fxNm(h)} ?</span></i>`); else if (n) L.push(fxC(fxP(h), n, fxNm(h))); }
+  if (f && f.gain) L.push(fxC(ic(resO().ic, 19), f.gain, resO().n)); const T = TFX[k]; if (T && G && !G.demo && G.th) { if (T.rp > 0) L.push(fxC(ic('coeur', 19), T.rp, 'On t\'aime')); if (T.rp < 0) L.push(`<i class="fxi fxd">${ic('poing', 19)}<span>On te craint +${-T.rp}</span></i>`); if (T.jg) L.push(fxC(ic(HUMD[G.god].ic, 19), T.jg, HUMD[G.god].n)); if (T.or) L.push(fxC(ic(resO().ic, 19), T.or, resO().n)); } return L.length ? `<small class="fxr">${L.join('')}</small>` : '';
 }
 // la première fois, on explique ce que veulent dire ces mots
 { const f = tonFx; tonFx = k => { f(k); const T = TFX[k]; if (T && T.rp && G && G.th && !G.demo && !store.get('rpx')) { store.set('rpx', 1); setTimeout(() => G && !G.over && note({ ic: 'coeur', big: 1, t: 'Aimé ou craint, c\'est ta réputation. Touche ici pour voir ce qu\'elle change', f: () => dieuSheet() }), 1200); } }; }

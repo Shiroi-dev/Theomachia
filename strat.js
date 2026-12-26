@@ -94,7 +94,7 @@ let duoT = 0; function stratLab(rd) {
   for (const e of asL()) { const l = e.lab || (e.lab = mkLabel('army exl')); if (go) { const n = expU(e.id).length; const h = `${e.cp && ART.portrait[e.cp] ? `<img src="${ART.portrait[e.cp]}" alt="">` : ic('flag', 22)}${ic('sol', 18)}${n}`; if (l.v !== h) { l.v = h; l.innerHTML = h; } } place(l, e.x, 4.2, e.z); }
   if (go) for (const c of G.cities) if (c.lb && known(c.x, c.z)) {
       const L = G.armies.map((a, i) => [a, i]).filter(([a]) => a.here === c), hot = c.hit > -1 || L.some(([a]) => a.siege), g = c.o === 0 ? garN(c) : 0; let t = hot ? `<i class="pv">${Math.max(0, Math.ceil(c.hp))} / ${Math.round(cmax(c))}</i>` : ''; if (c.o === 0 && c.i) t += c.v !== undefined ? `<i>${ic(VOC[c.v][1], 19)}</i>` : c.vn ? `<i style="color:#ffcf6a">${ic('flag', 19)}?</i>` : '';
-      t += L.map(([a, i]) => `<i class="ar">${ic(a.siege ? 'att' : 'helmG', 18)}${heroOf(a)} ${troops(i)}</i>`).join(''); if (g) t += `<i>${ic('sol', 18)}${g}</i>`; if (c.o && (!c.p || c.o === 1) && !hot) t += `<i class="f">${ic('skull', 18)}${cityF(c)}</i>`;
+      t += L.filter(([a]) => !a.in).map(([a, i]) => `<i class="ar">${ic(a.siege ? 'att' : 'helmG', 18)}${heroOf(a)} ${troops(i)}</i>`).join(''); if (g && !G.th) t += `<i>${ic('sol', 18)}${g}</i>`; if (c.o && (!c.p || c.o === 1) && !hot) t += `<i class="f">${ic('skull', 18)}${cityF(c)}</i>`;
       if (c.gl !== t) { c.gl = t; let e = c.lb.querySelector('.gn'); if (!e) { e = document.createElement('div'); e.className = 'gn'; c.lb.append(e); } e.innerHTML = t; } c.lb.classList.toggle('sg', hot); }
 }
 // Personne ne se marche dessus : les étiquettes se rangent par importance. Une ville ne bouge jamais, les autres montent, descendent ou s'effacent.

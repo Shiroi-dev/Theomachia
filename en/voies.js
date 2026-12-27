@@ -42,7 +42,7 @@ function statLab() { for (const c of G.cities) { if (!c.lb || !known(c.x, c.z)) 
 /* ---------- LES BÂTISSEURS : une cité se fonde avec des gens qui y vont ---------- */
 const VBAT = 1.7, batL = () => G.bt = G.bt || []; let siteL = () => { const pris = new Set(batL().map(b => b.tg)); return sites().filter(n => !pris.has(n)); }; const batDe = n => G.cities.filter(c => c.o === 0).sort((a, b) => dst(a.n, n) - dst(b.n, n))[0], nomS = n => { const c = [...G.cities].filter(c => known(c.x, c.z)).sort((a, b) => Math.hypot(a.x - NODES[n].x, a.z - NODES[n].z) - Math.hypot(b.x - NODES[n].x, b.z - NODES[n].z))[0]; return c ? (/^[AÉEIOUHÔYÍ]/i.test(c.name) ? `Near ${c.name}` : `Near ${c.name}`) : "Free land"; };
 let sitC = [], sitT = 0; const sitLab = [], batLab = new Map(), batM = new Map(); let batG = null;
-const batCout = () => Math.round((G.god === 'hades' ? 1.5 : 1) * foundCost() * Math.pow(1.5, batL().length));
+const batCout = () => Math.round((bas2(G.god) ? 1.5 : 1) * foundCost() * Math.pow(1.5, batL().length));
 function fondS(n) { openSheet({ t: '~', ic: 'wall', ti: n === undefined ? "Found a city" : "Free land", h: () => fondH(n) }); }
 function fondH(n) {
   const L = [...new Set([...siteL(), ...(n !== undefined && terreOk(n) ? [n] : [])])].filter(s => n === undefined || s === n).sort((a, b) => dst(batDe(a).n, a) - dst(batDe(b).n, b)), co = batCout(), s0 = solCap(); const own = G.cities.filter(c => c.o === 0); G.cities.push({ ...own[0], i: 1e3, o: 0, l: 1, d: [], dl: {}, rk: undefined }); let g = 0, s1 = s0; try { g = Math.round(incOf(G.cities[G.cities.length - 1]) * 60); s1 = solCap(); } finally { G.cities.pop(); }

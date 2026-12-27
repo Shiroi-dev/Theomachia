@@ -6,7 +6,7 @@ const cz = (i, n, s, a, o = {}) => `<button class="cz ${o.s ? 's-' + o.s : ''} $
 const tuile = (i, n, d, a, o = {}) => `<button class="tu ${o.on ? 'on' : ''} ${o.no ? 'no' : ''}" data-a="${o.no ? '~nop' : a}" data-c="${o.no ? 0 : o.c || 0}" data-u="${o.u || 'gold'}">${ic(i, 44)}<b>${n}</b><span>${d}</span>${o.no ? `<small>${o.no}</small>` : ''}</button>`;
 /* ---------- ASSAUT RAPIDE : la plus petite troupe qui suffit, ou rien si c'est trop gros ---------- */
 function autoAs(k) {
-  const T = cibles().find(o => o.k === k); if (!T) return null; const old = AS, w = T.f * 1.3 + 4; let b = null; for (let g = 0; g <= 5; g++) for (let s = 0; s <= 25; s += 5) { AS = { k, v: { small: s, fast: 0, big: g } }; if (!asN() || asN() < 5 && !g) continue; const f = asF(), c = asC(); if (f >= w && (!b || c < b.c)) b = { v: AS.v, c, f, n: asN() }; } AS = old; return { T, b, s: ND[asSrc(T.n).n][T.n] / 4.2 };
+  const T = cibles().find(o => o.k === k); if (!T) return null; const old = AS, w = T.f * 1.3 + 4; let b = null; for (let g = 0; g <= 5; g++) for (let s = 0; s <= 25; s += 5) { AS = { k, v: { small: s, fast: 0, big: g } }; if (!asN() || asN() < 5 && !g) continue; const f = asF(), c = asC(); if (f >= w && (!b || c < b.c)) b = { v: AS.v, c, f, n: asN() }; } AS = old; return { T, b, s: dst(asSrc(T.n).n, T.n) / 4.2 };
 }
 const TI = k => TROUPE[G.god].find(t => t[0] === k)[3];
 function assRow(k, n) { // l'armée, l'assaut rapide, l'assaut préparé

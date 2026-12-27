@@ -11,7 +11,7 @@ function capAlerte() {
   G.armies.forEach((A, i) => { A.loT = A.fight && A.lose ? (A.loT || 0) + 1 : 0; if (A.loT > 2 && santeA(i) < .75) repli(i); });
 }
 heroTombe = h => {
-  if (!G.th || G.demo || TUT || !QH[h]) return 0; const q = qhS()[h] = qhS()[h] || { e: 'libre' }; q.m = (q.m || 0) + 1; const u = G.U.find(x => x.hid === h && !x.s), i = armyOf(h), W = u && G.th.T.filter(A => A.up && ennemis('me', A.k) && prDieu(A.k) && Math.hypot(A.x - u.x, A.z - u.z) < 32)[0], V = W && vilK(W.k).slice().sort((a, b) => ND[W.n][a.n] - ND[W.n][b.n])[0], pris = V && R() < .55; G.mor = G.mor || {};
+  if (!G.th || G.demo || TUT || !QH[h]) return 0; const q = qhS()[h] = qhS()[h] || { e: 'libre' }; q.m = (q.m || 0) + 1; const u = G.U.find(x => x.hid === h && !x.s), i = armyOf(h), W = u && G.th.T.filter(A => A.up && ennemis('me', A.k) && prDieu(A.k) && Math.hypot(A.x - u.x, A.z - u.z) < 32)[0], V = W && vilK(W.k).slice().sort((a, b) => dst(W.n, a.n) - dst(W.n, b.n))[0], pris = V && R() < .55; G.mor = G.mor || {};
   if (pris) G.mor[h] = { t: 420, T: 420, w: 0, pr: W.k, v: V.i }; else { const T = morM(h) ? 45 : 200; G.mor[h] = { t: T, T, w: 0 }; }
   sfx4('chair1', .8); G.slow = .8; buzz([80, 60, 160]); const g = pris && prDieu(W.k); tombe(h, pris ? `Taken prisoner by ${GODS[g].name}` : "Fallen", pris ? `Held in ${V.name}` : `The soul is ${morN(h)}`, pris ? '#d89a3a' : '#c8402a');
   note({ big: 1, talk: 1, img: ART.portrait[h], t: gG(h, pris ? `${HEROES[h].n} is a prisoner in ${V.name}. Get him out` : `${HEROES[h].n} has fallen. The soul is ${morN(h)}`), f: () => morSheet(h) }); log(pris ? 'wall' : 'skull', gG(h, `${HEROES[h].n} ${pris ? "is a prisoner in " + V.name : "has fallen"}`), ART.portrait[h]);

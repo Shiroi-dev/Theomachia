@@ -7,7 +7,7 @@ function ppCls() { const g = $('game'); for (const k of PPK) { const o = ppO(k),
 function ppOuvre(L) { const N = (L || []).filter(k => !ppO(k)); if (!N.length) return; G.pp.o.push(...N); ppCls(); for (const k of N) { const e = PPE[k] && $(PPE[k].slice(1)); if (e) { e.classList.remove('ppn'); void e.offsetWidth; e.classList.add('ppn'); setTimeout(() => e.classList.remove('ppn'), 5200); } } if (N.some(k => PPE[k])) sfx('discover', .5); }
 /* ---------- LES REPÈRES ---------- */
 const ppD = o => Math.hypot(cur().x - o.x, cur().z - o.z);
-function ppLumiere() { let b = -1, m = 1e9; for (let n = NC + SPOTS.length; n < NODES.length; n++) { const d = ND[G.army.n][n], q = NODES[n]; if (!(d > 13 && d < 30) || G.camps.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 11) || G.cities.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 8)) continue; const s = Math.abs(d - 21) + (ND[n][3] > ND[G.army.n][3] ? 20 : 0); if (s < m) { m = s; b = n; } } return b < 0 ? G.cities[0].n : b; }
+function ppLumiere() { let b = -1, m = 1e9; for (let n = NC + SPOTS.length; n < NODES.length; n++) { if (NODES[n].k !== 1) continue; const d = dst(G.army.n, n), q = NODES[n]; if (!(d > 13 && d < 30) || G.camps.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 11) || G.cities.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 8)) continue; const s = Math.abs(d - 21) + (dst(n, 3) > dst(G.army.n, 3) ? 20 : 0); if (s < m) { m = s; b = n; } } return b < 0 ? G.cities[0].n : b; }
 let PPL = () => [];
 const TUT0 = s => { s.r = () => (G.rocs || []).find(o => !o.hold && !o.jt && known(o.x, o.z)); let o = s.r(); if (!o) { o = rocher(cur().x, cur().z, 6, 22); if (o) devoile(o.x, o.z, 10 * WS); } if (o) look(o.x, o.z); G.prC = 0; s.j = G.jets || 0; };
 /* ---------- LE FIL ---------- */

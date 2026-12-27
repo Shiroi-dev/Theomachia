@@ -7,7 +7,7 @@ const TIES = [
   { a: 'brynhild', b: 'skadi', d: 1, why: 'Deux chasseuses, un seul hiver', q: 'Skadi et Brynhildr partent chasser sans un mot. Elles reviennent en riant.' }
 ];
 const GTIES = { loki: { h: 'skadi', q: 'Loki, à ta table. Il a fait tuer mon père. Renvoie-le, ou je repars dans la neige.' }, thor: { h: 'starkad', q: 'C\'est Thor qui m\'a maudit, et qui m\'a arraché les bras. Lui ou moi, et je suis poli.' } };
-const placeN = n => { const c = G.cities.find(c => c.n === n), i = n - NC, s = SPOTS[i]; return c ? c.name || 'la ville' : s && i >= 0 && G.found2.includes(i) ? s.n[spotG(i) ? 0 : 1] : 'la route'; };
+const placeN = n => { const c = G.cities.find(c => c.n === n), i = n - NC, s = SPOTS[i]; return c ? c.name || 'la ville' : s && i >= 0 && G.found2.includes(i) ? s.n[spotG(i) ? 0 : 1] : NODES[n] && NODES[n].k !== 1 ? 'cette terre' : 'la route'; };
 const inC = h => G.court.includes(h), isRiv = h => !!(G && G.rv && G.rv.some(r => r.h === h)), rivOf = gd => G.rv.find(r => r.id === gd), tiesOf = h => TIES.filter(t => (t.a === h || t.b === h) && inC(t.a === h ? t.b : t.a));
 const tieV = h => tiesOf(h).reduce((s, t) => s + t.d * 20, 0), tieT = h => tiesOf(h).map(t => { const o = HEROES[t.a === h ? t.b : t.a].n; return ` <strong style="color:${t.d > 0 ? '#8dffb0' : '#ff8a70'}">${t.d > 0 ? `Ami de ${o}, déjà à ta cour.` : `Ennemi de ${o}, déjà à ta cour.`}</strong>`; }).join('');
 // chaque amitié à la cour rend l'armée plus forte
@@ -34,10 +34,10 @@ function rivTroops(r) { const n = Math.min(26, 8 + G.wave), H = spawnU('champ', 
 function rivStep(dt) {
   if ((G.st === 'wave') && court('circe') && (G.pigT -= dt) <= 0) { G.pigT = 3 / court('circe'); const L = G.U.filter(u => u.s && u.gd < 0 && u.k !== 'boss' && u.k !== 'champ' && u.k !== 'big' && vis(u.x, u.z)), u = rnd(L); if (u) { u.fl = 0; hurt(u, 1e6, 0, 0, 3); burst(u.x, 1.4, u.z, '#ff9ab8', 16, 6); smoke(u.x, 1, u.z, 1.8, '#e8a0b0', 1); pop(u.x, 3, u.z, '+5', 24); G.gold += 5; } }
   if (G.st === 'wave' || !TUT) for (const r of G.rv) {
-    if (!r.on) { if ((r.w -= dt) > 0) continue; const own = G.cities.filter(c => c.o === 0), F = G.cities.filter(c => c.o === 1).map(c => c.n); if (!F.length) F.push(...NODES.map((_, i) => i).filter(i => own.every(c => ND[c.n][i] > 34))); if (!F.length || !own.length) { r.w = 20; continue; } const n = F.sort((a, b) => Math.min(...own.map(c => ND[c.n][a])) - Math.min(...own.map(c => ND[c.n][b])))[0]; Object.assign(r, { on: 1, n, x: NODES[n].x, z: NODES[n].z, w: 0, c: -1 }); rivTroops(r); }
-    if (r.w > 0) { r.w -= dt; continue; } if (r.c < 0 || G.cities[r.c].o !== 0) { const L = G.cities.filter(c => c.o === 0).sort((a, b) => ND[r.n][a.n] - ND[r.n][b.n]); if (!L.length) continue; if (r.sie) { r.sie = 0; r.w = 14; } r.c = L[0].i; note({ img: ART.portrait[r.h], t: `${HEROES[r.h].n} marche sur ${L[0].name}`, f: () => look(r.x, r.z, 46) }); G.log && 0; continue; }
+    if (!r.on) { if ((r.w -= dt) > 0) continue; const own = G.cities.filter(c => c.o === 0), F = G.cities.filter(c => c.o === 1).map(c => c.n); if (!F.length) F.push(...NODES.map((_, i) => i).filter(i => NODES[i].k === 1 && own.every(c => dst(c.n, i) > 34))); if (!F.length || !own.length) { r.w = 20; continue; } const n = F.sort((a, b) => Math.min(...own.map(c => dst(c.n, a))) - Math.min(...own.map(c => dst(c.n, b))))[0]; Object.assign(r, { on: 1, n, x: NODES[n].x, z: NODES[n].z, w: 0, c: -1 }); rivTroops(r); }
+    if (r.w > 0) { r.w -= dt; continue; } if (r.c < 0 || G.cities[r.c].o !== 0) { const L = G.cities.filter(c => c.o === 0).sort((a, b) => dst(r.n, a.n) - dst(r.n, b.n)); if (!L.length) continue; if (r.sie) { r.sie = 0; r.w = 14; } r.c = L[0].i; note({ img: ART.portrait[r.h], t: `${HEROES[r.h].n} marche sur ${L[0].name}`, f: () => look(r.x, r.z, 46) }); G.log && 0; continue; }
     const t = G.cities[r.c].n, c = G.cities[r.c]; if (!r.sie && Math.hypot(c.x - r.x, c.z - r.z) < 9) { r.sie = 1; toast(`${HEROES[r.h].n} attaque ${c.name} !`); horn(); } if (r.sie || r.n === t && Math.hypot(c.x - r.x, c.z - r.z) < 1) continue;
-    const m = NODES[NX[r.n][t]], dx = m.x - r.x, dz = m.z - r.z, l = Math.hypot(dx, dz), v = 2.6 * (WS > 1.5 ? 1.3 : 1) * dt; if (l <= v) { r.n = NX[r.n][t]; r.x = m.x; r.z = m.z; } else { r.x += dx / l * v; r.z += dz / l * v; }
+    r.tg = t; marche(r, 2.6 * (WS > 1.5 ? 1.3 : 1), dt);
   }
 }
 function rivLost(gd) { // vaincu : son armée se disperse, et tu décides de son sort

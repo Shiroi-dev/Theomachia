@@ -1,6 +1,6 @@
 // Prendre de la hauteur jusqu'à ce que le monde devienne une carte de tarot. Au-dessus d'un certain point, on ne dessine plus que la carte : le téléphone se repose.
 let ctk = 0, ctS = null, ctM = null, ctC = null, ctTer = '', ctId = null, ctG = null, ctTk = new Map(), ctW = -1; const CTN = 496;
-const CTJ = 178, CT1 = () => Math.min(330, Math.max(190, ctMax() * .94)), CT0 = () => CT1() * .78, ctOn = () => !cine && cam.d > CTJ && !!(G && G.th), ctPlein = () => ctk > .995;
+const CTJ = 178, CT1 = () => Math.min(WS > 5 ? 400 : 330, Math.max(190, ctMax() * .94)), CT0 = () => CT1() * .78, ctOn = () => !cine && cam.d > CTJ && !!(G && G.th), ctPlein = () => ctk > .995;
 // au plus haut, la carte remplit tout l'écran : pas de cadre, pas de vide
 const ctT = 2 * Math.tan(24 * Math.PI / 180), ctMax = () => Math.min((W > H ? 128 : 206) * TW / ctT, Math.max(178, 121 * TW / ctT / Math.max(1, W / H)));
 function ctCam() { const m = ctMax(), k = sm(m * .55, m, cam.d); if (k > 0) { if (!ptr.size) cam.yaw *= 1 - k * .2; } const f = Math.max(170 * WS, cam.d * 1.6); if (Math.abs(camera.far - f) > f * .05) { camera.far = f; camera.near = Math.max(1, cam.d * .02); camera.updateProjectionMatrix(); } }
@@ -26,7 +26,7 @@ function ctRoutes() {
 }
 /* à qui est la terre : chaque pays prend la couleur de son dieu */
 function ctTerre() {
-  const n = CTN, C = G.cities.slice(0, NC), M = n / 124; if (!ctId || ctG !== G || ctId.n !== C.length) { ctId = new Int16Array(n * n); ctId.n = C.length; const D = new Float32Array(125 * 125); // la côte est lue une fois par case, puis lissée
+  const n = CTN, C = G.cities.slice(), M = n / 124; if (!ctId || ctG !== G || ctId.n !== C.length) { ctId = new Int16Array(n * n); ctId.n = C.length; const D = new Float32Array(125 * 125); // la côte est lue une fois par case, puis lissée
     for (let j = 0; j < 125; j++) for (let i = 0; i < 125; i++) { const x = i - 62, z = j - 62; D[j * 125 + i] = landD(MAP.W, x, z) * TW / 13 + wobW(x * TW * .8, z * TW * .8) * .16; }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const X = (i + .5) / M, Z = (j + .5) / M, a = X | 0, c = Z | 0, u = X - a, v = Z - c, q = c * 125 + a; let b = -1, m = 1e9; if (lerp(lerp(D[q], D[q + 1], u), lerp(D[q + 125], D[q + 126], u), v) > 0) { const x = X - 62, z = Z - 62, wx = x + Math.sin(z * .9) * .7 + Math.sin(z * 2.3 + x) * .22, wz = z + Math.sin(x * 1.1) * .7 + Math.sin(x * 2.1 - z) * .22; for (let k = 0; k < C.length; k++) { const d = (C[k].x / TW - wx) ** 2 + (C[k].z / TW - wz) ** 2; if (d < m) { m = d; b = k; } } } ctId[j * n + i] = b; } }
   const g = ctM.tc.getContext('2d'), im = g.createImageData(n, n), d = im.data, O = C.map(thO), rgb = k => { const c = new THREE.Color(colK(k)); return [c.r * 255, c.g * 255, c.b * 255]; }, PR = O.map(o => { const p = o && !dieuK(o) && G.ppl[o] && typeof protK === 'function' ? protK(o) : ''; return p ? rgb(p) : 0; }), K = O.map(rgb);

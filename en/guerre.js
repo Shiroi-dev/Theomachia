@@ -44,11 +44,11 @@ function thLeve(k) {
 /* ---------- CHOISIR UNE CIBLE ---------- */
 function thCible(A) {
   const k = A.k, g = dieuK(k), ch = G.th.ch; let b = null, m = 1e9; for (const c of G.cities) { const o = thO(c); if (o === k || !ennemis(k, o) || c.i === 4 && o === 'foe' && !G.desc) continue; if (o === 'me' && (k === 'foe' || G.t < 420 || G.th.ap > G.t || G.th.T.some(a => a !== A && a.c === c.i && a.k !== 'foe'))) continue; if (c.rp > G.t && o !== 'me' || G.th.T.some(a => a !== A && a.k === k && a.c === c.i)) continue; if (GEO.C.some(q => GODS[q[3]] && GODS[q[3]].cap === c.name) && ch < 4 && o !== 'me') continue; // une capitale divine ne tombe pas avant la fin
-    const d = ND[A.n][c.n], f = o === 'me' ? 16 + c.l * 4 : c.ga || 0; let s = d + Math.max(0, f - A.men * .8) * 14 + (o === 'me' ? 40 : 0) + (o && !dieuK(o) ? 25 : 0) + R() * 50; if (s < m) { m = s; b = c; } }
+    const d = dst(A.n, c.n), f = o === 'me' ? 16 + c.l * 4 : c.ga || 0; let s = d + Math.max(0, f - A.men * .8) * 14 + (o === 'me' ? 40 : 0) + (o && !dieuK(o) ? 25 : 0) + R() * 50; if (s < m) { m = s; b = c; } }
   return b && m < 620 ? b : null;
 }
 /* ---------- LEUR PAS ---------- */
-const thBouge = (A, dt) => { if (A.n === A.tg && A.x === NODES[A.n].x && A.z === NODES[A.n].z) return 0; const m = NX[A.n][A.tg], q = NODES[m], dx = q.x - A.x, dz = q.z - A.z, l = Math.hypot(dx, dz), v = 3.3 * dt; if (l > .01) A.f = Math.atan2(dx, dz); if (l <= v) { A.n = m; A.x = q.x; A.z = q.z; } else { A.x += dx / l * v; A.z += dz / l * v; } return 1; };
+const thBouge = (A, dt) => { const r = marche(A, 3.3, dt); if (r) A.f = A.f_; return r; };
 function thStep(dt) {
   const W = G.th; if (TUT || G.over || DL2) return; for (const A of W.T) A.mv = A.st === 'sie' || A.bat > 0 || A.up && A.fight ? 0 : thBouge(A, dt); if ((thA += dt) < 1) return; const d = thA; thA = 0; if (!W.g0 && !cine) { W.g0 = 1; if (G.t < 60 && !G.wave) for (let i = 0; i < 6; i++) { const c = G.cities[0], u = spawnU('sol', 0, c.x + R() * 4 - 2, c.z + 4); u.gar = 0; u.ar = -1; } } W.ap = W.ap || 0; if (!W.g1 && store.get('tuto')) { W.g1 = 1; setTimeout(thGuide, 5200); } thSuite();
   // recruter, soigner
@@ -128,11 +128,11 @@ const gouvH = c => { const on = gouvD(c); return `<button class="gvn ${on ? 'on'
 let gvT = 0;
 function thGouv(d) {
   if ((gvT += d) < 5 || G.pause) return; gvT = 0; for (const c of G.cities) { if (c.o !== 0 || !gouvD(c) || c.b > 0 || c.q) continue; if (sheetC && sheetC.c === c.i) continue; G.muet = 1; try {
-    if (c.i && c.v === undefined) { if ((c.gw = (c.gw || 0) + 1) < 8) continue; const fr = G.cities.some(o => o.o !== 0 && hostile(o) && ND[c.n][o.n] < 120), k = fr ? 2 : 1; c.v = k; c.d = []; c.q = { d: VOC[k][3][0], t: 6, T: 6 }; cityMesh(c); log('flag', `Your governor gives ${c.name} a calling: ${VOC[k][0].toLowerCase()}`); continue; }
+    if (c.i && c.v === undefined) { if ((c.gw = (c.gw || 0) + 1) < 8) continue; const fr = G.cities.some(o => o.o !== 0 && hostile(o) && dst(c.n, o.n) < 120), k = fr ? 2 : 1; c.v = k; c.d = []; c.q = { d: VOC[k][3][0], t: 6, T: 6 }; cityMesh(c); log('flag', `Your governor gives ${c.name} a calling: ${VOC[k][0].toLowerCase()}`); continue; }
     const g = G.gold - gouvR(), L = PADS.map((p, i) => i).filter(i => PADS[i].c.includes(c.i)), t = mieuxT(L), q = mieuxQ(c), u = c.l < 5 ? ctCost(c) : 1e9; if (t && toursDe(c).filter(i => G.pads[i]).length < 1 && t.c < g + 60) { if (G.pads[t.i]) continue; vitTour(t); } else if (q && q.c < g) vitQuart(c, q); else if (u < g) vitVille(c); else if (t && t.c < g) vitTour(t); } finally { G.muet = 0; } }
 }
 function thConq(i, A, va, chez, c) { // une armée qui prend des villes toute seule
-  if (A.n !== A.tg || A.siege || G.st === 'wave' && G.cities.some(c => c.o === 0 && c.hit > -3)) return; const F = armyF(i), L = G.cities.filter(o => hostile(o) && !sealed(o) && known(o.x, o.z) && verd(F, cityF(o) + Math.round(cmax(o) / 90))[0] > 1.05 && !G.armies.some((B, k) => k !== i && B.tg === o.n)).sort((a, b) => ND[A.n][a.n] - ND[A.n][b.n])[0]; if (L) return va(L.n); const q = G.camps.filter(o => !o.amb && !msCa(o) && known(o.x, o.z) && verd(F, campF(o))[0] > 1.05).sort((x, y) => ND[A.n][x.n] - ND[A.n][y.n])[0]; if (q) va(q.n); else if (!chez && c) va(c.n);
+  if (A.n !== A.tg || A.siege || G.st === 'wave' && G.cities.some(c => c.o === 0 && c.hit > -3)) return; const F = armyF(i), L = G.cities.filter(o => hostile(o) && !sealed(o) && known(o.x, o.z) && verd(F, cityF(o) + Math.round(cmax(o) / 90))[0] > 1.05 && !G.armies.some((B, k) => k !== i && B.tg === o.n)).sort((a, b) => dst(A.n, a.n) - dst(A.n, b.n))[0]; if (L) return va(L.n); const q = G.camps.filter(o => !o.amb && !msCa(o) && known(o.x, o.z) && verd(F, campF(o))[0] > 1.05).sort((x, y) => dst(A.n, x.n) - dst(A.n, y.n))[0]; if (q) va(q.n); else if (!chez && c) va(c.n);
 }
 /* ---------- CE QUI SE VOIT ---------- */
 function thInst() { for (const g of SELG) { const D = GODS[g]; if (!inst[D.sol]) inst[D.sol] = sculpt2(D.sol, 160); if (!inst[D.hero]) inst[D.hero] = sculpt2(D.hero, 4); } }

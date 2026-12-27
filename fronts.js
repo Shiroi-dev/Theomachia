@@ -7,23 +7,22 @@ function colMake(w) {
   const own = G.cities.filter(c => c.o === 0); if (!own.length) return []; const nb = own.length > 1 ? TUT || w < 2 ? 1 : Math.min(own.length, w < 5 ? 2 : w < 8 ? 3 : 4) : w >= 6 ? 2 : 1, L = [], sec = lerp(15, 62, Math.min(1, w / (Math.min(20, G.W) * .8))) * (G.dif === 0 ? 1.15 : 1);
   // les cibles d'abord : dès que tu as plusieurs villes, la horde se sépare et chacune prend la sienne
   const cap = own.find(c => c.i === 0), au = own.filter(c => c !== cap).sort(() => R() - .5), T = own.length > 1 && !TUT && w > 1 ? [...(cap && (w >= G.W || R() < .75) ? [cap] : []), ...au].slice(0, nb) : [];
-  const near1 = NODES.map((_, n) => { let b = own[0], m = 1e9; for (const c of own) if (ND[n][c.n] < m) { m = ND[n][c.n]; b = c; } return [b, m]; }), far = Math.max(...near1.map(q => q[1] < 1e8 ? q[1] : 0));
+  const near1 = NODES.map((q, n) => { if (q.k !== 1) return [own[0], 1e9]; let b = own[0], m = 1e9; for (const c of own) if (dst(n, c.n) < m) { m = dst(n, c.n); b = c; } return [b, m]; }), far = Math.max(...near1.map(q => q[1] < 1e8 ? q[1] : 0));
   for (let i = 0; i < nb; i++) {
-    const D = Math.min(far, sec * vHorde() * (1 - i * .18)); let b = -1, m = 1e9; NODES.forEach((n, k) => { const [c, d] = near1[k]; if (d > 1e8 || d < Math.min(18, far * .5) || k < NC + SPOTS.length || G.cities.some(q => Math.hypot(q.x - n.x, q.z - n.z) < 9) || (G.camps || []).some(q => Math.hypot(q.x - n.x, q.z - n.z) < 8)) return; let s = Math.abs(d - D) + R() * D * .4; if (T[i] && c !== T[i]) s += 90; for (const o of L) s += Math.max(0, 70 - Math.hypot(o.x - n.x, o.z - n.z)) + (o.t === c.i ? 25 : 0); if (G.colP) for (const o of G.colP) s += Math.max(0, 50 - Math.hypot(o[0] - n.x, o[1] - n.z)); for (const a of G.armies) s += Math.max(0, 26 - Math.hypot(a.x - n.x, a.z - n.z)) * 4; if (s < m) { m = s; b = k; } });
-    if (b < 0) { const c = G.cities.find(c => c.o === 1) || G.cities[4]; b = c.n; } const c = T[i] || near1[b][0], d = ND[b][c.n]; L.push({ n: b, x: NODES[b].x, z: NODES[b].z, t: c.i, d, s: d / vHorde(), nn: NODES.length });
+    const D = Math.min(far, sec * vHorde() * (1 - i * .18)); let b = -1, m = 1e9; NODES.forEach((n, k) => { const [c, d] = near1[k]; if (d > 1e8 || d < Math.min(18, far * .5) || k < NC + SPOTS.length || n.k !== 1 || G.cities.some(q => Math.hypot(q.x - n.x, q.z - n.z) < 9) || (G.camps || []).some(q => Math.hypot(q.x - n.x, q.z - n.z) < 8)) return; let s = Math.abs(d - D) + R() * D * .4; if (T[i] && c !== T[i]) s += 90; for (const o of L) s += Math.max(0, 70 - Math.hypot(o.x - n.x, o.z - n.z)) + (o.t === c.i ? 25 : 0); if (G.colP) for (const o of G.colP) s += Math.max(0, 50 - Math.hypot(o[0] - n.x, o[1] - n.z)); for (const a of G.armies) s += Math.max(0, 26 - Math.hypot(a.x - n.x, a.z - n.z)) * 4; if (s < m) { m = s; b = k; } });
+    if (b < 0) { const c = G.cities.find(c => c.o === 1) || G.cities[4]; b = c.n; } const c = T[i] || near1[b][0], d = dst(b, c.n); L.push({ n: b, x: NODES[b].x, z: NODES[b].z, t: c.i, d, s: d / vHorde(), nn: NODES.length });
   }
   G.colP = L.map(c => [c.x, c.z]); return L;
 }
 function cols() {
   const w = G.st === 'calm' ? G.wave + 1 : G.wave; if (!G.cols || G.cols.w !== w) G.cols = { w, L: colMake(w) };
-  for (const c of G.cols.L) { if (c.nn !== NODES.length) { c.n = near(c.x, c.z); c.nn = NODES.length; c.k = ''; } if (G.cities[c.t].o !== 0) { const t = closest(c.n, x => x.o === 0); if (t >= 0) { c.t = t; c.d = ND[c.n][G.cities[t].n]; c.s = c.d / vHorde(); c.k = ''; } } } return G.cols.L;
+  for (const c of G.cols.L) { if (c.nn !== NODES.length) { c.n = near(c.x, c.z); c.nn = NODES.length; c.k = ''; } if (G.cities[c.t].o !== 0) { const t = closest(c.n, x => x.o === 0); if (t >= 0) { c.t = t; c.d = dst(c.n, G.cities[t].n); c.s = c.d / vHorde(); c.k = ''; } } } return G.cols.L;
 }
 const dOu = c => cap8(c, G.cities[c.t]), vers = () => [...new Set(cols().map(c => G.cities[c.t].name))], hSu = () => G.st === 'wave' || G.god === 'odin' && G.wave > 0 || G.tm < 75 || !!TUT;
 /* le chemin s'allume au sol, l'étiquette suit la tête de la colonne */
-let colM = [], colS = null, colT = 0; const chemin = (n, t) => { const p = [[NODES[n].x, NODES[n].z]]; let k = 0; while (n !== t && k++ < 400) { n = NX[n][t]; p.push([NODES[n].x, NODES[n].z]); } return p; };
-function colDraw(T) {
+let colM = [], colS = null, colT = 0; function colDraw(T) {
   if (colS !== scene) { colS = scene; colM = []; } const on = !G.demo && !G.over && hSu() && !(G.ascT > 0), L = on ? cols() : [];
-  if (on && T !== colT) { colT = T; for (const c of L) { c.m = 0; c.u = null; c.dd = 1e9; } if (G.st === 'wave') for (const u of G.U) if (u.s && u.co !== undefined && u.gd < 0 && L[u.co]) { const c = L[u.co], d = u.pn === undefined ? c.d : ND[u.pn][G.cities[c.t].n]; c.m++; if (d < c.dd) { c.dd = d; c.u = u; } } }
+  if (on && T !== colT) { colT = T; for (const c of L) { c.m = 0; c.u = null; c.dd = 1e9; } if (G.st === 'wave') for (const u of G.U) if (u.s && u.co !== undefined && u.gd < 0 && L[u.co]) { const c = L[u.co], d = u.pn === undefined ? c.d : dst(u.pn, G.cities[c.t].n); c.m++; if (d < c.dd) { c.dd = d; c.u = u; } } }
   for (let i = 0; i < 4; i++) {
     const c = L[i], vit = c && (G.st === 'calm' || c.u); let m = colM[i]; if (!vit) { if (m) m.visible = false; if (c && c.e) c.e.style.visibility = 'hidden'; continue; }
     if (!m) { m = colM[i] = new THREE.Mesh(new THREE.BufferGeometry(), ART.add('#ff4a22', ART.T.chev.clone(), .9)); m.material.map.needsUpdate = true; m.frustumCulled = false; m.renderOrder = 9; m.material.depthTest = false; scene.add(m); }
@@ -34,7 +33,7 @@ function colDraw(T) {
 /* ---------- LES FRONTS ---------- */
 function frontL() {
   const F = [], pris = new Set(); if (hSu() && !(G.ascT > 0)) { const T = specN(); cols().forEach((c, i) => { const C = G.cities[c.t]; if (G.st === 'calm') return F.push({ i: 'horn', n: Math.round(T * partH(i, G.cols.L.length)), to: C.name, g: tenue(C), ci: C.i, s: G.tm + c.s, x: c.x, z: c.z, c: 'v', p: 2 }); if (!c.u) return; const a = c.dd < 9; if (a) pris.add(C.i); F.push({ i: 'skull', n: c.m, to: C.name, s: a ? 0 : c.dd / vHorde(), x: c.u.x, z: c.u.z, c: 'e', h: a ? C.hp / cmax(C) : -1, p: a ? 0 : 1.5 }); }); }
-  for (const r of G.rv) if (r.on && r.c >= 0) { const C = G.cities[r.c]; if (C.o !== 0) continue; if (r.sie) pris.add(C.i); F.push({ img: ART.portrait[r.h], to: C.name, s: r.sie ? 0 : ND[r.n][C.n] / (2.6 * (WS > 1.5 ? 1.3 : 1)) + Math.max(0, r.w), x: r.x, z: r.z, c: 'e', h: r.sie ? C.hp / cmax(C) : -1, p: r.sie ? 0 : 1.6 }); }
+  for (const r of G.rv) if (r.on && r.c >= 0) { const C = G.cities[r.c]; if (C.o !== 0) continue; if (r.sie) pris.add(C.i); F.push({ img: ART.portrait[r.h], to: C.name, s: r.sie ? 0 : dst(r.n, C.n) / (2.6 * (WS > 1.5 ? 1.3 : 1)) + Math.max(0, r.w), x: r.x, z: r.z, c: 'e', h: r.sie ? C.hp / cmax(C) : -1, p: r.sie ? 0 : 1.6 }); }
   for (const C of G.cities) if (C.o === 0 && C.hit > -2 && C.hp < cmax(C) * .995 && !pris.has(C.i)) F.push({ i: 'skull', to: C.name, s: 0, x: C.x, z: C.z, c: 'e', h: C.hp / cmax(C), p: 0 });
   G.armies.forEach((A, i) => { if (!A.fight && !A.siege) return; const c = A.siege || (A.here && A.here.o === 0 ? A.here : null), q = !c && (G.camps || []).find(q => Math.hypot(q.x - A.x, q.z - A.z) < 12); F.push({ img: ART.portrait[A.hid || GODS[G.god].hero], to: c ? c.name : q ? q.nm : 'en route', s: 0, x: A.x, z: A.z, c: 'm', h: A.siege ? A.siege.hp / cmax(A.siege) : santeA(i), p: 1, lose: A.lose }); });
   for (const e of asL()) F.push({ i: 'siege', n: expU(e.id).length, to: 'Assaut', s: 0, x: e.x, z: e.z, c: 'm', h: -1, p: 2.2 });

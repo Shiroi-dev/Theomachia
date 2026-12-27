@@ -31,10 +31,12 @@ const GEO = {
   C: [['Ténare', -3, 55, 'hades'], ['Argos', 7, 49, 'ach'], ['Olympe', 5, 22, 'zeus'], ['Uppsala', -4, -33, 'odin'], ['Breiðablik', -33, -36, ''], ['Eljudnir', -34, -54, 'hel'], ['Pylos', -5, 48, 'ach'], ['Athènes', 13, 39, 'ach'], ['Delphes', 1, 36, 'ach'], ['Ithaque', -17, 46, ''], ['Dodone', -8, 23, ''], ['Abdère', 19, 18, 'thr'], ['Byzance', 27, 16, 'thr'], ['Troie', 34, 27, 'tro'], ['Samos', 35, 40, 'hera'], ['Cnossos', 22, 54, 'cre'], ['Rhodes', 41, 56, 'cre'], ['Délos', 24, 44, ''], ['Cumes', -16, 36, ''], ['Aquilée', -22, 10, ''], ['Alésia', -49, 8, ''], ['Carnuntum', -13, -1, ''], ['Porte de Fer', 6, 5, ''], ['Olbia', 31, -1, 'rus'], ['Holmgard', 35, -22, 'rus'], ['Folkvang', 55, 2, 'freyja'], ['Colchide', 56, 26, ''], ['Hedeby', -28, -14, 'dan'], ['Hleiðra', -17, -15.5, 'dan'], ['Jomsborg', -8, -9, ''], ['Truso', 11, -14, ''], ['Skara', -12, -26, 'got'], ['Visby', 4, -22, 'got'], ['Jórvík', -55, -22, ''], ['Þingvellir', -54, -49, ''], ['Nidavellir', -14, -45, 'nai'], ['Pohjola', 31, -46, 'fin'], ['Járnviðr', 50, -48, '']]
 };
 const THV = { hera: ['Troie', 'Rhodes'], freyja: ['Olbia', 'Holmgard'] }; // leurs vraies voisines, par la route
-const SAGF = { hades: 'odin', hel: 'odin', zeus: 'odin', odin: 'zeus', hera: 'odin', freyja: 'zeus' }, TW = 4.3;
+const SAGF = { hades: 'odin', hel: 'odin', zeus: 'odin', odin: 'zeus', hera: 'odin', freyja: 'zeus' }; let TW = 4.3;
 const lisse = (P, n = 8) => { const q = [[2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]], ...P, P[P.length - 1].map((v, i) => 2 * v - P[P.length - 2][i])], o = []; for (let i = 1; i < q.length - 2; i++) for (let k = 0; k < n; k++) { const t = k / n; o.push([0, 1].map(j => { const [a, b, c, d] = [q[i - 1][j], q[i][j], q[i + 1][j], q[i + 2][j]]; return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); })); } o.push(P[P.length - 1]); return o; };
 const ligneT = (P, m) => { const L = lisse(P).map(p => [p[0] * TW, p[1] * TW]); return { L, x0: Math.min(...L.map(p => p[0])) - m, x1: Math.max(...L.map(p => p[0])) + m, z0: Math.min(...L.map(p => p[1])) - m, z1: Math.max(...L.map(p => p[1])) + m }; };
-const RIVS = GEO.R.map(([w, p]) => ({ ...ligneT(p, 28), w })), RGS = GEO.M.map(([p, w, h]) => ({ ...ligneT(p, w * TW * 2), w: w * TW, h }));
+const RIVS = [], RGS = []; // la même terre à deux tailles : les parties déjà commencées gardent la leur
+function thTaille(t) { if (t === TW && RIVS.length) return; TW = t; RIVS.length = RGS.length = 0; RIVS.push(...GEO.R.map(([w, p]) => ({ ...ligneT(p, 28), w: t > 5 ? w.map(v => v * 1.3) : w }))); RGS.push(...GEO.M.map(([p, w, h]) => ({ ...ligneT(p, w * TW * 2), w: w * TW, h: t > 5 ? h * 1.25 : h }))); for (const W of WORLDS) if (W.thm) W.ws = t; }
+thTaille(4.3);
 // distance à une ligne, et où l'on est dessus (0 la source, 1 la mer)
 const dLig = (q, x, z) => { let m = 1e9, k = 0; const L = q.L; for (let i = 1; i < L.length; i++) { const ax = L[i - 1][0], az = L[i - 1][1], dx = L[i][0] - ax, dz = L[i][1] - az, t = cl(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < m) { m = d; k = (i - 1 + t) / (L.length - 1); } } return [m, k]; };
 let GUES = []; // là où une route longe un fleuve, on comble
@@ -46,7 +48,7 @@ function thHaut(x, z, d, e, fl) {
 WORLDS.push({ n: 'Le monde des dieux', t: 'De la Crète aux glaces de Hel, une seule carte.', reg: 1, thm: 1, ws: TW, amp: 1.5, side: 't', snow: (x, z) => cl((-3 - z) / 17, 0, 1), P: GEO.P, I: GEO.I, C: GEO.C.map(c => [c[1], c[2]]), N: GEO.C.map(c => c[0]), pp: {}, bar: [], ns: 24, rv: rivD, th: god => {
   const foe = SAGF[god], D = (a, b) => Math.hypot(a[1] - b[1], a[2] - b[2]), L = [...GEO.C], ot = f => L.splice(L.findIndex(f), 1)[0], me = ot(c => c[3] === god), fo = ot(c => c[3] === foe), fw = ot(c => c[0] === (foe === 'odin' ? 'Skara' : 'Dodone')), v = THV[god] ? THV[god].map(n => L.find(c => c[0] === n)) : [...L].sort((a, b) => D(me, a) - D(me, b)).slice(0, 2), O = [me, ...v, fw, fo, ...L.filter(c => !v.includes(c))], pp = {};
   O.forEach((c, i) => { if (i && i !== 3 && i !== 4 && c[3]) pp[i] = GODS[c[3]] ? 'D' + c[3] : c[3]; });
-  return { ...WORLDS[TH_T], th: 0, C: O.map(c => [c[1], c[2]]), N: O.map(c => GODS[c[3]] ? GODS[c[3]].cap : c[0]), pp };
+  return { ...WORLDS[TH_T], ws: TW, th: 0, C: O.map(c => [c[1], c[2]]), N: O.map(c => GODS[c[3]] ? GODS[c[3]].cap : c[0]), pp };
 } });
 const TH_T = WORLDS.length - 1;
 /* ponts : une route qui coupe un fleuve l'enjambe */

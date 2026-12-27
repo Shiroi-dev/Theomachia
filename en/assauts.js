@@ -8,22 +8,22 @@ const enG = k => k === 'foe' ? guerreF() : !!(G.ppl[k] && (G.ppl[k].war || G.ppl
 const asA = () => G.th && G.th.as, asG = () => { const a = asA(); return a && a.k !== 'm' ? dieuK(a.k) : ''; }, campN2 = c => c.nm || (typeof campNom === 'function' ? campNom(c) : '') || "A lair";
 const asNom = () => { const a = asA(), g = asG(); return !a ? "Peace" : g ? `Assault ${GVX[g]}` : a.k === 'm' ? "Monsters" : PEOPLES[a.k].n; }, asQ = () => { const a = asA(), g = asG(); return !a ? '' : g ? GODS[g].name : a.k === 'm' ? a.nm : PEOPLES[a.k].n; }, asM = () => { const a = asA(); return !a ? 1 : a.k === 'm' ? .55 : a.k === 'foe' || asG() ? .95 : .7; };
 function asPick() {
-  const own = G.cities.filter(c => c.o === 0), L = []; if (!own.length) return null; const dm = n => Math.min(...own.map(c => ND[n][c.n]));
+  const own = G.cities.filter(c => c.o === 0), L = []; if (!own.length) return null; const dm = n => Math.min(...own.map(c => dst(n, c.n)));
   for (const k of ['foe', ...pplK()]) if (enG(k)) { const V = vilK(k).filter(c => !sealed(c) || k === 'foe').sort((a, b) => dm(a.n) - dm(b.n))[0]; if (V && dm(V.n) < (dieuK(k) ? 640 : 260)) L.push([{ k, n: V.n, v: V.name }, dieuK(k) ? 3 : 1.4]); }
   for (const c of G.camps) if (!c.amb && !msCa(c) && !c.ms && dm(c.n) < 135) L.push([{ k: 'm', n: c.n, gd: c.gd, nm: campN2(c) }, L.some(x => x[1] > 2) ? .25 : .8]);
   if (!L.length) return null; let r = R() * L.reduce((s, x) => s + x[1], 0); for (const [a, w] of L) if ((r -= w) <= 0) return a; return L[0][0];
 }
 { const f = colMake; colMake = w => { // elle part d'un vrai endroit, et s'arrête à la première de tes villes
-  if (!G.th || TUT) return f(w); const a = asA(), own = G.cities.filter(c => c.o === 0); if (!a || !own.length) return []; const nb = a.k !== 'm' && own.length > 2 && w > 3 ? 2 : 1, T = own.sort((x, y) => ND[a.n][x.n] - ND[a.n][y.n]).slice(0, nb), L = [], pris = new Set();
-  for (const c0 of T) { const c = barre(a.n, c0); if (pris.has(c.i)) continue; pris.add(c.i); const d = ND[a.n][c.n]; L.push({ n: a.n, x: NODES[a.n].x, z: NODES[a.n].z, t: c.i, d, s: d / vHorde(), nn: NODES.length }); } return L; }; }
-const barre = (n, c0) => { const own = G.cities.filter(c => c.o === 0); let k = 0; while (n !== c0.n && k++ < 500) { const c = own.find(c => Math.hypot(c.x - NODES[n].x, c.z - NODES[n].z) < 10); if (c) return c; const m = NX[n][c0.n]; if (m === undefined || m === n) break; n = m; } return c0; };
+  if (!G.th || TUT) return f(w); const a = asA(), own = G.cities.filter(c => c.o === 0); if (!a || !own.length) return []; const nb = a.k !== 'm' && own.length > 2 && w > 3 ? 2 : 1, T = own.sort((x, y) => dst(a.n, x.n) - dst(a.n, y.n)).slice(0, nb), L = [], pris = new Set();
+  for (const c0 of T) { const c = barre(a.n, c0); if (pris.has(c.i)) continue; pris.add(c.i); const d = dst(a.n, c.n); L.push({ n: a.n, x: NODES[a.n].x, z: NODES[a.n].z, t: c.i, d, s: d / vHorde(), nn: NODES.length }); } return L; }; }
+const barre = (n, c0) => { const own = G.cities.filter(c => c.o === 0); let k = 0; while (n !== c0.n && k++ < 500) { const c = own.find(c => Math.hypot(c.x - NODES[n].x, c.z - NODES[n].z) < 10); if (c) return c; const m = nx(n, c0.n); if (m === undefined || m === n) break; n = m; } return c0; };
 /* ---------- LE RYTHME ---------- */
 function asPas() { // deux fois par seconde
   const W = G.th; if (TUT) { W.as = null; return; } if (G.st === 'calm') {
     if (!W.as && G.tm < 105) { const a = asPick(); if (a) { W.as = a; G.cols = null; if (a.k === 'm' ? G.tm < 60 : G.tm < 75) G.tm = 75; G.wtot = Math.max(G.tm, 105); } else { G.tm = Math.max(G.tm, 100); G.wtot = 1e9; } }
     if (W.as && W.as.k === 'm' && !G.camps.some(c => c.gd === W.as.gd) || W.as && W.as.k !== 'm' && !enG(W.as.k)) { if (W.as.k === 'm') toast("The lair is empty: its monsters won't attack anymore"); W.as = null; G.cols = null; wTold = {}; G.tm = waveGap(); }
-  } else for (const u of G.U) { if (!u.s || u.gd >= 0 || u.co === undefined) continue; const c = G.cities.find(c => c.o === 0 && c.i !== u.tc && Math.hypot(c.x - u.x, c.z - u.z) < 13); if (c && G.cities[u.tc] && Math.hypot(G.cities[u.tc].x - u.x, G.cities[u.tc].z - u.z) > 16) { u.tc = c.i; const q = G.cols && G.cols.L[u.co]; if (q && q.t !== c.i) { q.t = c.i; q.d = ND[q.n][c.n]; q.k = ''; } } }
-  for (const A of W.T) if (A.st === 'mar' && G.cities[A.c] && ennemis('me', A.k)) { const c = G.cities.find(c => c.o === 0 && c.i !== A.c && Math.hypot(c.x - A.x, c.z - A.z) < 15 && ND[A.n][c.n] < ND[A.n][G.cities[A.c].n]); if (c) { A.c = c.i; A.tg = c.n; A.sie = 0; } }
+  } else for (const u of G.U) { if (!u.s || u.gd >= 0 || u.co === undefined) continue; const c = G.cities.find(c => c.o === 0 && c.i !== u.tc && Math.hypot(c.x - u.x, c.z - u.z) < 13); if (c && G.cities[u.tc] && Math.hypot(G.cities[u.tc].x - u.x, G.cities[u.tc].z - u.z) > 16) { u.tc = c.i; const q = G.cols && G.cols.L[u.co]; if (q && q.t !== c.i) { q.t = c.i; q.d = dst(q.n, c.n); q.k = ''; } } }
+  for (const A of W.T) if (A.st === 'mar' && G.cities[A.c] && ennemis('me', A.k)) { const c = G.cities.find(c => c.o === 0 && c.i !== A.c && Math.hypot(c.x - A.x, c.z - A.z) < 15 && dst(A.n, c.n) < dst(A.n, G.cities[A.c].n)); if (c) { A.c = c.i; A.tg = c.n; A.sie = 0; } }
   if (!W.gf && G.armies.some(A => A.siege && A.siege.o === 1)) gfOn(); if (W.ch >= 3 && !W.gf) gfOn();
 }
 { const f = startWave; startWave = () => { if (G.th && !TUT) { if (!asA() || !cols().length) { G.tm = 60; return; } } f(); if (G.th && asA() && asA().k === 'm' && typeof HORC === 'object' && (G.th.hc || 0) <= G.th.ch) { G.th.hc = G.th.ch + 1; note({ ic: 'horn', big: 1, t: HORC[Math.min(4, G.th.ch)] }); } }; }

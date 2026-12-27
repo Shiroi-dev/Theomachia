@@ -47,7 +47,7 @@ const QH = {
 /* ---------- L'ÉTAT : e = route (avec toi), seul (parti sans toi), fait ---------- */
 const qhS = () => G.qh = G.qh || {}, qhE = h => qhS()[h], comp2 = h => { const q = qhE(h); return !!q && q.e === 'route'; }, qhOn = h => !!(G && G.th && QH[h] && !G.demo && !TUT);
 const qhV = h => { const n = QH[h].v; let c = G.cities.find(c => c.name === n); if (!c) { const p = GEO.C.find(q => q[0] === n); if (p) c = [...G.cities].sort((a, b) => Math.hypot(a.x - p[1] * TW, a.z - p[2] * TW) - Math.hypot(b.x - p[1] * TW, b.z - p[2] * TW))[0]; } return c; };
-const uH = h => G.U.find(u => u.hid === h && !u.s && u.hp > 0), qhD = h => { const u = uH(h), c = qhV(h); return u && c ? ND[near(u.x, u.z)][c.n] : 0; }, PATI = 2400, qhBase = h => ({ n: HEROES[h].n, img: ART.portrait[h], col: HEROES[h].col });
+const uH = h => G.U.find(u => u.hid === h && !u.s && u.hp > 0), qhD = h => { const u = uH(h), c = qhV(h); return u && c ? dst(near(u.x, u.z), c.n) : 0; }, PATI = 2400, qhBase = h => ({ n: HEROES[h].n, img: ART.portrait[h], col: HEROES[h].col });
 const malV = c => c.o === 1 || c.o === 2 && !!c.p && hostile(c); // une ville libre n'est à personne : on peut y entrer
 function compagnon(h) {
   const Q = QH[h], c = qhV(h); G.gone = G.gone.filter(x => x !== h); recruit(h); loyInit(h, 58); qhS()[h] = { e: 'route', t: 0, r: 0, u: 0, a: 0, p: 0 };

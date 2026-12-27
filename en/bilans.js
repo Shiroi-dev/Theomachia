@@ -9,7 +9,7 @@ let bk = 0; function bilanStep(rd) {
 /* sous les compteurs : seulement ce qui change d'un coup, pas le revenu régulier */
 const HB = { gold: [0, 0], arm: [0, 0] }; let hG = null, hV = null;
 function hudBil(rd) {
-  if (hG !== G) { hG = G; hV = null; for (const k in HB) HB[k] = [0, 0]; } const inc = G.pause ? 0 : G.cities.reduce((s, c) => s + (c.o === 0 ? incOf(c) + dv(c, 2) * .5 : 0), sigO() + 2) * rd * 1.3, v = [G.gold, G.sols || 0]; if (hV) ['gold', 'arm'].forEach((k, i) => { let d = v[i] - hV[i]; if (i === 0 && d > 0 && d <= inc + .02) d = 0; const b = HB[k]; b[0] += d; b[1] += rd; if (b[1] > .75) { b[1] = 0; const n = Math.round(b[0]); if (n) { b[0] -= n; hudFlot(k, n); } } }); hV = v;
+  if (hG !== G) { hG = G; hV = null; for (const k in HB) HB[k] = [0, 0]; } const inc = G.pause ? 0 : G.cities.reduce((s, c) => s + (c.o === 0 ? incOf(c) : 0), sigO() + 2) * rd * 1.3, v = [G.gold, G.sols || 0]; if (hV) ['gold', 'arm'].forEach((k, i) => { let d = v[i] - hV[i]; if (i === 0 && d > 0 && d <= inc + .02) d = 0; const b = HB[k]; b[0] += d; b[1] += rd; if (b[1] > .75) { b[1] = 0; const n = Math.round(b[0]); if (n) { b[0] -= n; hudFlot(k, n); } } }); hV = v;
 }
 function hudFlot(id, n) { // le gain s'écrit dans la case de la ressource, à côté de son chiffre
   const p = $(id), c = p && p.closest('.rs1'); if (!c || !c.getBoundingClientRect().width) return; let e = c.querySelector('.hbi'); if (!e) { e = document.createElement('i'); e.className = 'hbi'; c.append(e); } e.n = (e.classList.contains('on') ? e.n : 0) + n; if (!e.n) return e.classList.remove('on'); e.textContent = signe(e.n); e.className = 'hbi on ' + (e.n > 0 ? 'v' : 'r'); clearTimeout(e.T); e.T = setTimeout(() => e.classList.remove('on'), 1700);

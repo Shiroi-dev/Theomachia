@@ -4,17 +4,17 @@ const DN = { hades: ["Pit of Souls", "Obol Market", "Altar of Hecate", "Walls of
 Object.assign(NAME_IC, { "Pit of Souls": 'soul', "Obol Market": 'market', "Altar of Hecate": 'altar', "Walls of the Styx": 'wall', "Asphodel Fields": 'obel', "Workshop of Daedalus": 'cata', "Court of the Myrmidons": 'helmG', "Charon's Landing": 'nagl', "Great Table": 'siege', "Amber Exchange": 'market', "Rune Circle": 'rune', "Ice Rampart": 'fimb', "Hall of the Dead": 'skull', "Dwarven Forge": 'anvil', "Berserkers' Hall": 'helmN', "Sled Relay": 'wolf' });
 const DISTS = g => DIST0(g).map((d, i) => ({ ...d, n: DN[g][i] })), DIST0 = g => [
   { n: "Barracks", c: 70, r: "Army", e: l => `recruits here, ${Math.round(60 * DL[l])}% faster` },
-  { n: "Market", c: 90, r: "Yield", e: l => `+${Math.round(36 * DL[l])} ${RES[g].n}/min` },
-  { n: "Altar", c: 80, r: "Powers", e: l => `+${Math.round(18 * DL[l])} ${RES[g].n}/min, and your faith grows` },
+  { n: "Market", c: 90, r: "Yield", e: l => `+${Math.round(22 * DL[l])} ${RES[g].n}/min, and more for each city and each friendly people` },
+  { n: "Altar", c: 80, r: "Powers", e: l => `powers ready ${pc(20 * DL[l])} faster, and your faith grows` },
   { n: "Ramparts", c: 90, r: "Defence", e: l => `${pc(50 * DL[l])} city health, and it shoots at attackers` },
-  { n: "Granary", c: 75, r: "Army", e: l => `soldier limit +${Math.round(6 * DL[l])}` },
+  { n: "Granary", c: 75, r: "Army", e: l => `soldier limit +${Math.round(6 * DL[l])}, and the city holds longer under siege` },
   { n: "Workshop", c: 85, r: "Defence", e: l => `garrison damage ${pc(40 * DL[l])}` },
   { n: "War School", c: 95, r: "Army", e: l => `soldiers trained here: ${pc(30 * DL[l])} health and damage` },
   { n: "Relay", c: 70, r: "Movement", e: l => `armies ${pc(25 * DL[l])} faster nearby, and the city sees further` }];
 Object.assign(NAME_IC, { Grenier: 'barrack', Atelier: 'cata', "War School": 'helmG', Relais: 'compass' });
 const SYN = [['cit', "Citadel", [0, 6], "Two soldiers come out at a time"], ['cmp', "Trading Post", [1, 7], "The market earns half as much again"], ['san', "Sanctuary", [2, 3], "The city repairs itself three times faster and heals armies"], ['ars', 'Arsenal', [5, 3], "The city shoots twice as far"]], syn = (c, k) => { const s = SYN.find(s => s[0] === k); return c.o === 0 && s[2].every(q => c.d.includes(q)); };
 const synTell = c => { for (const s of SYN) if (syn(c, s[0]) && !(c.sy = c.sy || {})[s[0]]) { c.sy[s[0]] = 1; note({ ic: 'star', t: `${c.name} becomes ${s[1].toLowerCase() === 'arsenal' ? "an arsenal" : s[1] === "Citadel" ? "a citadel" : "a " + s[1].toLowerCase()}: ${s[3].toLowerCase()}`, f: () => pick('city', c) }); } };
-const mkGold = c => dv(c, 1) * .6 * (syn(c, 'cmp') ? 1.5 : 1), prodT = c => 7.5 * (G.demo ? 1 : ecO().p) / (1 + .4 * (c.l - 1)) / (1 + .6 * dv(c, 0)), granN = () => { let n = 0; if (G && G.cities) for (const c of G.cities) n += Math.round(6 * dv(c, 4)); return n; }, vet = (u, c) => { const k = 1 + .3 * dv(c, 6); if (k > 1) { u.hp *= k; u.mx *= k; u.d *= k; u.sc *= 1.06; u.vet = 1; } };
+const mkGold = c => dv(c, 1) * .37 * lienM(c) * (syn(c, 'cmp') ? 1.5 : 1), prodT = c => 7.5 * (G.demo ? 1 : ecO().p) / (1 + .4 * (c.l - 1)) / (1 + .6 * dv(c, 0)), granN = () => { let n = 0; if (G && G.cities) for (const c of G.cities) n += Math.round(6 * dv(c, 4)); return n; }, vet = (u, c) => { const k = 1 + .3 * dv(c, 6); if (k > 1) { u.hp *= k; u.mx *= k; u.d *= k; u.sc *= 1.06; u.vet = 1; } };
 const atel = p => { let b = 0; for (const i of p.c) { const c = G.cities[i]; if (c) b = Math.max(b, dv(c, 5)); } return b; }, relK = (x, z) => { let b = 0; for (const c of G.cities) if (c.d.length && dv(c, 7) && Math.hypot(c.x - x, c.z - z) < 40) b = Math.max(b, dv(c, 7)); return 1 + b * .25 + rich(4) * .15; };
 /* ---------- PROGRÈS : maintenant, puis après ---------- */
 const pr2 = (i, a, d) => `<i class="evo">${ic(i, 20)}${a ? `<del>${a}</del>▸` : ''}<ins>${pc(a + d)}</ins></i>`;

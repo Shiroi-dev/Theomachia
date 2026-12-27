@@ -116,6 +116,7 @@ const AID = [
   ['prison', () => Object.keys(G.pri || {}).length, "You have a prisoner. Tap the city where they are held, then Troops: convince, trade or free them."],
   ['renfort', () => mnGr.length, "These soldiers join your army as a group. In a city, Troops tab, you choose who receives them."],
   ['ambassade', () => amOn(), "This time, no fighting. Lead your hero to the god, and they will speak for you."],
+  ['camp', () => { const A = cur(); return A && A.sg && !A.as; }, "Your army is camped outside the city. Starve it out, or touch it to assault with the men you choose."],
   ['assaut', () => sheetC && sheetC.t === 'city' && vTab === 'a', "An assault party leaves without your army. Choose how many men, then their mission.", 1],
   ['peuple', () => sheetC && sheetC.t === 'city' && G.cities[sheetC.c] && G.cities[sheetC.c].p, "Another people. Trade, gifts, spies or threats: it all happens on this sheet.", 1],
   ['main', () => G.t > 420 && (G.jets || 0) < 2 && G.U.some(u => u.s && u.gd < 0 && vis(u.x, u.z)), "You can also grab monsters: hold your finger on them, slide, and release in full swing."],

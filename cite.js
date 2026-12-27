@@ -4,17 +4,17 @@ const DN = { hades: ['Gouffre d\'âmes', 'Marché des oboles', 'Autel d\'Hécate
 Object.assign(NAME_IC, { 'Gouffre d\'âmes': 'soul', 'Marché des oboles': 'market', 'Autel d\'Hécate': 'altar', 'Murs du Styx': 'wall', 'Champs d\'asphodèles': 'obel', 'Atelier de Dédale': 'cata', 'Cour des Myrmidons': 'helmG', 'Embarcadère de Charon': 'nagl', 'Grande Table': 'siege', 'Comptoir d\'ambre': 'market', 'Cercle de runes': 'rune', 'Rempart de glace': 'fimb', 'Halle des morts': 'skull', 'Forge des nains': 'anvil', 'Salle des berserkrs': 'helmN', 'Relais des traîneaux': 'wolf' });
 const DISTS = g => DIST0(g).map((d, i) => ({ ...d, n: DN[g][i] })), DIST0 = g => [
   { n: 'Caserne', c: 70, r: 'Armée', e: l => `recrute ici, ${Math.round(60 * DL[l])} % plus vite` },
-  { n: 'Marché', c: 90, r: 'Récolte', e: l => `+${Math.round(36 * DL[l])} ${RES[g].n}/min` },
-  { n: 'Autel', c: 80, r: 'Pouvoirs', e: l => `+${Math.round(18 * DL[l])} ${RES[g].n}/min, et ta foi grandit` },
+  { n: 'Marché', c: 90, r: 'Récolte', e: l => `+${Math.round(22 * DL[l])} ${RES[g].n}/min, et plus encore pour chaque ville et chaque peuple ami` },
+  { n: 'Autel', c: 80, r: 'Pouvoirs', e: l => `pouvoirs prêts ${pc(20 * DL[l])} plus vite, et ta foi grandit` },
   { n: 'Remparts', c: 90, r: 'Défense', e: l => `${pc(50 * DL[l])} de vie pour la ville, qui tire sur les assaillants` },
-  { n: 'Grenier', c: 75, r: 'Armée', e: l => `limite de soldats +${Math.round(6 * DL[l])}` },
+  { n: 'Grenier', c: 75, r: 'Armée', e: l => `limite de soldats +${Math.round(6 * DL[l])}, et la ville tient plus longtemps un siège` },
   { n: 'Atelier', c: 85, r: 'Défense', e: l => `dégâts de la garnison ${pc(40 * DL[l])}` },
   { n: 'École de guerre', c: 95, r: 'Armée', e: l => `soldats formés ici : ${pc(30 * DL[l])} de vie et de dégâts` },
   { n: 'Relais', c: 70, r: 'Mouvement', e: l => `armées ${pc(25 * DL[l])} plus rapides autour, et la ville voit plus loin` }];
 Object.assign(NAME_IC, { Grenier: 'barrack', Atelier: 'cata', 'École de guerre': 'helmG', Relais: 'compass' });
 const SYN = [['cit', 'Citadelle', [0, 6], 'Deux soldats sortent à la fois'], ['cmp', 'Comptoir', [1, 7], 'Le marché rapporte moitié plus'], ['san', 'Sanctuaire', [2, 3], 'La ville se répare trois fois plus vite et soigne les armées'], ['ars', 'Arsenal', [5, 3], 'La ville tire deux fois plus loin']], syn = (c, k) => { const s = SYN.find(s => s[0] === k); return c.o === 0 && s[2].every(q => c.d.includes(q)); };
 const synTell = c => { for (const s of SYN) if (syn(c, s[0]) && !(c.sy = c.sy || {})[s[0]]) { c.sy[s[0]] = 1; note({ ic: 'star', t: `${c.name} devient ${s[1].toLowerCase() === 'arsenal' ? 'un arsenal' : s[1] === 'Citadelle' ? 'une citadelle' : 'un ' + s[1].toLowerCase()} : ${s[3].toLowerCase()}`, f: () => pick('city', c) }); } };
-const mkGold = c => dv(c, 1) * .6 * (syn(c, 'cmp') ? 1.5 : 1), prodT = c => 7.5 * (G.demo ? 1 : ecO().p) / (1 + .4 * (c.l - 1)) / (1 + .6 * dv(c, 0)), granN = () => { let n = 0; if (G && G.cities) for (const c of G.cities) n += Math.round(6 * dv(c, 4)); return n; }, vet = (u, c) => { const k = 1 + .3 * dv(c, 6); if (k > 1) { u.hp *= k; u.mx *= k; u.d *= k; u.sc *= 1.06; u.vet = 1; } };
+const mkGold = c => dv(c, 1) * .37 * lienM(c) * (syn(c, 'cmp') ? 1.5 : 1), prodT = c => 7.5 * (G.demo ? 1 : ecO().p) / (1 + .4 * (c.l - 1)) / (1 + .6 * dv(c, 0)), granN = () => { let n = 0; if (G && G.cities) for (const c of G.cities) n += Math.round(6 * dv(c, 4)); return n; }, vet = (u, c) => { const k = 1 + .3 * dv(c, 6); if (k > 1) { u.hp *= k; u.mx *= k; u.d *= k; u.sc *= 1.06; u.vet = 1; } };
 const atel = p => { let b = 0; for (const i of p.c) { const c = G.cities[i]; if (c) b = Math.max(b, dv(c, 5)); } return b; }, relK = (x, z) => { let b = 0; for (const c of G.cities) if (c.d.length && dv(c, 7) && Math.hypot(c.x - x, c.z - z) < 40) b = Math.max(b, dv(c, 7)); return 1 + b * .25 + rich(4) * .15; };
 /* ---------- PROGRÈS : maintenant, puis après ---------- */
 const pr2 = (i, a, d) => `<i class="evo">${ic(i, 20)}${a ? `<del>${a}</del>▸` : ''}<ins>${pc(a + d)}</ins></i>`;

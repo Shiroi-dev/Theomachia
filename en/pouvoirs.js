@@ -46,7 +46,7 @@ function cast2(i, pts) {
   if (i === 4 && !RE) { const A = cur(); for (const u of G.U) if (u.s === 0 && u.ar === G.sel && u.rd < 0) { u.hp = Math.min(u.mx, u.hp + u.mx * .6); u.bou = G.t + 8; if (R() < .5) jet(u.x, u.z, k, .55); } ring(A.x, A.z, 12, C); ring(A.x, A.z, 7, '#fff3d0'); pop(A.x, 6, A.z, '+60 %', 26, 'coeur', '#8dffb0'); sfx4('niveau', .6); look(A.x, A.z); }
 }
 function pouvStep(dt) {
-  if (G.demo) return; for (let i = 2; i < 5; i++) if (G.cd[i] > 0) G.cd[i] -= dt * (1 + .15 * G.cities.reduce((s, c) => s + dv(c, 2), 0));
+  if (G.demo) return; const aut = autK(); for (let i = 0; i < 5; i++) if (G.cd[i] > 0) G.cd[i] -= dt * (i > 1 ? 1 + aut : aut);
   const m = G.main; if (m) { m.t -= dt; if ((m.p -= dt) <= 0) { m.p = .45; const H = G.god === 'hades'; each(1, m.x, m.z, m.r, u => { const g = u.k === 'boss' || u.k === 'keeper'; u.sl = Math.max(u.sl || 0, g ? .5 : 1.2); if (!H && !u.fam) { u.fam = 1; u.d *= .6; } hurt(u, (H ? 11 : 9) * godP()); if (R() < .4) H ? gicle(u, 4) : add({ x: u.x, y: 1.2, z: u.z, vx: (m.x - u.x) * .4, vy: 2, vz: (m.z - u.z) * .4, c: '#9fe6ff', t: 0, l: 1, s: .8, g: -1 }); }); for (let i = 0; i < 3; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * m.r; smoke(m.x + Math.cos(a) * r, .4, m.z + Math.sin(a) * r, 2, H ? '#22352c' : '#5b6a72', 1.4); } } if (m.t <= 0) G.main = null; }
   const n = GODS[G.god].pw.filter((p, i) => ouvert(i)).length; if (G.pwn === undefined) G.pwn = n; if (n > G.pwn) { const p = GODS[G.god].pw[n - 1]; banner(p.n, "New power. " + p.t, PWI[G.god][n - 1]); sfx4('quete', .8); } G.pwn = n;
 }

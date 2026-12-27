@@ -48,7 +48,7 @@ const GAGNE = {
 }, gagD = P => Math.max(6, GAGNE[G.god].d - (P.gifts || 0));
 const peurH = c => armyF(G.sel) > cityF(c) * .8 && Math.hypot(cur().x - c.x, cur().z - c.z) < 70 || renown() > 34;
 /* ---------- LA FICHE D'UNE CITÉ LIBRE ---------- */
-const barA = (img, n, v, al, me) => `<span class="alq${me ? ' moi' : ''}">${img}<b>${n}</b></span><s><u class="${v < 0 ? 'ng' : me ? '' : 'fo'}" style="width:${Math.min(100, Math.abs(v))}%"></u><em></em></s><i>${al ? ic('alliance', 22) : ic('lien', 17) + String(Math.round(v)).replace('-', '−')}</i>`, faceA = q => q === 'me' || connu(q) ? `<img src="${ART.portrait[dieuK(q)]}" alt="">` : `<img src="" alt="" class="nul">`;
+const barA = (img, n, v, al, me) => `<span class="alq${me ? ' moi' : ''}">${img}<b>${n}</b></span><s><u class="${v < 0 ? 'ng' : me ? '' : 'fo'}" style="width:${Math.min(100, Math.abs(v))}%"></u><em></em></s><i>${al ? ic('alliance', 22) : ic('lien', 18) + `<b>${String(Math.round(v)).replace('-', '−')}</b>`}</i>`, faceA = q => q === 'me' || connu(q) ? `<img src="${ART.portrait[dieuK(q)]}" alt="">` : `<img src="" alt="" class="nul">`;
 // ce que coûte une guerre : leur confiance, celle des autres, le commerce, et la colère de leur protecteur
 const gueC = (k, pr) => { const P = G.ppl[k]; return chp('lien', '−' + Math.max(0, Math.round(P.r + 60)), 'k-ro') + chp('gens', '−8', 'k-ro') + (P.trade || P.ally ? chp('coin', '−30/min', 'k-ro') : '') + (pr && pr !== 'me' && pr !== 'foe' && connu(pr) ? chp(DIC[dieuK(pr)] || 'crown', '−22', 'k-ro') : ''); };
 function allSheet(c) {

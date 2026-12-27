@@ -53,7 +53,7 @@ function bavarder(h, q, sub) {
     { n: "How are you?", i: 'coeur', t: tk ? "You have just talked about it" : H ? "Ask how he's doing. His loyalty may rise" : "Ask how he's doing", off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], "He opens up to you"); } },
     { n: "Tell me about you", i: 'bulle', t: nv ? "His fighting, his needs, his fears" : "You know all there is to know", f: () => deLui(h) },
     { n: "How is the war going?", i: 'att', t: (G.tg || {})[h] === G.wave ? '' : "A view, and some advice", f: () => parleG(h) },
-    ...L.length ? [{ n: "Tell me about the others", i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: "That's all for now", main: 1, f: undip }] });
+    ...L.length ? [{ n: "Tell me about the others", i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: "That's all for now", s: 'j', f: undip }] });
 }
 /* ---------- LUI : plus il te fait confiance, plus il en dit. Et ce que tu sais de lui sert ---------- */
 // question, icône, confiance qu'il faut, ce que ça change

@@ -53,7 +53,7 @@ function bavarder(h, q, sub) {
     { n: 'Comment vas-tu ?', i: 'coeur', t: tk ? 'Vous venez d\'en parler' : H ? 'Prendre de ses nouvelles. Sa loyauté peut monter' : 'Prendre de ses nouvelles', off: tk, f: () => { G.tk = G.tk || {}; G.tk[h] = G.wave; if (H) return causer(h); const i = cnOf0(h); bavarder(h, PARLE[h][i % PARLE[h].length], 'Il se confie à toi'); } },
     { n: 'Parle-moi de toi', i: 'bulle', t: nv ? 'Son combat, ses besoins, ses peurs' : 'Tu sais tout de lui', f: () => deLui(h) },
     { n: 'Comment se passe la guerre ?', i: 'att', t: (G.tg || {})[h] === G.wave ? '' : 'Son avis, et un conseil', f: () => parleG(h) },
-    ...L.length ? [{ n: 'Parle-moi des autres', i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: 'C\'est tout pour l\'instant', main: 1, f: undip }] });
+    ...L.length ? [{ n: 'Parle-moi des autres', i: 'masque', t: L.map(nomA).slice(0, 4).join(', '), f: () => desAutres(h) }] : [], { n: 'C\'est tout pour l\'instant', s: 'j', f: undip }] });
 }
 /* ---------- LUI : plus il te fait confiance, plus il en dit. Et ce que tu sais de lui sert ---------- */
 // question, icône, confiance qu'il faut, ce que ça change

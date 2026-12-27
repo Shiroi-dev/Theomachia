@@ -1,7 +1,7 @@
 // L'écran : une disposition d'aujourd'hui, avec les cadres d'avant. Ce qui n'a rien à dire se replie tout seul.
 /* ---------- ACCUEIL ---------- */
 $('resume').onclick = () => { audio(); const r = RUNS.all()[0]; if (r) return resumeRun(r); sfx('click', .6); MODE = 'libre'; showMenu('gods'); };
-function accueilUI(r) { const b = $('resume'); b.hidden = false; if (!r) b.innerHTML = `${ic('play', 40)}<b>Play</b><span>Choose your god, and march to war</span>`; else b.innerHTML = `${ic('play', 40)}<b>Resume</b><span>${runName(r)}, horde ${r.wave + 1}</span>`; for (const [k, g] of [['hcp', 'hades'], ['hfr', 'odin'], ['hnet', 'loki']]) $(k).style.setProperty('--im', `url(${ART.portrait[g]})`); }
+function accueilUI(r) { const b = $('resume'); b.hidden = false; if (!r) b.innerHTML = `${ic('play', 40)}<b>Play</b>`; else b.innerHTML = `${ic('play', 40)}<b>Resume</b><span>${runName(r)}, horde ${r.wave + 1}</span>`; for (const [k, g] of [['hcp', 'hades'], ['hfr', 'odin'], ['hnet', 'loki']]) $(k).style.setProperty('--im', `url(${ART.portrait[g]})`); }
 /* ---------- EN JEU : on range ---------- */
 $('pau').before($('wave')); $('mapb').after($('tmp')); $('dieu').after($('nbar')); $('ord').prepend($('armt')); $('hud').append($('armd')); $('armt').innerHTML = '<img alt=""><em></em><b></b>'; $('mapb').insertAdjacentHTML('beforeend', "<small>Map</small>");
 $('armt').onclick = () => { if (!G || G.over || G.demo) return; sfx('click', .5); if (G.armies.length < 2 && !G.court.length) { aTab = 'e'; armOpen(false); return openSheet({ t: 'camp' }); } closeSheet(); armOpen(!$('armd').classList.contains('on')); };

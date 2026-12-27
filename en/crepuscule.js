@@ -17,7 +17,8 @@ function prologue(fin, L = [...PROL, { img: PROL[PROL.length - 1].img, t: PROLG[
 /* ---------- MOROS ---------- */
 Object.defineProperty(HEROES, 'moros', { enumerable: false, value: { n: 'Moros', pan: 'g', col: '#ff9a7a', aff: {}, ok: [''], ko: [''] } });
 for (const [k, n, c] of [['apollon', "Apollo", '#ffd070'], ['baldr', 'Baldr', '#e6f8ff'], ['eris', "Eris", '#ff5a7a']]) Object.defineProperty(HEROES, k, { enumerable: false, value: { n, pan: k === 'baldr' ? 'n' : 'g', col: c, aff: {}, ok: [''], ko: [''] } });
-for (const k of ['apollon', 'baldr', 'eris', 'moros']) Object.defineProperty(ART.portrait, k, { enumerable: false, value: `art/${k}.webp` });
+Object.defineProperty(HEROES, 'inconnu', { enumerable: false, value: { n: '???', pan: 'g', col: '#b79ae0', aff: {}, ok: [''], ko: [''] } });
+for (const k of ['apollon', 'baldr', 'eris', 'moros', 'inconnu']) Object.defineProperty(ART.portrait, k, { enumerable: false, value: `art/${k}.webp` });
 const morGd = () => G.camps.find(c => c.nm === "Twilight");
 function thFinale() { // la capitale est tombée : il se montre enfin
   const W = G.th; if (W.mor) return; W.mor = 1; G.gs = Math.min(G.gs || 0, CAMP.goal.L.length); parole(FINS[CAMP.god][4], { ti: CAMP.n, st: "The capital has fallen", fin: () => setTimeout(() => G && !G.over && parole(MOR[G.god], { ti: 'Moros', st: 'Ørlög', fin: () => { morVient(); save(); } }), 700) });

@@ -57,7 +57,7 @@ Object.assign(MODELS, {
 });
 // Lieux à découvrir en y menant l'armée. Le nom dépend de la moitié du monde où ils se trouvent (grecque ou nordique).
 const SPOTS = [
-  { k: 'oracle', x: -45, z: 35, n: ['Oracle de Delphes', 'Puits de Mímir'], q: ['La fumée monte. La Pythie sait déjà ta question.', 'L\'eau est noire et calme. Elle demande toujours un prix.'], ch: [['Voir le monde', 'Lève le brouillard sur toute la carte'], ['Voir l\'avenir', 'Les deux prochaines catastrophes frapperont l\'ennemi']] },
+  { k: 'oracle', x: -45, z: 35, n: ['Oracle de Delphes', 'Puits de Mímir'], q: ['La fumée monte. La Pythie sait déjà ta question.', 'L\'eau est noire et calme. Elle demande toujours un prix.'], ch: [['Voir au loin', 'Lève le brouillard autour de ce lieu'], ['Voir l\'avenir', 'Les deux prochaines catastrophes frapperont l\'ennemi']] },
   { k: 'forge', x: 45, z: 37, n: ["Forge d'Héphaïstos", 'Forge des nains'], q: ['Le feu ne s\'est jamais éteint ici. Le marteau non plus.', 'Les nains te jaugent, puis ouvrent la porte.'], ch: [['Armes neuves', 'Forge +2 pour l\'armée'], ['Machines de guerre', 'Ingénieurs +2 pour les tours']] },
   { k: 'gate', x: -50, z: 6, n: ['Porte du Styx', "Racine d'Yggdrasil"], q: ['Charon tend la main. Il reconnaît les siens.', 'La racine s\'écarte. Un passage respire derrière.'], ch: [['Ouvrir le passage', 'Ton armée peut voyager entre ce lieu, ta capitale et tes portes']] },
   { k: 'tomb', x: 50, z: 8, n: ['Tombe des Héros', 'Tertre des Rois'], q: ['Trois cents boucliers, bien rangés. Ils attendaient un ordre.', 'Les épées sont encore tièdes sous la pierre.'], ch: [['Réveiller les morts', '14 soldats rejoignent l\'armée'], ['Prendre les offrandes', '+220 or']] },

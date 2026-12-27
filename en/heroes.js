@@ -57,7 +57,7 @@ Object.assign(MODELS, {
 });
 // Lieux à découvrir en y menant l'armée. Le nom dépend de la moitié du monde où ils se trouvent (grecque ou nordique).
 const SPOTS = [
-  { k: 'oracle', x: -45, z: 35, n: ["Oracle of Delphi", "Mímir's Well"], q: ["Smoke rises. The Pythia already knows your question.", "The water is black and still. It always asks a price."], ch: [["See the world", "Lifts the fog from the whole map"], ["See the future", "The next two disasters will hit the enemy"]] },
+  { k: 'oracle', x: -45, z: 35, n: ["Oracle of Delphi", "Mímir's Well"], q: ["Smoke rises. The Pythia already knows your question.", "The water is black and still. It always asks a price."], ch: [["See far away", "Lifts the fog around this place"], ["See the future", "The next two disasters will hit the enemy"]] },
   { k: 'forge', x: 45, z: 37, n: ["Forge of Hephaestus", "Dwarven Forge"], q: ["The fire here has never gone out. Neither has the hammer.", "The dwarves size you up, then open the door."], ch: [["New weapons", "Forge +2 for the army"], ["War machines", "Engineers +2 for towers"]] },
   { k: 'gate', x: -50, z: 6, n: ["Gate of the Styx", "Root of Yggdrasil"], q: ["Charon holds out his hand. He knows his own.", "The root pulls aside. A passage breathes behind it."], ch: [["Open the passage", "Your army can travel between this place, your capital and your gates"]] },
   { k: 'tomb', x: 50, z: 8, n: ["Tomb of Heroes", "Barrow of Kings"], q: ["Three hundred shields, neatly stacked. They were waiting for an order.", "The swords are still warm beneath the stone."], ch: [["Wake the dead", "14 soldiers join the army"], ["Take the offerings", "+220 gold"]] },

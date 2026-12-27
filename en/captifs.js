@@ -4,8 +4,12 @@ $('game').insertAdjacentHTML('beforeend', '<div id="tomb" hidden></div>');
 let tmT = 0; function tombe(h, t, s, c = '#c8402a') { if (!G || G.demo) return; const e = $('tomb'); e.innerHTML = `<div style="--h:${c}"><img src="${CA(h)}" alt=""><b>${nomNu(h)}</b><span>${gG(h, t)}</span>${s ? `<small>${gG(h, s)}</small>` : ''}</div>`; e.hidden = false; e.className = ''; void e.offsetWidth; e.className = 'on'; clearTimeout(tmT); tmT = setTimeout(() => { e.className = ''; tmT = setTimeout(() => e.hidden = true, 400); }, 3600); }
 /* ---------- LES TIENS ---------- */
 const deQ = g => GVX[g] || '', prDieu = k => { const g = dieuK(k); return g && GODS[g] ? g : ''; };
-// il va tomber : un avertissement, et le doigt suffit pour le sortir de là
-function capAlerte() { for (const u of G.U) { if (u.s || !(u.hid || u.k === 'hero') || u.hp <= 0 || u.in || u.hp > u.mx * .32 || !u.tg || u.alT > G.t) continue; u.alT = G.t + 50; const h = u.hid || hero0(), i = u.hid ? armyOf(h) : 0; sfx('horn', .5); buzz([40, 40, 40]); note({ big: 1, img: ART.portrait[h], t: gG(h, `${nomNu(h)} is about to fall! Tap here to pull him back`), f: () => { if (!G.armies[i]) return; selArmy(i); order('back'); } }); } }
+// trop mal en point : il rentre de lui-même. Un doigt suffit pour qu'il reste.
+function repli(i) { const A = G.armies[i], h = A.hid || hero0(); if (A.o === 'back' || A.ten > G.t || closest(A.n, c => c.o === 0) < 0 || A.here && A.here.o === 0) return 0; const s = G.sel, m = G.muet; G.sel = i; G.muet = 1; order('back'); G.sel = s; G.muet = m; if (i === s) drawOrder(); A.ten = G.t + 30; sfx('horn', .5); buzz([40, 40, 40]); pop(A.x, 9, A.z, "Retreat", 34, 'back', '#ffcf6a'); note({ big: 1, img: ART.portrait[h], t: gG(h, `${nomNu(h)} is falling back. Tap to hold the line`), f: () => { if (G.armies[i] !== A) return; selArmy(i); order('hold'); A.ten = G.t + 90; } }); return 1; }
+function capAlerte() {
+  if (!G.th || G.demo || TUT) return; for (const u of G.U) { if (u.s || !(u.hid || u.k === 'hero') || u.hp <= 0 || u.in || u.hp > u.mx * .35 || u.alT > G.t || !(u.tg || u.fl > 0)) continue; const i = u.hid ? armyOf(u.hid) : 0; if (i >= 0 && G.armies[i] && repli(i)) u.alT = G.t + 40; }
+  G.armies.forEach((A, i) => { A.loT = A.fight && A.lose ? (A.loT || 0) + 1 : 0; if (A.loT > 2 && santeA(i) < .75) repli(i); });
+}
 heroTombe = h => {
   if (!G.th || G.demo || TUT || !QH[h]) return 0; const q = qhS()[h] = qhS()[h] || { e: 'libre' }; q.m = (q.m || 0) + 1; const u = G.U.find(x => x.hid === h && !x.s), i = armyOf(h), W = u && G.th.T.filter(A => A.up && ennemis('me', A.k) && prDieu(A.k) && Math.hypot(A.x - u.x, A.z - u.z) < 32)[0], V = W && vilK(W.k).slice().sort((a, b) => ND[W.n][a.n] - ND[W.n][b.n])[0], pris = V && R() < .55; G.mor = G.mor || {};
   if (pris) G.mor[h] = { t: 420, T: 420, w: 0, pr: W.k, v: V.i }; else { const T = morM(h) ? 45 : 200; G.mor[h] = { t: T, T, w: 0 }; }

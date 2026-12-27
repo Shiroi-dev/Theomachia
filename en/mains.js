@@ -13,7 +13,7 @@ function mnRoute(k, A, tg, col, o, w) {
 function mnRoutes(rd) {
   if (mnRg !== G) { for (const r of mnR.values()) { if (r.m.parent) r.m.parent.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); } mnR.clear(); mnRg = G; } if (orderLine) orderLine.visible = false; mnTex.offset.y = -(performance.now() / 900) % 1;
   if ((mnPt -= rd) > 0 && !mnG) return; mnPt = .2; mnRt++; if (!G.demo && !G.over && !cine && !scn) { const col = GODS[G.god].col;
-    G.armies.forEach((A, i) => { if (mnG && mnG.i === i) return mnG.n !== A.n ? mnRoute('a' + i, A, mnG.n, '#fff3cf', 1, 1.15) : 0; if (A.n !== A.tg && troops(i)) mnRoute('a' + i, A, A.tg, col, i === G.sel ? 1 : .72, 1); });
+    G.armies.forEach((A, i) => { if (mnG && mnG.i === i) return mnG.n !== A.n ? mnRoute('a' + i, A, mnG.n, '#fff3cf', 1, 1.15) : 0; if (mnD >= 0 && i === G.sel && mode === 'order') return mnD !== A.n ? mnRoute('a' + i, A, mnD, '#fff3cf', 1, 1.2) : 0; if (A.n !== A.tg && troops(i)) mnRoute('a' + i, A, A.tg, col, i === G.sel ? 1 : .72, 1); });
     for (const e of G.expe || []) if (e.n !== e.tg) mnRoute('e' + e.id, e, e.tg, e.ret ? '#d8c49a' : '#ffb14a', .95, .85); if (G.th) { for (const e of envL()) if (e.moi && e.n !== e.tg) mnRoute('v' + e.id, e, e.tg, col, .45, .6); for (const b of batL()) if (b.n !== b.tg) mnRoute('b' + b.id, b, b.tg, col, .45, .6); }
     mnEnne(); if (mnA && mnO) { const s = mnA.src; if (s.n !== mnA.T.n) mnRoute('p', { n: s.n, x: s.x, z: s.z }, mnA.T.n, '#ffb14a', .6 + Math.sin(performance.now() / 180) * .3, 1.1); } }
   for (const [k, r] of mnR) if (r.vu !== mnRt) { if (r.m.parent) r.m.parent.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); mnR.delete(k); }

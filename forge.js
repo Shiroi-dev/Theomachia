@@ -37,7 +37,7 @@ const mkGeo = r => { const g = new THREE.BufferGeometry(), A = (k, a, s) => a &&
 // cran k d'un modèle (0 = entier)
 FORGE.cran = (g, k) => { const b = g.base || g; return k > 0 && b.lods ? b.lods[Math.min(k, b.lods.length) - 1] : b; };
 // les objets posés s'allègent chacun selon sa distance à la caméra
-const poses = new Set(), loin = new THREE.Vector3(); FORGE.pas = (cam, f = 1) => { for (const m of poses) { let p = m; while (p.parent) p = p.parent; if (!p.isScene) { if (m.vu) poses.delete(m); continue; } m.vu = 1; loin.setFromMatrixPosition(m.matrixWorld); const d = loin.distanceTo(cam) * f, c = m.cr || 0, k = d > (c > 1 ? 62 : 68) ? 2 : d > (c > 0 ? 32 : 35) ? 1 : 0; m.cr = k; const g = FORGE.cran(m.geometry, k); if (m.geometry !== g) m.geometry = g; for (const h of m.children) if (h.ink) { const e = FORGE.cran(m.geometry, k + 1); if (h.geometry !== e) h.geometry = e; } } };
+const poses = new Set(), loin = new THREE.Vector3(); FORGE.pas = (cam, f = 1) => { for (const m of poses) { let p = m; while (p.parent) p = p.parent; if (!p.isScene) { if (m.vu) poses.delete(m); continue; } m.vu = 1; loin.setFromMatrixPosition(m.matrixWorld); const d = loin.distanceTo(cam) * f, c = m.cr || 0, k = d > (c > 1 ? 134 : 142) ? 2 : d > (c > 0 ? 66 : 72) ? 1 : 0; m.cr = k; const g = FORGE.cran(m.geometry, k); if (m.geometry !== g) m.geometry = g; for (const h of m.children) if (h.ink) { if (h.geometry !== m.geometry) h.geometry = m.geometry; h.visible = d < 170 && !OPT.eco; } } };
 FORGE.geo = (name, lo) => mkGeo(FORGE.raw(name, lo));
 // assemble plusieurs pièces en un seul objet : [nom, x, y, z, échelle, rotation, étirement vertical]
 FORGE.join = (list, atlas = 'E') => {

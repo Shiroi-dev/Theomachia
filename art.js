@@ -46,6 +46,8 @@ mat3 lM=mat3(1.);
  varying float vTeam; uniform float uT;
 #ifdef ANIM
 attribute vec4 anim;
+// le souffle : le corps et son contour passent par la même fonction
+float souffle(float y){ return y*(1.+sin(uT*3.+anim.w*30.)*.012); }
 #endif
 mat3 RX(float a){float S=sin(a),C=cos(a);return mat3(1.,0.,0.,0.,C,S,0.,-S,C);} mat3 RY(float a){float S=sin(a),C=cos(a);return mat3(C,0.,-S,0.,1.,0.,S,0.,C);} mat3 RZ(float a){float S=sin(a),C=cos(a);return mat3(C,S,0.,-S,C,0.,0.,0.,1.);}
 void tourne(inout vec3 p, vec3 o, mat3 m){ p=m*(p-o)+o; lM=m*lM; }
@@ -129,7 +131,7 @@ ART.paint = (o = {}) => {
 #ifndef TEX
  vO+=fract(anim.w*7.3)*vec3(5.1,3.7,4.3);
 #endif
- lp.y*=1.+sin(uT*3.+anim.w*30.)*.018;
+ lp.y=souffle(lp.y);
 #endif
  vWN=objectNormal;
 #ifdef USE_INSTANCING
@@ -146,7 +148,11 @@ ART.paint = (o = {}) => {
 #ifdef USE_INSTANCING
  q4=instanceMatrix*q4;
 #endif
- vW=(modelMatrix*q4).xyz;`);
+ vW=(modelMatrix*q4).xyz;`).replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef GROUND
+ // le sol recule d'une main, jamais plus : les routes restent nettes et la mer reste a sa place
+ { float l=length(mvPosition.xyz); vec4 r=projectionMatrix*vec4(mvPosition.xyz*(1.+(.32+l*.0012)/l),1.); gl_Position.z=r.z/r.w*gl_Position.w; }
+#endif`);
     s.fragmentShader = `varying vec3 vFx, vWN, vW;
 #ifdef TEX
 varying mat3 vM; varying vec2 vT; uniform sampler2D uA, uN;
@@ -231,11 +237,15 @@ void main(){ vec3 lp=position, n=normal, iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  iw=vec3(instanceMatrix[3]);
 #endif
- bend(lp,n,iw); vFx=fx; vTeam=0.; vO=lp; vLN=n; vec4 q=vec4(lp,1.);
+ bend(lp,n,iw);
+#ifdef ANIM
+ lp.y=souffle(lp.y);
+#endif
+ vFx=fx; vTeam=0.; vO=lp; vLN=n; vec4 q=vec4(lp,1.);
 #ifdef USE_INSTANCING
  q=instanceMatrix*q; n=mat3(instanceMatrix)*n;
 #endif
- q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); float fin=(abs(fx.x-.04)<.015||abs(fx.x-.95)<.015)?.28:1.; q.xyz+=vWN*clamp(d*.00135,.012,.13)*fin; vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
+ q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); float fin=(abs(fx.x-.04)<.015||abs(fx.x-.95)<.015)?.28:1.; q.xyz+=vWN*clamp(d*.00135,.012,.13)*fin*(1.-smoothstep(84.,126.,d)); vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
 void main(){ if(vFx.y>.5) discard; gl_FragColor=vec4(veil(vec3(.018,.010,.009),vW,uB,uT),1.); }` }); return m; };
 ART.road = () => ART.paint({ road: 1, map: FORGE.tex.road, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>

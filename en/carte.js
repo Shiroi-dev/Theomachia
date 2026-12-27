@@ -55,3 +55,16 @@ function ctStep(rd) {
 }
 const ctRend = () => { if (ctk < .995) ren.render(scene, camera); const a = ren.autoClear; ren.autoClear = ctk >= .995; const s = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; ren.render(ctS, camera); ren.shadowMap.autoUpdate = s; ren.autoClear = a; };
 $('lab').insertAdjacentHTML('afterend', '<div id="tok"></div>'); $('cineb').insertAdjacentHTML('beforebegin', '<div id="puis"></div>'); $('puis').onclick = e => { const b = e.target.closest('[data-pk]'); if (b && G && G.th && !G.pause) { sfx('click', .5); openSheet({ t: '~', ic: 'crown', ti: "The powers", h: () => puisH() }); } };
+// entre le monde et la carte, on traverse un banc de brume : c'est lui qui cache le passage de l'un à l'autre
+let brS = null, brM = null, brD = 0, brV = 1, brQ = 0; const brume = () => {
+  const a = CT0(), b = CT1(), m = (a + b) / 2, k = cine ? 0 : sm(a * .60, m, cam.d) * (1 - sm(m, b + 50, cam.d)); if (Math.abs(cam.d - brD) > .3) { brV = cam.d > brD ? 1 : -1; brD = cam.d; brQ = performance.now(); }
+  // on ne reste pas coincé dans la brume : doigt levé, elle finit de s'ouvrir dans le sens du geste
+  if (k > .5 && !ptr.size && !cam.to && !cine && G && !G.pause && performance.now() - brQ > 350) cam.to = { x: cam.x, z: cam.z, d: brV > 0 ? Math.min(ctMax(), b + 52) : a * .72, t: -.5 };
+  if (k < .004) return;
+  if (!brS) { brS = new THREE.Scene(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); brM = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 }, c: { value: new THREE.Vector4() } }, vertexShader: 'uniform vec4 c; varying vec2 w, e; void main(){ e=position.xy; w=c.xy+position.xy*vec2(1.,-1.)*c.zw; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `precision highp float; uniform float t, k; uniform vec4 c; varying vec2 w; varying vec2 e;
+float h(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+float v(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
+void main(){ vec2 p=w*.011+vec2(t*.020,t*.008); mat2 R=mat2(.8,.6,-.6,.8); float a0=v(p), b0=v(R*p*2.03+a0*1.4+3.1); p+=vec2(a0,b0)*.9; float n=v(p)*.50+v(R*p*2.1+t*.012)*.27+v(R*R*p*4.3-t*.02)*.15+v(p*8.7)*.08;
+ float d=length(e)*.34, a=smoothstep(1.-k*1.02,1.62-k*1.02,n*.9+d+k*.10); gl_FragColor=vec4(mix(vec3(.075,.082,.092),vec3(.46,.475,.47),smoothstep(.22,.74,n)),a*.95); }` })); brM.frustumCulled = false; brS.add(brM); }
+  const u = brM.material.uniforms, h = cam.d * Math.tan(camera.fov * Math.PI / 360); u.k.value = k; u.t.value = T2; u.c.value.set(cam.x, cam.z, h * camera.aspect, h); const o = ren.autoClear; ren.autoClear = false; ren.render(brS, camera); ren.autoClear = o;
+};

@@ -65,8 +65,8 @@ let qhT = 0; function qhPas(dt) {
     if (!calme) continue;
     if (Math.hypot(u.x - c.x, u.z - c.z) < 22 && !mal) { qhFin(h, c); return; }
     const etat = c.o + (c.p || ''); if (q.o === undefined) q.o = etat; if (q.o !== etat && c.o !== 0 && mal && !q.pr) { q.o = etat; q.pr = 1; q.u = 1; qhDit(h, Q.pris, `${c.name} has fallen`, [["We'll take it back.", 9, 1], ["I don't have enough soldiers.", -5, 0]]); return; } q.o = etat;
-    if (siege && !q.pr && !(q.a > G.t)) { q.a = G.t + 420; q.u = 1; qhDit(h, Q.att, `${c.name} is under attack`, [["We leave right now.", 8, 1], ["Their walls will hold.", -9, 0]]); return; }
-    const lim = [420, 960, 1620][q.r]; if (lim && q.t > lim + (q.p || 0)) { q.r++; note({ talk: 1, img: ART.portrait[h], t: `${HEROES[h].n} wants to talk to you about ${c.name}`, f: () => qhRappel(h, c) }); return; }
+    
+    const lim = [420, 960, 1620][q.r]; if (lim && q.t > lim + (q.p || 0)) { q.r++; note({ talk: 1, img: ART.portrait[h], t: `${HEROES[h].n} wants to talk to you about ${deV(c.name)}`, f: () => qhRappel(h, c) }); return; }
     if (q.r >= 3 && q.t > PATI + (q.p || 0)) { qhAdieu(h, c); return; } }
 }
 const qhVa = (h, c) => { const i = armyOf(h), s = G.sel; if (G.armies[i]) { G.sel = i; order('att', c.n); G.sel = s; look(G.armies[i].x, G.armies[i].z, 60); } };
@@ -91,7 +91,7 @@ function morPas(d) { for (const h in G.mor || {}) { const m = G.mor[h]; if (!G.c
 /* ---------- OÙ ON LE VOIT ---------- */
 const qhH = h => { const Q = QH[h], q = qhE(h); if (!qhOn(h) || !G.court.includes(h)) return ''; const c = qhV(h), m = (G.mor || {})[h]; if (m) return `<button class="it" data-a="~qmor ${h}" data-c="0">${ic('skull', 46)}<b>${gG(h, "Fallen")}</b><span>${gG(h, `The soul is ${morN(h)}. Back in ${mmss(m.t)}`)}</span></button>`; if (!q || q.e === 'libre') return ''; if (q.e === 'fait') return `<div class="orv" style="--h:#8dffb0">${ic('coeur', 42)}<div><b>${Q.ti}</b><span>${gG(h, "It's done. Will never leave you.")}</span></div></div>`;
   const D = qhD(h), mal = malV(c), at = q.r >= 3 ? ["He is thinking of leaving", '#ff8a70'] : q.r >= 1 ? ["Waiting", '#ffc07a'] : ["Trusts you", '#8dffb0']; return `<h3>The road</h3><button class="it avv" data-a="~qva ${h}" data-c="0">${ic('compass', 46)}<b>${Q.ti}</b><span>${mal ? `${c.name} is in enemy hands. Free it` : `${c.name}, a ${mmss(D / 5)} march away`} <strong style="color:${at[1]}">${gG(h, at[0])}</strong></span>${viseurH('c' + c.i)}</button>`; };
-{ const f = loyH; loyH = h => { const r = f(h), q = qhH(h); if (!q) return r; const i = r.indexOf('</p><p>'); const k = r.indexOf('<button'); return k > 0 ? r.slice(0, k) + q + r.slice(k) : r + q; }; }
+{ const f = loyH; loyH = h => { const r = f(h), q = comp2(h) && !(G.mor || {})[h] ? '' : qhH(h); if (!q) return r; const i = r.indexOf('</p><p>'); const k = r.indexOf('<button'); return k > 0 ? r.slice(0, k) + q + r.slice(k) : r + q; }; }
 { const f = royAct; royAct = (k, v) => { if (k === 'qva') { closeSheet(); const c = qhV(v); if (armyOf(v) > 0) { qhVa(v, c); toast(`${HEROES[v].n} leaves for ${c.name}`); } else order('att', c.n); return 1; } if (k === 'qmor') { closeSheet(); morSheet(v); return 1; } return f(k, v); }; }
 { const f = ctJetons; ctJetons = () => { ctW++; for (const h in qhS()) if (qhE(h).e !== 'fait' && qhE(h).e !== 'libre') { const c = qhV(h); if (c) ctTok('q' + h, `<img src="${ART.portrait[h]}" alt=""><b>${ic('compass', 16)}</b>`, '#ffd27a', c.x, c.z + 7, 'tarm'); } ctW--; f(); }; }
 { const f = mondeSave; mondeSave = () => { const r = f(); r.mo = { ...r.mo, qh: G.qh || {}, mor: G.mor || {} }; return r; }; }

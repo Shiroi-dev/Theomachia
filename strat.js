@@ -6,7 +6,7 @@ const dps = u => u.d / u.S.cd * (u.S.ar ? 1.4 + u.S.ar * .3 : 1), fOf = (h, d) =
 const force = (L, k = 1) => { let h = 0, d = 0; for (const u of L) if (u.hp > 0) { h += u.hp; d += dps(u) * k; } return fOf(h, d); }, armyU = i => G.U.filter(u => u.s === 0 && u.ar === i && u.rd < 0 && u.k !== 'dog'), armyF = i => force(armyU(i), myK(G.armies[i]));
 const cityF = c => G.th && !c.gOn && c.o !== 0 ? thF(c.ga || 0) + (c.i === 4 ? 90 : 0) : force(G.U.filter(u => u.s === 1 && u.gd === c.i)) + (c.i === 3 ? 40 : c.i === 4 ? 90 : 0);
 const VERD = [[1.6, 'Facile', '#8dffb0'], [1.05, 'Jouable', '#ffe08a'], [.7, 'Risqué', '#ffa860'], [0, 'Trop fort pour l\'instant', '#ff7a60']], verd = (m, f) => VERD.find(v => m / Math.max(1, f) >= v[0]);
-const versus = f => { const m = armyF(G.sel), v = verd(m, f), k = m / Math.max(1, m + f) * 100; return `<div class="vs"><span>${heroOf(cur())}<b>${m}</b></span><s><u style="width:${k}%"></u></s><span>Eux<b>${f}</b></span><em style="color:${v[2]}">${v[1]}</em></div>`; };
+const versus = f => { const m = armyF(G.sel), v = verd(m, f), k = m / Math.max(1, m + f) * 100; return `<div class="vs"><span>${heroOf(cur())}<b>${ic('poing', 20)}${m}</b></span><s><u style="width:${k}%"></u></s><span>Eux<b>${ic('poing', 20)}${f}</b></span><em style="color:${v[2]}">${v[1]}</em></div>`; };
 /* ---------- RECRUTEMENT ---------- */
 // Hadès : chaque soldat coûte des âmes, tirées du gouffre. Hel : chaque convive a sa place ; mort, il y revient sans rien coûter.
 const froZO = () => G.god !== 'hades' && G.god !== 'hel', PRIXS = () => ({ zeus: 0, odin: 9, hera: 7, freyja: 6 }[G.god]), recrC = c => c.i === 0 || c.d.includes(0) || G.god === 'zeus', SEATP = 8, RESV = [0, 25, 80];
@@ -66,7 +66,7 @@ function armiesH() {
 const garH = c => garN(c) ? `<h3>Garnison</h3>` + item('Reprendre la garnison', `${garN(c)} soldats gardent la ville`, 0, '~gout ' + c.i) : '';
 const armiesSheet = () => openSheet({ t: '~', ic: 'flag', ti: 'Tes armées', h: armiesH });
 const versusNo = () => `<p class="rc">${armyState(cur(), G.sel)[0]}. Force ${armyF(G.sel)}, ${troops(G.sel)} soldats.</p>`;
-function armyEx() { const A = cur(), c = A.here, n = troops(G.sel); let h = ''; if (c && c.o === 0) { h += `<h3>Garnison de ${c.name}</h3>`; if (n) h += item(`Laisser ${Math.min(4, n)} soldats`, 'Ils défendent la ville pendant que l\'armée repart', 0, '~gin 4'); if (n > 4) h += item(`Laisser ${Math.ceil(n / 2)} soldats`, 'La moitié de l\'armée', 0, '~gin ' + Math.ceil(n / 2)); if (garN(c)) h += item('Reprendre la garnison', `${garN(c)} soldats`, 0, '~gout ' + c.i); } return h; }
+function armyEx() { const A = cur(), c = A.here, n = troops(G.sel); let h = ''; if (c && c.o === 0) { h += `<h3>Garnison ${deV(c.name)}</h3>`; if (n) h += item(`Laisser ${Math.min(4, n)} soldats`, 'Ils défendent la ville pendant que l\'armée repart', 0, '~gin 4'); if (n > 4) h += item(`Laisser ${Math.ceil(n / 2)} soldats`, 'La moitié de l\'armée', 0, '~gin ' + Math.ceil(n / 2)); if (garN(c)) h += item('Reprendre la garnison', `${garN(c)} soldats`, 0, '~gout ' + c.i); } return h; }
 function stratAct(k, v) {
   if (thAct(k, v)) return 1;
   if (royAct(k, v)) return 1;
@@ -80,7 +80,7 @@ function stratAct(k, v) {
   if (k === 'gin') { garIn(+v); openSheet(sheetC); return 1; } if (k === 'gout') { garOut(G.cities[+v]); openSheet(sheetC); return 1; } return 0;
 }
 /* ---------- L'ENNEMI PREND DU TERRAIN ---------- */
-function foeGrow() { if (G.demo || G.th || G.wave % 2) return; const E = G.cities.filter(c => c.o === 1), N = G.cities.filter(c => c.o === 2 && !c.p); if (!E.length || !N.length) return; const c = N.map(c => [Math.min(...E.map(e => ND[e.n][c.n])), c]).sort((a, b) => a[0] - b[0])[0][1]; if (G.armies.some(a => Math.hypot(a.x - c.x, a.z - c.z) < 16)) return; c.o = 1; c.hp = cmax(c); cityMesh(c); guards(); note({ ic: 'wall', t: `${GODS[G.foe].name} s'empare de ${c.name}. Ses hordes partiront aussi de là`, f: () => look(c.x, c.z) }); }
+function foeGrow() { if (G.demo || G.th || G.wave % 2) return; const E = G.cities.filter(c => c.o === 1), N = G.cities.filter(c => c.o === 2 && !c.p); if (!E.length || !N.length) return; const c = N.map(c => [Math.min(...E.map(e => ND[e.n][c.n])), c]).sort((a, b) => a[0] - b[0])[0][1]; if (G.armies.some(a => Math.hypot(a.x - c.x, a.z - c.z) < 16)) return; c.o = 1; c.hp = cmax(c); cityMesh(c); guards(); note({ ic: 'wall', t: `${GODS[G.foe].name} s'empare ${deV(c.name)}. Ses hordes partiront aussi de là`, f: () => look(c.x, c.z) }); }
 // la renommée : plus ton armée pèse lourd, plus l'autre dieu envoie de monde ; si tu souffres, il te sous-estime
 function renom() { const L = G.U.filter(u => u.s === 0 && u.rd < 0 && u.k !== 'dog'), w = ew(G.wave); G.rn = cl(Math.pow(force(L, myK(G.army)) / (60 + 48 * w), .7), .75, 2.6); }
 // le monde se repeuple : un repaire neuf s'installe quand il en reste peu

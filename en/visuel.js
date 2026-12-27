@@ -8,7 +8,7 @@ const LONG = 24, clLong = s => String(s).trim().length > LONG;
 let dtO = 0;
 function clairN(e) { for (const n of [...e.childNodes]) if (n.nodeType === 3 && clLong(n.textContent)) { const i = document.createElement('i'); i.className = 'dt'; n.replaceWith(i); i.append(n); } if (![...e.childNodes].some(n => n.nodeType === 1 ? !n.classList.contains('dt') : n.textContent.trim())) e.classList.add('dt'); }
 function clair(R0) {
-  for (const b of R0.querySelectorAll('[data-a]')) { const s = sensA(b.dataset.a); if (s) b.classList.add('s-' + s); }
+  for (const b of R0.querySelectorAll('[data-a]')) { const s = sensA(b.dataset.a); if (s && !/\bs-[vrjqb]\b/.test(b.className)) b.classList.add('s-' + s); }
   for (const p of R0.querySelectorAll('p')) if (!p.className && !p.closest('.mis,.chs')) p.classList.add('dt');
   for (const s of R0.querySelectorAll('.it>span,.it2:not(.don)>span,.orv span,.hum small,.way>span,.prw>span,.voc button>span')) { const l = [...s.childNodes].reduce((n, x) => n + (x.nodeType === 3 || x.classList && !/ic|chp/.test(x.className) && !x.querySelector('.ic') ? x.textContent.length : 0), 0); if (l > LONG) { if ([...s.childNodes].every(n => n.nodeType === 3 || !n.querySelector || !n.querySelector('.ic') && !n.classList.contains('ic') && !n.classList.contains('chp') && !n.classList.contains('lyb'))) s.classList.add('dt'); else clairN(s); } }
   for (const b of R0.querySelectorAll('.it')) { const s = b.querySelector(':scope>span'); if (!s || !s.textContent.trim() || s.classList.contains('dt')) b.classList.add('sl'); }

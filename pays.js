@@ -3,9 +3,9 @@
 const PAYS = { route: ['pas', 'Route'], plaine: ['compass', 'Plaine'], foret: ['tree', 'Forêt'], neige: ['fimb', 'Neige'], haut: ['pick', 'Collines'] };
 const estForet = (x, z) => KV > 1 && foret(x, z) > .5, paysK = (x, z) => roadDist(x, z) < 3.2 ? 'route' : estForet(x, z) ? 'foret' : MAP.W && MAP.W.thm && RGS.some(o => x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && dLig(o, x, z)[0] < o.w * 1.45) ? 'haut' : MAP.W && MAP.W.snow(x / WS, z / WS) > .5 ? 'neige' : 'plaine';
 // où fonder : sur tes terres, loin des autres villes, avec de la place
-const terreOk = n => { const q = NODES[n]; return !!(G && G.th && !TUT && q && n >= NC + SPOTS.length && known(q.x, q.z) && terreA(n) && G.cities.every(c => hypN(n, c) > ESPV()) && batL().every(b => hypN(b.tg, q) > ESPV()) && SPOTS.every(p => hypN(n, p) > 11) && PADS.every(p => hypN(n, p) > 5) && MTS.every(m => Math.hypot(m.x - q.x, m.z - q.z) > m.r + 6) && !G.camps.some(c => hypN(n, c) < 12)); };
+const terreOk = n => { const q = NODES[n]; return !!(G && (G.th || G.tu && ppS && ppS.fo) && !TUT && q && n >= NC + SPOTS.length && known(q.x, q.z) && terreA(n) && G.cities.every(c => hypN(n, c) > ESPV()) && batL().every(b => hypN(b.tg, q) > ESPV()) && SPOTS.every(p => hypN(n, p) > 11) && PADS.every(p => hypN(n, p) > 5) && MTS.every(m => Math.hypot(m.x - q.x, m.z - q.z) > m.r + 6) && !G.camps.some(c => hypN(n, c) < 12)); };
 /* ---------- LE PETIT MENU D'UN COIN DE TERRE ---------- */
-let payZ = null, payV = 0, payT = 0, payF = 0; const payOn = () => !!(G && trK && !TUT && !G.demo && !G.found && !G.pause && !G.over && !cine && !scn && $('dip').hidden && !DU.on);
+let payZ = null, payV = 0, payT = 0, payF = 0; const payOn = () => !!(G && trK && !TUT && !G.pp && !G.demo && !G.found && !G.pause && !G.over && !cine && !scn && $('dip').hidden && !DU.on);
 function payOuv(x, y) {
   const g = ground(x, y); if (!g || Math.abs(g[0]) > 62 * WS || Math.abs(g[1]) > 62 * WS) return; const n = near(...g), d = Math.hypot(NODES[n].x - g[0], NODES[n].z - g[1]), kn = known(...g);
   if (kn && roadDist(...g) > 4 && (!terK(...g) || d > trP * 1.2)) { payZ = { x: g[0], z: g[1], eau: isle(...g) < .15 }; mnOuv('z'); } else mnOuv('n' + n); payF = performance.now() + 9000;

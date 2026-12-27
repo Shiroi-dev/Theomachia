@@ -13,9 +13,9 @@ const guDi = q => { const e = document.querySelector('#dip ' + q); if (!e) retur
 const guCh = (A, n) => { const P = chemin(A.n, n, A.x, A.z); if (P.length > 2 && Math.hypot(P[1][0] - A.x, P[1][1] - A.z) < 1) P.splice(1, 1); return P.map(p => scr(p[0], .4, p[1])); };
 const guPt = (P, k) => { let L = 0; const D = P.slice(1).map((p, i) => { const d = Math.hypot(p[0] - P[i][0], p[1] - P[i][1]); L += d; return d; }); let q = L * k; for (let i = 0; i < D.length; i++) { if (q <= D[i] || i === D.length - 1) { const e = D[i] ? Math.min(1, q / D[i]) : 0; return [lerp(P[i][0], P[i + 1][0], e), lerp(P[i][1], P[i + 1][1], e)]; } q -= D[i]; } return P[0]; };
 // l'armée et son but tiennent tous les deux dans l'écran
-const guCadre = (a, b) => { const d = Math.hypot(a.x - b.x, a.z - b.z); look((a.x + b.x) / 2, (a.z + b.z) / 2 + 2, cl(d * (H < 500 ? 2.7 : 2.3), 40, 74)); };
+const guCadre = (a, b) => { const d = Math.hypot(a.x - b.x, a.z - b.z); const z = cl(d * (H < 500 ? 2.7 : 2.3), 40, 74), x = (a.x + b.x) / 2, y = (a.z + b.z) / 2 + 2; look(x, y, z); if (!cam.to && !sheetC) cam.to = { x, z: y, d: z, t: 0 }; };
 // ce qu'il faut toucher doit être à l'écran : si la caméra est ailleurs, trop haut ou trop bas, elle y retourne toute seule
-const GUP = { marche: S => [cur(), NODES[S.n]], repaire: S => [S.k], ville: () => [G.cities[0]], quart: () => [G.cities[0]], main: S => [S.ro, S.fo], pouvoir: () => [G.army], rencontre: S => [S.a ? S.h : null], prendre: S => [S.v] };
+const GUP = { marche: S => [cur(), NODES[S.n]], terre: S => [cur(), NODES[S.n]], fonder: S => S.ne ? [G.cities[S.nc]] : [G.cities[0], NODES[S.n]], repaire: S => [S.k], ville: () => [G.cities[0]], quart: () => [G.cities[0]], main: S => [S.ro, S.fo], pouvoir: () => [G.army], rencontre: S => [S.a ? S.h : null], prendre: S => [S.v] };
 function guCam(s, S) {
   if (sheetC || G.prise || ptr.size || !GUP[s.id]) return 0; const P = GUP[s.id](S).filter(Boolean); if (!P.length) return 0; const bas = H < 500, y0 = bas ? 66 : 236, y1 = H - (bas ? 96 : 236), hors = cam.d < 30 || cam.d > 100 || P.some(p => { const q = scr(p.x, 1, p.z); return q[0] < W * .08 || q[0] > W * .92 || q[1] < y0 || q[1] > y1; });
   if (!hors) return 0; if (cam.to) return 1; if (S.cT > performance.now() - 3200) return 0; S.cT = performance.now(); cam.vx = cam.vz = 0; if (P.length > 1) guCadre(P[0], P[1]); else look(P[0].x, P[0].z + 2, 52); return 1;
@@ -62,10 +62,13 @@ for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'cli
 { const f = priseFin; priseFin = l => { const P = G && G.prise, v = P ? Math.hypot(P.vx, P.vz) : 0, j = G && G.jets || 0; f(l); if (P && !l) G.jv = performance.now() - P.n > 110 ? 0 : v; }; }
 /* ---------- LES ÉTAPES DU TUTORIEL ---------- */
 // si : quand elle s'affiche. at : ce qu'on encadre. do : ce que fait l'appui. ch : le chemin à suivre. b : une simple lecture. ge : les temps du geste
+const guTe = S => { const q = NODES[S.n]; return q && wR(q.x, .5, q.z, 46); };
 const guFer = t => ({ id: 'fer', sh: 1, si: () => sheetC, at: () => guSh('header [data-a="x"]'), t: t || "<b>Close the sheet</b> with the cross." });
 const GU = {
   monde: S => [{ id: 'a', t: "Take your time. No one is waiting for us. <b>Drag the world around.</b>", g: 'pan', clair: 1, cv: 1, ge: ["Put a finger down", "Drag it"], ph: () => ptr.size ? 1 : 0 }],
   marche: S => [{ id: 'a', g: 'drag', t: "This is Heracles. He goes where you want. <b>Lead him to the light.</b>", at: () => guAr(), ch: () => guCh(G.army, S.n), cib: () => S.n, ge: ["Hold your finger on him", "Slide along the path", "Release on the light"] }],
+  terre: S => [{ id: 'a', si: () => !mnO, t: "The road is faster. But no one makes you take it. <b>Touch this patch of land.</b>", at: () => guTe(S), do: () => { mnOuv('n' + S.n); payF = 1e12; } }, { id: 'b', t: "The terrain, and the time it takes. <b>Send Heracles.</b>", at: () => elR('#mini') }],
+  fonder: S => [{ id: 'a', si: () => !S.p && !mnO, t: "Just one house, for a king of the gods? <b>Touch this patch of land.</b>", at: () => guTe(S), do: () => { mnOuv('n' + S.n); payF = 1e12; } }, { id: 'b', si: () => !S.p, t: "There is room here, and it is your land. <b>Touch Found.</b>", at: () => elR('#mini [data-m="bat"]') }, { id: 'c', si: () => !S.ne, clair: 1, libre: 1, t: "Your people set out to build. <b>A road will grow behind them.</b>" }, { id: 'd', t: "There is your second city. <b>Your armies march faster on your lands</b>, and your kingdom grows.", at: () => guVi(G.cities[S.nc]), b: "Got it", n: () => { S.vu = 1; } }],
   repaire: S => [{ id: 'a', si: () => !sheetC && !S.env, t: "The dead guard the road. They forgot why. <b>Tap them.</b>", at: () => S.k && guNr(wR(S.k.x, 1, S.k.z, cl(2200 / cam.d, 40, 60)), guLb(S.k.e)), do: () => campSheet(S.k) }, { id: 'b', si: () => sheetC, sh: 1, t: "At the top, your strength and theirs. You are stronger. <b>Tap Heracles to send him.</b>", at: () => guSh('.tu') || guSh('.it') }],
   gain: S => [{ id: 'a', t: "Every enemy that falls brings you <b>prayers</b>. That is what the gods build with.", gz: '#soulP', at: () => elR('#soulP'), b: "Got it" }],
   ville: S => [{ id: 'a', t: "You have a home. Good. <b>Tap Olympia.</b>", at: () => guVi(G.cities[0]), do: () => { vTab = 'v'; $('sheet').scrollTop = 0; openSheet({ t: 'city', c: 0 }); } }],
@@ -78,7 +81,7 @@ const GU = {
   prendre: S => [{ id: 'a', si: () => !sheetC && !S.env, t: "This city serves the other side. For now. <b>Tap it.</b>", at: () => S.v && guVi(S.v), do: () => openSheet({ t: 'city', c: S.v.i }) }, { id: 'b', si: () => sheetC, sh: 1, t: "Your strength, theirs. You know the rest. <b>Tap Heracles to send him.</b>", at: () => guSh('.tu') || guSh('.it') }]
 };
 // pendant que l'armée marche ou se bat : une phrase, rien à toucher
-const GUV = { repaire: "He is on his way. Once there, <b>he fights on his own.</b> Watch.", prendre: "The city falls <b>when its bar is empty.</b> You can help, with lightning or a rock." };
+const GUV = { terre: "He cuts across the fields. <b>Only water and mountains can stop him.</b>", repaire: "He is on his way. Once there, <b>he fights on his own.</b> Watch.", prendre: "The city falls <b>when its bar is empty.</b> You can help, with lightning or a rock." };
 // dans les dialogues
 const GUD = {
   rencontre: S => { const c = scn && document.querySelector('#dial .dch button'); if (scn) return c ? S.c ? null : { id: 'c', t: "Heracles must answer. At the top, <b>the tone</b>. Below, <b>what the answer changes.</b>", at: () => guUn(...[...document.querySelectorAll('#dial .dch button')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })), libre: 1 } : S.l ? null : { id: 'l', t: "<b>Tap the bubble</b> to read on.", at: () => elR('#dial .dbx'), vu: () => { S.l = 1; } }; if ($('dip').hidden) return null; const q = k => document.querySelector(`#dip [data-gu="${k}"]:not([disabled])`), H0 = HEROES[S.h ? S.h.h : 'ajax'];

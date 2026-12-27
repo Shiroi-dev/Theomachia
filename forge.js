@@ -22,19 +22,26 @@ FORGE.ouvre = ouvre;
 const deballe = async (b, len) => { try { const r = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); if (r.length === len) return r; } catch (e) { } return ouvre(b, len); };
 // dans la boîte : l'écart d'un sommet au suivant, octets rangés par plan
 const plans = (o, n, k, W) => { const b = FORGE.bin, N = n * k, r = W === 2 ? new Uint16Array(N) : new Uint8Array(N); for (let c = 0; c < k; c++) { let v = 0; for (let i = 0; i < n; i++) { const q = o + c * n + i; v += b[q] + (W === 2 ? b[q + N] << 8 : 0); r[i * k + c] = v; } } return r; }, suite_ = (o, m) => { const b = FORGE.bin, r = new Uint16Array(m); let h = 0; for (let i = 0; i < m; i++) { const v = h - (b[o + i] | b[o + m + i] << 8); if (v === h) h++; r[i] = v; } return r; };
+const crans = d => d && d.map(([m, o]) => { const b = FORGE.bin, t = new Uint16Array(m); let v = 0; for (let i = 0; i < m; i++) { v += b[o + i] | b[o + m + i] << 8; t[i] = v; } return t; });
 const cache = {};
 // lit un modèle : lo = version simplifiée à couleurs par sommet
 FORGE.raw = (name, lo) => {
   const key = name + (lo ? '~' : ''); if (cache[key]) return cache[key]; const e = FORGE.m[name], L = lo && e.l, h = L || e.h, n = h[0], q = plans(h[2], n, 3, 2), pos = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) pos[i] = q[i] / 65535 * e.sc + e.mn[i % 3];
   const nor = new Int8Array(plans(h[4], n, 3, 1).buffer), X = plans(h[5], n, 2, 1), G = plans(h[6], n, 1, 1), idx = suite_(h[7], h[1]), nr = new Float32Array(n * 3), fx = new Float32Array(n * 3), lm = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) nr[i * 3 + k] = nor[i * 3 + k] / 127; fx[i * 3] = X[i * 2] / 255; fx[i * 3 + 1] = X[i * 2 + 1] / 255; fx[i * 3 + 2] = pos[i * 3 + 1]; lm.set(e.g[G[i]], i * 4); }
-  const r = { n, pos, nor: nr, fx, lm, idx, atlas: e.a }; if (L) { const c = plans(h[3], n, 3, 1); r.col = Float32Array.from(c, v => v / 255); } else { const u = plans(h[3], n, 2, 2); r.uv = Float32Array.from(u, v => v / 65535); } return cache[key] = r;
+  const r = { n, pos, nor: nr, fx, lm, idx, atlas: e.a }; if (L) { const c = plans(h[3], n, 3, 1); r.col = Float32Array.from(c, v => v / 255); r.d = crans(e.m); } else { const u = plans(h[3], n, 2, 2); r.uv = Float32Array.from(u, v => v / 65535); r.d = crans(e.d); } return cache[key] = r;
 };
-const mkGeo = r => { const g = new THREE.BufferGeometry(), A = (k, a, s) => a && g.setAttribute(k, new THREE.BufferAttribute(a, s)); A('position', r.pos, 3); A('normal', r.nor, 3); A('fx', r.fx, 3); A('limb', r.lm, 4); A('uv', r.uv, 2); A('color', r.col, 3); A('yaw', r.yaw, 1); g.setIndex(new THREE.BufferAttribute(r.idx, 1)); g.atlas = r.atlas; return g; };
+const mkGeo = r => { const g = new THREE.BufferGeometry(), A = (k, a, s) => a && g.setAttribute(k, new THREE.BufferAttribute(a, s)); A('position', r.pos, 3); A('normal', r.nor, 3); A('fx', r.fx, 3); A('limb', r.lm, 4); A('uv', r.uv, 2); A('color', r.col, 3); A('yaw', r.yaw, 1); g.setIndex(new THREE.BufferAttribute(r.idx, 1)); g.atlas = r.atlas;
+  // plus loin, les mêmes sommets avec moins de triangles : rien à recharger, la silhouette ne bouge pas
+  if (r.d) { g.lods = r.d.map(t => { const l = new THREE.BufferGeometry(); for (const k in g.attributes) l.setAttribute(k, g.attributes[k]); l.setIndex(new THREE.BufferAttribute(t, 1)); l.atlas = r.atlas; l.base = g; l.addEventListener('dispose', () => { if (g.gone) return; g.cours = l; g.dispose(); g.cours = null; }); return l; }); g.addEventListener('dispose', () => { if (g.gone) return; g.gone = 1; g.lods.forEach(l => l !== g.cours && l.dispose()); g.gone = 0; }); } return g; };
+// cran k d'un modèle (0 = entier)
+FORGE.cran = (g, k) => { const b = g.base || g; return k > 0 && b.lods ? b.lods[Math.min(k, b.lods.length) - 1] : b; };
+// les objets posés s'allègent chacun selon sa distance à la caméra
+const poses = new Set(), loin = new THREE.Vector3(); FORGE.pas = (cam, f = 1) => { for (const m of poses) { let p = m; while (p.parent) p = p.parent; if (!p.isScene) { if (m.vu) poses.delete(m); continue; } m.vu = 1; loin.setFromMatrixPosition(m.matrixWorld); const d = loin.distanceTo(cam) * f, c = m.cr || 0, k = d > (c > 1 ? 62 : 68) ? 2 : d > (c > 0 ? 32 : 35) ? 1 : 0; m.cr = k; const g = FORGE.cran(m.geometry, k); if (m.geometry !== g) m.geometry = g; for (const h of m.children) if (h.ink) { const e = FORGE.cran(m.geometry, k + 1); if (h.geometry !== e) h.geometry = e; } } };
 FORGE.geo = (name, lo) => mkGeo(FORGE.raw(name, lo));
 // assemble plusieurs pièces en un seul objet : [nom, x, y, z, échelle, rotation, étirement vertical]
 FORGE.join = (list, atlas = 'E') => {
-  let n = 0, t = 0; for (const p of list) { const r = FORGE.raw(p[0]); n += r.n; t += r.idx.length; } const R = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), fx: new Float32Array(n * 3), lm: new Float32Array(n * 4), uv: new Float32Array(n * 2), yaw: new Float32Array(n), idx: new (n > 65535 ? Uint32Array : Uint16Array)(t), atlas }; let o = 0, j = 0;
+  let n = 0, t = 0; for (const p of list) { const r = FORGE.raw(p[0]); n += r.n; t += r.idx.length; } const R = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), fx: new Float32Array(n * 3), lm: new Float32Array(n * 4), uv: new Float32Array(n * 2), yaw: new Float32Array(n), idx: new (n > 65535 ? Uint32Array : Uint16Array)(t), atlas }; let o = 0, j = 0; const D = [0, 1].map(k => { const l = list.map(p => { const r = FORGE.raw(p[0]); return r.d ? r.d[k] : r.idx; }), a = new R.idx.constructor(l.reduce((s, x) => s + x.length, 0)); let o = 0, j = 0; l.forEach((x, q) => { for (let i = 0; i < x.length; i++) a[j + i] = x[i] + o; j += x.length; o += FORGE.raw(list[q][0]).n; }); return a; }); R.d = D;
   for (const [name, x, y, z, s = 1, a = 0, sy = 1] of list) { const r = FORGE.raw(name), C = Math.cos(a), S = Math.sin(a); for (let i = 0; i < r.n; i++) { const k = (o + i) * 3, X = r.pos[i * 3] * s, Y = r.pos[i * 3 + 1] * s * sy, Z = r.pos[i * 3 + 2] * s; R.pos[k] = x + X * C + Z * S; R.pos[k + 1] = y + Y; R.pos[k + 2] = z - X * S + Z * C; const u = r.nor[i * 3], w = r.nor[i * 3 + 2]; R.nor[k] = u * C + w * S; R.nor[k + 1] = r.nor[i * 3 + 1]; R.nor[k + 2] = -u * S + w * C; R.fx[k] = r.fx[i * 3]; R.fx[k + 1] = r.fx[i * 3 + 1]; R.fx[k + 2] = 3; R.yaw[o + i] = a; const l = r.lm; R.lm[(o + i) * 4] = l[i * 4]; const lx = l[i * 4 + 1] * s, lz = l[i * 4 + 3] * s; R.lm[(o + i) * 4 + 1] = x + lx * C + lz * S; R.lm[(o + i) * 4 + 2] = y + l[i * 4 + 2] * s * sy; R.lm[(o + i) * 4 + 3] = z - lx * S + lz * C; } R.uv.set(r.uv, o * 2); for (let i = 0; i < r.idx.length; i++) R.idx[j + i] = r.idx[i] + o; o += r.n; j += r.idx.length; }
   return mkGeo(R);
 };
@@ -42,7 +49,7 @@ const mats = {}; FORGE.mat = (atlas, o = {}) => { const k = atlas + JSON.stringi
 FORGE.lod = (o = {}) => { const k = 'lod' + JSON.stringify(o); return mats[k] || (mats[k] = ART.paint({ ...o, bk: 1 })); };
 FORGE.ink = anim => { const k = 'ink' + (anim ? 1 : 0); return mats[k] || (mats[k] = ART.ink(anim)); };
 // ajoute le contour à l'encre à un objet posé
-FORGE.inked = m => { const h = new THREE.Mesh(m.geometry, FORGE.ink()); h.ink = 1; m.add(h); return m; };
+FORGE.inked = m => { const h = new THREE.Mesh(m.geometry, FORGE.ink()); h.ink = 1; m.add(h); poses.add(m); return m; };
 const medT = {}; FORGE.medal = (pan, dark) => { const k = 'gj'.includes(pan) ? pan : 'n', t = medT[k] || (medT[k] = new THREE.TextureLoader().load('art/med_' + k + '.webp')); t.anisotropy = 4; return ART.decal(t, dark); };
 FORGE.keep = m => Object.values(mats).includes(m);
 // ville : pièces posées selon le niveau et les quartiers

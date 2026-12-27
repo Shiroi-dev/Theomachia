@@ -8,7 +8,7 @@ const DISTS = g => DIST0(g).map((d, i) => ({ ...d, n: DN[g][i] })), DIST0 = g =>
   { n: "Altar", c: 80, r: "Powers", e: l => `+${Math.round(18 * DL[l])} ${RES[g].n}/min, and your faith grows` },
   { n: "Ramparts", c: 90, r: "Defence", e: l => `${pc(50 * DL[l])} city health, and it shoots at attackers` },
   { n: "Granary", c: 75, r: "Army", e: l => `soldier limit +${Math.round(6 * DL[l])}` },
-  { n: "Workshop", c: 85, r: "Defence", e: l => `nearby towers: ${pc(40 * DL[l])} damage, ${pc(12 * DL[l])} range` },
+  { n: "Workshop", c: 85, r: "Defence", e: l => `garrison damage ${pc(40 * DL[l])}` },
   { n: "War School", c: 95, r: "Army", e: l => `soldiers trained here: ${pc(30 * DL[l])} health and damage` },
   { n: "Relay", c: 70, r: "Movement", e: l => `armies ${pc(25 * DL[l])} faster nearby, and the city sees further` }];
 Object.assign(NAME_IC, { Grenier: 'barrack', Atelier: 'cata', "War School": 'helmG', Relais: 'compass' });

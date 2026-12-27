@@ -40,7 +40,7 @@ thTaille(4.3);
 // distance à une ligne, et où l'on est dessus (0 la source, 1 la mer)
 const dLig = (q, x, z) => { let m = 1e9, k = 0; const L = q.L; for (let i = 1; i < L.length; i++) { const ax = L[i - 1][0], az = L[i - 1][1], dx = L[i][0] - ax, dz = L[i][1] - az, t = cl(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < m) { m = d; k = (i - 1 + t) / (L.length - 1); } } return [m, k]; };
 let GUES = []; // là où une route longe un fleuve, on comble
-const rivD = (x, z) => { let m = 9; for (const r of RIVS) { if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue; const [d, k] = dLig(r, x, z); m = Math.min(m, (d - lerp(r.w[0], r.w[1], k)) / 5); } if (m < 1) for (const g of GUES) m = Math.max(m, 1.2 - Math.hypot(g[0] - x, g[1] - z) / 6); return m; };
+const rivD = (x, z) => { let m = 9; for (const r of RIVS) { if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue; const [d, k] = dLig(r, x, z); m = Math.min(m, (d - lerp(r.w[0], r.w[1], k)) / 5); } if (m < 1) for (const g of GUES) m = Math.max(m, 1.2 - Math.hypot(g[0] - x, g[1] - z) / (g[2] || 6)); return m; };
 function thHaut(x, z, d, e, fl) {
   const q = rivD(x, z), E = Math.min(e, q); let r = 0; if (d > 5) for (const o of RGS) { if (x < o.x0 || x > o.x1 || z < o.z0 || z > o.z1) continue; const [a] = dLig(o, x, z), k = sm(o.w * 1.25, o.w * .1, a); if (k > 0) r = Math.max(r, k * o.h * (.72 + .5 * Math.abs(Math.sin(x * .21 + Math.sin(z * .17) * 2) * Math.cos(z * .19 + x * .05)))); }
   return (sm(4.6, 13, d) * MAP.amp * (2.2 + 1.9 * wob(x, z)) + r * sm(5, 17, d)) * fl * sm(0, .4, E) - (1 - sm(-.30, .14, E)) * 5;

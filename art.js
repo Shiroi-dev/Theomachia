@@ -117,8 +117,8 @@ void bend(inout vec3 p, inout vec3 n, vec3 w){ float ty=limb.x; if(ty<.5) return
 ART.paint = (o = {}) => {
   const { anim, ground, road, tex: at, bk, ...rest } = o, m = new THREE.MeshPhongMaterial({ vertexColors: !road && !at, shininess: 26, specular: '#ffe3b8', ...rest }); m.defines = {}; if (anim) m.defines.ANIM = 1; if (ground) m.defines.GROUND = 1; if (road) m.defines.ROAD = 1; if (at) m.defines.TEX = 1; if (bk) m.defines.BK = 1;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) s.uniforms.uG = { value: FORGE.tex.road }; if (ground) Object.assign(s.uniforms, { uTe: U.te, uTk: U.tk, uTw: U.tw, uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
-    s.vertexShader = LIMB + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 lp=vec3(position); vec3 objectNormal=vec3(normal); vec3 iw=vec3(modelMatrix[3]);
+    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) Object.assign(s.uniforms, { uG: { value: FORGE.tex.road }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } }); if (ground) Object.assign(s.uniforms, { uTe: U.te, uTk: U.tk, uTw: U.tw, uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
+    s.vertexShader = (road ? 'attribute vec3 ng; varying vec3 vNg;\n' : '') + LIMB + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 lp=vec3(position); vec3 objectNormal=vec3(normal); vec3 iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  iw=vec3(instanceMatrix[3]);
 #endif
@@ -148,7 +148,10 @@ ART.paint = (o = {}) => {
 #ifdef USE_INSTANCING
  q4=instanceMatrix*q4;
 #endif
- vW=(modelMatrix*q4).xyz;`).replace('#include <project_vertex>', `#include <project_vertex>
+ vW=(modelMatrix*q4).xyz;
+#ifdef ROAD
+ vNg=ng;
+#endif`).replace('#include <project_vertex>', `#include <project_vertex>
 #ifdef GROUND
  // le sol recule d'une main, jamais plus : les routes restent nettes et la mer reste a sa place
  { float l=length(mvPosition.xyz); vec4 r=projectionMatrix*vec4(mvPosition.xyz*(1.+(.32+l*.0012)/l),1.); gl_Position.z=r.z/r.w*gl_Position.w; }
@@ -161,6 +164,9 @@ varying vec3 vO, vLN;
 #endif
 #if defined(GROUND) || defined(ROAD)
 uniform sampler2D uG, uS, uD;
+#endif
+#ifdef ROAD
+varying vec3 vNg;
 #endif
 #ifdef GROUND
 uniform sampler2D uTe; uniform float uTk, uTw;
@@ -185,7 +191,12 @@ vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform
  if(uTk>.01){ vec2 q=vW.xz/uTw; vec4 te=texture2D(uTe,vec2(q.x+.5,.5-q.y)); float tb=smoothstep(.62,.9,te.a); diffuseColor.rgb=mix(diffuseColor.rgb,te.rgb*(.55+br*.8),tb*uTk); }
 #else
 #ifdef ROAD
- float br=(texture2D(uB,vW.xz*.05).r-.5)*1.1; diffuseColor.rgb=texture2D(uG,vW.xz*.142).rgb*(1.+br)*vec3(1.22,1.12,1.04); float ed=min(vUv.x,1.-vUv.x); diffuseColor.a=smoothstep(.0,.11,ed+(texture2D(uB,vW.xz*.16).r-.5)*.2); specularStrength=.05+max(0.,diffuseColor.r-.6)*.35;
+ // la route : une bande de terre battue qui prend la couleur du pays, deux ornières, de l'herbe au milieu
+ float b1=texture2D(uB,vW.xz*.05).r, b2=texture2D(uB,vW.xz*.17).r, b3=texture2D(uB,vW.zx*.42).r, br=(b1-.5)*.7; vec3 di=mix(texture2D(uD,vW.xz*.10,4.5).rgb,texture2D(uD,vW.xz*.10).rgb,.26); float li=dot(di,vec3(.33));
+ vec3 te=mix(vec3(li),di,.8)*vec3(1.62,1.34,1.0)+vec3(.05,.035,.015); te=mix(te,mix(vec3(li)*vec3(1.35,1.32,1.28),texture2D(uG,vW.xz*.16).rgb*1.05,.4),vNg.y); te=mix(te,te*vec3(.66,.66,.56),vNg.z*step(vNg.z,1.5));
+ float u=vUv.x, ou=vNg.z>1.5?0.:smoothstep(.085,.02,abs(abs(u-.5)-.155)+(b3-.5)*.05), mi=vNg.z>1.5?0.:smoothstep(.10,.0,abs(u-.5)+(b2-.5)*.16);
+ te=mix(te,te*vec3(.72,.86,.46)+vec3(.02,.05,.0),mi*.75*(1.-vNg.x)*(1.-vNg.y*.7)); te*=1.-.30*ou; vec3 ne=texture2D(uS,vW.xz*.12).rgb*vec3(.86,.92,1.02); te=mix(te,mix(ne,te*.95,clamp(ou*.75+(b2-.55)*.9,0.,.8)),vNg.x);
+ float ed=min(u,1.-u), ha=ed+(b2-.5)*.20+(b1-.5)*.12; te*=mix(.62,1.,smoothstep(.10,.25,ha)); diffuseColor.rgb=te*(1.+br)*(.86+b3*.28); diffuseColor.a=smoothstep(.075,.17,ha); specularStrength=.04;
 #else
   vec3 an=abs(normalize(vLN)); vec2 bu=an.y>.65?vO.xz:(an.x>an.z?vO.zy:vO.xy); float br=(texture2D(uB,bu*.31).r-.5)*.8+(texture2D(uB,bu*.09+.3).r-.5)*.6;
  diffuseColor.rgb*=1.+br*mix(1.,.45,vFx.y); diffuseColor.rgb*=mix(.42,1.08,vWN.y*.5+.5);

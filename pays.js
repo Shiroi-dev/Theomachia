@@ -4,16 +4,18 @@ const PAYS = { route: ['pas', 'Route'], plaine: ['compass', 'Plaine'], foret: ['
 const estForet = (x, z) => KV > 1 && foret(x, z) > .5, paysK = (x, z) => roadDist(x, z) < 3.2 ? 'route' : estForet(x, z) ? 'foret' : MAP.W && MAP.W.thm && RGS.some(o => x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && dLig(o, x, z)[0] < o.w * 1.45) ? 'haut' : MAP.W && MAP.W.snow(x / WS, z / WS) > .5 ? 'neige' : 'plaine';
 // où fonder : sur tes terres, loin des autres villes, avec de la place
 const terreOk = n => { const q = NODES[n]; return !!(G && (G.th || G.tu && ppS && ppS.fo) && !TUT && q && n >= NC + SPOTS.length && known(q.x, q.z) && terreA(n) && G.cities.every(c => hypN(n, c) > ESPV()) && batL().every(b => hypN(b.tg, q) > ESPV()) && SPOTS.every(p => hypN(n, p) > 11) && PADS.every(p => hypN(n, p) > 5) && MTS.every(m => Math.hypot(m.x - q.x, m.z - q.z) > m.r + 6) && !G.camps.some(c => hypN(n, c) < 12)); };
+// et pourquoi pas ici
+const terreNon = n => { const q = NODES[n]; if (!G || !G.th || TUT || !q || !known(q.x, q.z)) return ''; if (G.cities.some(c => hypN(n, c) <= ESPV()) || batL().some(b => hypN(b.tg, q) <= ESPV())) return 'Trop près'; if (!terreA(n)) return 'Hors de tes terres'; return 'Pas la place'; };
 /* ---------- LE PETIT MENU D'UN COIN DE TERRE ---------- */
 let payZ = null, payV = 0, payT = 0, payF = 0; const payOn = () => !!(G && trK && !TUT && !G.pp && !G.demo && !G.found && !G.pause && !G.over && !cine && !scn && $('dip').hidden && !DU.on);
 function payOuv(x, y) {
-  const g = ground(x, y); if (!g || Math.abs(g[0]) > 62 * WS || Math.abs(g[1]) > 62 * WS) return; const n = near(...g), d = Math.hypot(NODES[n].x - g[0], NODES[n].z - g[1]), kn = known(...g);
-  if (kn && roadDist(...g) > 4 && (!terK(...g) || d > trP * 1.2)) { payZ = { x: g[0], z: g[1], eau: isle(...g) < .15 }; mnOuv('z'); } else mnOuv('n' + n); payF = performance.now() + 9000;
+  const g = ground(x, y); if (!g || Math.abs(g[0]) > 62 * WS || Math.abs(g[1]) > 62 * WS) return; const kn = known(...g);
+  if (kn && roadDist(...g) > 3 && trBarre(...g)) { payZ = { x: g[0], z: g[1], eau: isle(...g) < .15 }; mnOuv('z'); } else mnOuv('n' + epingle(...g)); payF = performance.now() + 9000;
 }
 { const f = mnHtml; mnHtml = () => {
   if (mnO[0] === 'z') return mnTete(ic(payZ.eau ? 'drain' : 'pick', 40), payZ.eau ? 'Eau' : 'Montagne', '<i style="color:#ff8a70">Infranchissable</i>');
-  if (mnO[0] !== 'n') return f(); const n = +mnO.slice(1), q = NODES[n]; if (!known(q.x, q.z)) return mnTete(ic('eye', 40), 'Terre inconnue', '') + mnRow(mnEnv(n)); const k = paysK(q.x, q.z), P = PAYS[k], v = k === 'route' ? 100 : Math.round(100 / (terK(q.x, q.z) || 1.5)), ok = terreOk(n), co = batCout();
-  return mnTete(ic(P[0], 40), P[1], `<i class="${v > 90 ? 've' : v < 60 ? 'ro' : ''}">${ic('pas', 18)}${v} %</i>` + (k === 'foret' ? `<i class="ve">${ic('peur', 18)}Embuscade</i>` : '')) + mnRow(mnEnv(n), ok ? mnB('bat', 'wall', 'Fonder', chp('coin', co, G.gold < co ? 'k-ro' : 'k-or'), { no: G.gold < co }) : '');
+  if (mnO[0] !== 'n') return f(); const n = +mnO.slice(1), q = NODES[n]; if (!known(q.x, q.z)) return mnTete(ic('eye', 40), 'Terre inconnue', '') + mnRow(mnEnv(n)); const k = paysK(q.x, q.z), P = PAYS[k], v = k === 'route' ? 100 : Math.round(100 / (terK(q.x, q.z) || 1.5)), ok = terreOk(n), nn = ok ? '' : terreNon(n), co = batCout();
+  return mnTete(ic(P[0], 40), P[1], `<i class="${v > 90 ? 've' : v < 60 ? 'ro' : ''}">${ic('pas', 18)}${v} %</i>` + (k === 'foret' ? `<i class="ve">${ic('peur', 18)}Embuscade</i>` : '')) + mnRow(mnEnv(n), ok ? mnB('bat', 'wall', 'Fonder', chp('coin', co, G.gold < co ? 'k-ro' : 'k-or'), { no: G.gold < co }) : nn && k !== 'route' ? mnB('nop', 'wall', 'Fonder', `<i class="ro">${nn}</i>`, { no: 1 }) : '');
 }; }
 { const f = tap; tap = (x, y) => {
   if (!payOn() || G.arm >= 0) return f(x, y); const t = performance.now(), ct = mnCt();

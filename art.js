@@ -235,7 +235,7 @@ void main(){ vec3 lp=position, n=normal, iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  q=instanceMatrix*q; n=mat3(instanceMatrix)*n;
 #endif
- q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); q.xyz+=vWN*clamp(d*.00135,.012,.13); vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
+ q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); float fin=(abs(fx.x-.04)<.015||abs(fx.x-.95)<.015)?.28:1.; q.xyz+=vWN*clamp(d*.00135,.012,.13)*fin; vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
 void main(){ if(vFx.y>.5) discard; gl_FragColor=vec4(veil(vec3(.018,.010,.009),vW,uB,uT),1.); }` }); return m; };
 ART.road = () => ART.paint({ road: 1, map: FORGE.tex.road, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>

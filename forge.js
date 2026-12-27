@@ -8,15 +8,27 @@ const tx = (i, rep) => { const t = new THREE.Texture(i); t.flipY = false; if (re
 FORGE.load = async step => {
   let n = 0; const all = 14, tick = v => { step(++n / all); return v; }, P = 'forge/';
   const [meta, bin] = await Promise.all([get(P + 'geo.json').then(tick), get(P + 'geo.bin').then(tick), ...['E', 'F', 'H', 'K'].flatMap(a => ['c', 'n'].map(k => img(P + a + k + '.webp', lowMem).then(i => { FORGE.tex[a + k] = tx(i); }).then(tick))), ...['road', 'grass', 'snow', 'dirt'].map(k => img(P + k + '.webp').then(i => { FORGE.tex[k] = tx(i, true); }).then(tick))]);
-  FORGE.m = meta.m; FORGE.bin = bin;
+  FORGE.m = meta.m; FORGE.bin = await deballe(bin, meta.z);
 };
+// les modèles voyagent compressés ; les vieux téléphones qui ne savent pas ouvrir la boîte passent par la petite version écrite ici
+const ouvre = (src, len) => { const s = new Uint8Array(src), o = new Uint8Array(len); let p = 0, bb = 0, bn = 0, w = 0;
+  const bits = n => { while (bn < n) { bb |= s[p++] << bn; bn += 8; } const v = bb & ((1 << n) - 1); bb >>>= n; bn -= n; return v; }, arbre = L => { const c = new Uint16Array(16), f = new Uint16Array(16), y = new Uint16Array(L.length); for (const l of L) c[l]++; c[0] = 0; for (let i = 1; i < 16; i++) f[i] = f[i - 1] + c[i - 1]; L.forEach((l, i) => { if (l) y[f[l]++] = i; }); return { c, y }; };
+  const lit = t => { let c = 0, f = 0, i = 0; for (let l = 1; l < 16; l++) { c |= bits(1); const n = t.c[l]; if (c - n < f) return t.y[i + c - f]; i += n; f = (f + n) << 1; c <<= 1; } throw new Error('boite'); };
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = DB.map((_, i) => i < 2 ? 0 : (i >> 1) - 1);
+  for (let fin = 0; !fin;) { fin = bits(1); const ty = bits(2); if (!ty) { bb = bn = 0; const n = s[p] | s[p + 1] << 8; p += 4; o.set(s.subarray(p, p + n), w); p += n; w += n; continue; }
+    let A, B; if (ty === 1) { const L = Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8); A = arbre(L); B = arbre(Array(30).fill(5)); } else { const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, C = Array(19).fill(0); for (let i = 0; i < nc; i++) C[[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15][i]] = bits(3); const t = arbre(C), L = []; while (L.length < nl + nd) { const v = lit(t); if (v < 16) L.push(v); else { const x = v === 16 ? L[L.length - 1] : 0; let n = v === 16 ? 3 + bits(2) : v === 17 ? 3 + bits(3) : 11 + bits(7); while (n--) L.push(x); } } A = arbre(L.slice(0, nl)); B = arbre(L.slice(nl)); }
+    for (;;) { let v = lit(A); if (v < 256) o[w++] = v; else if (v === 256) break; else { v -= 257; let n = LB[v] + bits(LE[v]); const d = lit(B), k = DB[d] + bits(DE[d]); while (n--) { o[w] = o[w - k]; w++; } } } } return o; };
+FORGE.ouvre = ouvre;
+const deballe = async (b, len) => { try { const r = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); if (r.length === len) return r; } catch (e) { } return ouvre(b, len); };
+// dans la boîte : l'écart d'un sommet au suivant, octets rangés par plan
+const plans = (o, n, k, W) => { const b = FORGE.bin, N = n * k, r = W === 2 ? new Uint16Array(N) : new Uint8Array(N); for (let c = 0; c < k; c++) { let v = 0; for (let i = 0; i < n; i++) { const q = o + c * n + i; v += b[q] + (W === 2 ? b[q + N] << 8 : 0); r[i * k + c] = v; } } return r; }, suite_ = (o, m) => { const b = FORGE.bin, r = new Uint16Array(m); let h = 0; for (let i = 0; i < m; i++) { const v = h - (b[o + i] | b[o + m + i] << 8); if (v === h) h++; r[i] = v; } return r; };
 const cache = {};
 // lit un modèle : lo = version simplifiée à couleurs par sommet
 FORGE.raw = (name, lo) => {
-  const key = name + (lo ? '~' : ''); if (cache[key]) return cache[key]; const e = FORGE.m[name], L = lo && e.l, h = L || e.h, n = h[0], b = FORGE.bin, q = new Uint16Array(b, h[2], n * 3), pos = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) pos[i] = q[i] / 65535 * e.sc + e.mn[i % 3];
-  const nor = new Int8Array(b, h[4], n * 3), X = new Uint8Array(b, h[5], n * 2), G = new Uint8Array(b, h[6], n), idx = new Uint16Array(b, h[7], h[1]), nr = new Float32Array(n * 3), fx = new Float32Array(n * 3), lm = new Float32Array(n * 4);
+  const key = name + (lo ? '~' : ''); if (cache[key]) return cache[key]; const e = FORGE.m[name], L = lo && e.l, h = L || e.h, n = h[0], q = plans(h[2], n, 3, 2), pos = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) pos[i] = q[i] / 65535 * e.sc + e.mn[i % 3];
+  const nor = new Int8Array(plans(h[4], n, 3, 1).buffer), X = plans(h[5], n, 2, 1), G = plans(h[6], n, 1, 1), idx = suite_(h[7], h[1]), nr = new Float32Array(n * 3), fx = new Float32Array(n * 3), lm = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) nr[i * 3 + k] = nor[i * 3 + k] / 127; fx[i * 3] = X[i * 2] / 255; fx[i * 3 + 1] = X[i * 2 + 1] / 255; fx[i * 3 + 2] = pos[i * 3 + 1]; lm.set(e.g[G[i]], i * 4); }
-  const r = { n, pos, nor: nr, fx, lm, idx, atlas: e.a }; if (L) { const c = new Uint8Array(b, h[3], n * 3); r.col = Float32Array.from(c, v => v / 255); } else { const u = new Uint16Array(b, h[3], n * 2); r.uv = Float32Array.from(u, v => v / 65535); } return cache[key] = r;
+  const r = { n, pos, nor: nr, fx, lm, idx, atlas: e.a }; if (L) { const c = plans(h[3], n, 3, 1); r.col = Float32Array.from(c, v => v / 255); } else { const u = plans(h[3], n, 2, 2); r.uv = Float32Array.from(u, v => v / 65535); } return cache[key] = r;
 };
 const mkGeo = r => { const g = new THREE.BufferGeometry(), A = (k, a, s) => a && g.setAttribute(k, new THREE.BufferAttribute(a, s)); A('position', r.pos, 3); A('normal', r.nor, 3); A('fx', r.fx, 3); A('limb', r.lm, 4); A('uv', r.uv, 2); A('color', r.col, 3); A('yaw', r.yaw, 1); g.setIndex(new THREE.BufferAttribute(r.idx, 1)); g.atlas = r.atlas; return g; };
 FORGE.geo = (name, lo) => mkGeo(FORGE.raw(name, lo));

@@ -33,13 +33,13 @@ function accueil(h, foe, v, base, sub, nego, end) {
 }
 /* ---------- LA VIE À LA COUR ---------- */
 function loySheet(h) {
-  const H = HEROES[h]; openSheet({ t: '~', ic: 'laurel', ti: H.n, h: () => gG(h, loyH(h)) }); }
+  const H = HEROES[h]; openSheet({ t: '~', ic: 'lien', ti: H.n, h: () => gG(h, loyH(h)) }); }
 function loyH(h) {
   const H = HEROES[h], L = loyT(h), a = avis(h), kn = (cnOf(h).o || {})[hero0()], i = armyOf(h), nm = GODS[G.god].heroName; return `<div class="dieu"><img src="${CA(h)}" alt=""><div><b class="ly" style="color:${L[2]}">${L[1]}</b><s class="lyb"><u style="width:${loy(h)}%;background:${L[2]}"></u></s><p>${H.bonus}.</p></div></div><p>${gG(h, loy(h) >= 80 ? 'Il donnerait sa mort pour toi. Son armée frappe plus fort.' : loy(h) >= 50 ? 'Il tient parole. Parle-lui encore, et il deviendra un vrai ami.' : loy(h) >= 28 ? 'Il doute. Une victoire, un présent ou une bonne conversation peuvent le retenir.' : `Il prépare quelque chose. ${nm} devrait surveiller son dos.`)}</p><p>${kn ? `<b>Sur ${nm} :</b> « ${a[1]} »` : gG(h, `Tu ne sais pas ce qu'il pense de ${nm}.`)}</p>`
     + item('Lui parler', gG(h, 'De lui, de toi, ou des autres'), 0, '~ltalk ' + h) + item('Lui faire un présent', `Loyauté +${sait(h, 1) ? 24 : 12}`, 60, '~lgift ' + h) + (i > 0 ? item('Rejoindre son armée', `${troops(i)} soldats`, 0, '~lgo ' + h) : '') + item('Le renvoyer', gG(h, 'Il part sans se battre'), 0, '~lout ' + h);
 }
 function loyAct(k, h) {
-  if (k === 'loy') { loySheet(h); return 1; } if (k === 'lgo') { const i = armyOf(h); closeSheet(); if (i > 0) selArmy(i); return 1; } if (k === 'lgift') { if (G.gold < 60) { bad(); return 1; } G.gold -= 60; const d = sait(h, 1) ? 24 : 12; loyAdd(h, d, 1); sfx('coin', .7); vole('laurel', 'tmp', 2, `Loyauté +${d}`); openSheet(sheetC); return 1; } if (k === 'lout') { const n = HEROES[h].n; leave(h, 0); closeSheet(); toast(`${n} reprend la route`); return 1; }
+  if (k === 'loy') { loySheet(h); return 1; } if (k === 'lgo') { const i = armyOf(h); closeSheet(); if (i > 0) selArmy(i); return 1; } if (k === 'lgift') { if (G.gold < 60) { bad(); return 1; } G.gold -= 60; const d = sait(h, 1) ? 24 : 12; loyAdd(h, d, 1); sfx('coin', .7); vole('lien', 'tmp', 2, `Loyauté +${d}`); openSheet(sheetC); return 1; } if (k === 'lout') { const n = HEROES[h].n; leave(h, 0); closeSheet(); toast(`${n} reprend la route`); return 1; }
   if (k === 'ltalk') { bavarder(h); return 1; } return 0;
 }
 // une conversation : il se confie, et tu choisis comment répondre. La bonne réponse dépend de lui

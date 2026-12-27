@@ -38,7 +38,7 @@ function ctTerre() {
   g.putImageData(im, 0, 0); ctM.tt.needsUpdate = true;
 }
 /* ---------- LES JETONS : villes, dieux, armées ---------- */
-const ctTok = (k, h, c, x, z, cl2) => { let e = ctTk.get(k); if (!e) { e = document.createElement('div'); e.v = ''; $('tok').append(e); ctTk.set(k, e); } if (e.v !== h + cl2) { e.v = h + cl2; e.innerHTML = h; e.className = 'tk ' + cl2; } e.style.setProperty('--h', c); const s = scr(x, 0, z), on = s[0] > -40 && s[0] < W + 40 && s[1] > -40 && s[1] < H + 40; e.style.visibility = on ? '' : 'hidden'; if (on) e.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-50%)`; e.vu = ctW; };
+const ctTok = (k, h, c, x, z, cl2) => { let e = ctTk.get(k); if (!e) { e = document.createElement('div'); e.v = ''; $('tok').append(e); ctTk.set(k, e); } if (e.v !== h + cl2) { e.v = h + cl2; e.innerHTML = h; e.className = 'tk ' + cl2; } e.style.setProperty('--h', c); const s = scr(x, 0, z), on = s[0] > 8 && s[0] < W - 8 && s[1] > 8 && s[1] < H - 8 && huLib(s[0], s[1]); e.style.visibility = on ? '' : 'hidden'; if (on) e.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-50%)`; e.vu = ctW; };
 function ctJetons() {
   ctW++; const pr = cam.d < 430, loin = cam.d > 700, cap = {}; for (const g of SELG) cap[GODS[g].cap] = g;
   for (const c of G.cities) { const o = thO(c), kn = known(c.x, c.z), g = cap[c.name], mal = c.sie || G.th.sac[c.i] > G.t || c.o === 0 && c.hit > -3; if (g && c.i < NC && (kn || c.o === 0 || connu(clD(g)))) { ctTok('c' + c.i, `<u>${ic(DIC[g] || 'crown', loin ? 24 : 34)}</u>${pr || !loin ? `<b>${c.name}</b>` : ''}${mal ? `<i>${ic('att', 22)}</i>` : ''}`, colK(o), c.x, c.z, 'tcap' + (loin ? ' pti' : '')); continue; }

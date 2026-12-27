@@ -102,7 +102,7 @@ ppTick = rd => {
 /* ---------- LE RESTE : une bulle, une seule fois, qui ne bloque rien ---------- */
 $('game').insertAdjacentHTML('beforeend', '<div id="aid" hidden></div>');
 const AID = [
-  ['mission', () => G.t > 6 && msEn(), "The red button, at the bottom, says where to go next. Tap it when you are ready."],
+  ['mission', () => G.t > 6 && msEn(), "The purple button, at the bottom, says where to go next. Tap it when you are ready."],
   ['royaume', () => G.t > 90, "Your cities, your people and the war: it is all in Kingdom."],
   ['carte', () => G.t > 150, "Pinch out, or tap Map, to see the whole war."],
   ['gens', () => Math.abs(rpV()) >= 8, "Your answers change what people think of you. Tap your medallion to see what it brings you."],

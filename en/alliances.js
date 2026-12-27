@@ -1,7 +1,7 @@
 // Les cités libres choisissent leur camp : chaque dieu proche les courtise, elles commercent entre elles, et on peut retourner une alliance.
 /* ---------- LES LIENS ENTRE PEUPLES ---------- */
 const petit = k => k && !dieuK(k) && G.ppl[k], hachA = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
-const LIENP = [["Friends", '#8dffb0', 'laurel'], ["Trade", '#ffd98a', 'coin'], ["Distrust", '#ffc07a', 'eye'], ["Rivalry", '#ff8a70', 'att']];
+const LIENP = [["Friends", '#8dffb0', 'lien'], ["Trade", '#ffd98a', 'coin'], ["Distrust", '#ffc07a', 'eye'], ["Rivalry", '#ff8a70', 'att']];
 const lienP = (a, b) => { if (G.ppl[a] && G.ppl[b] && G.ppl[a].ally && G.ppl[b].ally) return 0; const v = hachA([a, b].sort().join()) % 100 + (PPAN(a) === PPAN(b) ? 8 : -12); return v > 78 ? 0 : v > 40 ? 1 : v > 14 ? 2 : 3; };
 const distP = (a, b) => { let m = 1e9; for (const x of vilK(a)) for (const y of vilK(b)) m = Math.min(m, ND[x.n][y.n]); return m; };
 const PRES_D = 330, presP = k => dieuxT().filter(q => vilK(q).length && distP(k, q) < PRES_D), voisP = k => pplK().filter(o => o !== k && !dieuK(o) && distP(k, o) < 260).sort((a, b) => distP(k, a) - distP(k, b)).slice(0, 4);
@@ -55,11 +55,11 @@ function allSheet(c) {
   h += `<h3>${P.ally ? "Their trust" : "Who they trust"}</h3><div class="rel alr">${L.map(([q, v]) => barA(faceA(q), nq(q), v, pr === q, q === 'me')).join('')}</div>`;
   h += `<div class="orv alb"${P.ally ? ' style="--h:#8dffb0"' : ''}>${ic(bonP(k)[0], 38)}<div><b>${P.ally ? "What they bring you" : "If they become your allies"}</b><em class="alg2">${bonP(k)[1]}${chp('coin', '+12/min', 'k-ve')}</em></div></div>` + moeurs(k);
   if (V.length || tr.length) h += `<h3 class="dt">Around them</h3><div class="alv dt">${tr.length || T2.length ? `<div class="alt"><b>They trade with</b><span>${tr.map(q => faceA(q) + `<i>${nq(q)}</i>`).join('')}${T2.map(o => ic(PEOPLES[o].ic, 24) + `<i>${PEOPLES[o].n}</i>`).join('')}</span></div>` : ''}${V.map(o => { const l = LIENP[lienP(k, o)]; return `<div>${ic(PEOPLES[o].ic, 28)}<b style="color:${PEOPLES[o].col}">${PEOPLES[o].n}</b><em style="color:${l[1]}">${l[0]}</em></div>`; }).join('')}</div>`;
-  const O = [], va = cz('flag', "Attack", pied(eta(cur(), c.n)), 'go', { s: 'r', t: "Take the city by force" }); if (P.war) return h + czs([va, cz('laurel', "Make peace", '', '~pp peace', { c: 120, t: "A tribute, and all is forgotten" })]); if (P.foeAlly) O.push(va);
+  const O = [], va = cz('flag', "Attack", pied(eta(cur(), c.n)), 'go', { s: 'r', t: "Take the city by force" }); if (P.war) return h + czs([va, cz('paix', "Make peace", '', '~pp peace', { c: 120, t: "A tribute, and all is forgotten" })]); if (P.foeAlly) O.push(va);
   if (!P.ally && P.r >= 70) O.push(pr ? cz('alliance', 'Alliance', '', '', { no: `Already sworn to ${nq(pr)}` }) : cz('alliance', 'Alliance', '', '~pp ally', { t: "They keep their laws, and their strength is on your side" }));
-  if (!P.ally) { const cd = (P.gc || 0) - G.t; O.push(cz(G1.ic, G1.n, chp('laurel', '+' + gagD(P), 'k-ve'), '~pp gagne', { c: G1.c, no: cd > 0 ? Math.ceil(cd) + ' s' : '', t: G1.t })); }
+  if (!P.ally) { const cd = (P.gc || 0) - G.t; O.push(cz(G1.ic, G1.n, chp('lien', '+' + gagD(P), 'k-ve'), '~pp gagne', { c: G1.c, no: cd > 0 ? Math.ceil(cd) + ' s' : '', t: G1.t })); }
   if (!P.trade && !P.ally) O.push(cz('coin', "Trade", chp('coin', '+30/min', 'k-ve'), '~pp trade', { no: P.r >= 25 ? '' : "From 25 trust", t: "A trade route" }));
-  if (P.ally || P.r >= 45) { const cd = (P.mc || 0) - G.t; O.push(cz('sol', "Warriors", chp('sol', '+8', 'k-ve') + (P.ally ? '' : chp('laurel', '−15', 'k-ro')), '~pp men', { no: cd > 0 ? mmss(cd) : '', t: "8 soldiers join the chosen army" })); }
+  if (P.ally || P.r >= 45) { const cd = (P.mc || 0) - G.t; O.push(cz('sol', "Warriors", chp('sol', '+8', 'k-ve') + (P.ally ? '' : chp('lien', '−15', 'k-ro')), '~pp men', { no: cd > 0 ? mmss(cd) : '', t: "8 soldiers join the chosen army" })); }
   if (e) O.push(cz('masque', "Spy", chp('hour', Math.ceil(e.t) + ' s', 'k-tm'), '', { no: "At work" })); else if (cib) O.push(cz('masque', "Spy", Math.round(espP(k) * 100) + ' %', '~pp espion', { c: espCout(), s: 'b', t: `${ESPION[G.god][0]}. ${Math.round(espP(k) * 100)}% chance of hurting ${nq(cib)}` }));
   if (!P.ally) { if (!(P.tc > G.t)) O.push(cz('poing', "Threaten", menP() + ' %', '~pp threat', { t: `${menP()}% chance: +60. Otherwise −20 trust. People fear you more` })); O.push(cz('att', "War", '', '~pp war', { t: pr && pr !== 'me' ? `${nq(pr)} will take it very badly` : "The other peoples won't like that" })); } return h + czs(O);
 }

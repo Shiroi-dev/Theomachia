@@ -72,7 +72,7 @@ function msH() { // la fiche : où, comment, et un seul geste pour y aller
 }
 function msAct(k) {
   if (k === 'msgo') { const g = msGo(), A = cur(), o = g.slice().sort((x, y) => Math.hypot(x.x - A.x, x.z - A.z) - Math.hypot(y.x - A.x, y.z - A.z))[0]; closeSheet(); if (o) { A.rl = 0; order('att', o.n ?? nd(o)); look(A.x, A.z, 50); } return 1; }
-  if (k === 'msvo') { const o = msFl(); closeSheet(); if (o) { look(o[0], o[1]); ring(o[0], o[1], 8, '#ffd35c'); } return 1; } if (k === 'msca') { closeSheet(); wmap(1); return 1; }
+  if (k === 'msvo') { const o = msFl(); closeSheet(); if (o) { look(o[0], o[1]); ring(o[0], o[1], 8, '#ffd35c'); } return 1; } if (k === 'msob') { closeSheet(); objSheet(); return 1; } if (k === 'msca') { closeSheet(); wmap(1); return 1; }
   if (k === 'msba') { if (!msOn('batit') || G.ms.t > 0 || !payer(batC())) return 1; G.ms.t = 35; const o = G.ms.L[0]; closeSheet(); look(o.x, o.z); ring(o.x, o.z, 8, '#ffd35c'); return 1; } return 0;
 }
 /* un acte s'achève : récompense, et le suivant s'annonce */
@@ -112,3 +112,7 @@ let ruseOk = e => { const c = G.cities[+e.k.slice(1)]; return c.o === 0 || (e.md
 /* ---------- LES RÈGLES EN IMAGES ---------- */
 const CHAIN = () => [["Take a city", [['cata', "Breach"], ['wall', "Open wall"], ['sol', "Your army"], ['crown', "Yours"]]], ["Calm a horde", [['horn', "Decoy"], ['f_small', '−35 %'], ['bow', "Your towers"], ['wall', "You hold"]]], ["Get rich", [['bourse', "Raid"], ['coin', "Loot"], ['market', "Market"], ['up', "Grow"]]], ["Get more armies", [['up', '2 villes'], ['flag', "Captain"], ['main', "A role"], ['pas', "It acts alone"]]], ["Getting more soldiers", [['up', "Expand"], ['sol', "Limit +"], ['barrack', "Barracks"], ['hour', "Faster"]]], ["Heal", [['back', "Retreat"], ['wall', "Your city"], ['coeur', "3%/s"], ['att', "Set off again"]]], ["Beat a colossus", [['bow', "Skirmishers"], ['big', "Damage ×2"], ['skull', "Down"], ['chest', "Loot"]]], ["Win", CAMP ? [['laurel', "Goal"], ['flag', "Take me there"], ['gift', "Reward"], ['star', "Next act"]] : [['att', "Kill the boss"], ['laurel', "or Council"], ['star', "or Temple"]]]];
 const chainH = () => `<div class="chs">${CHAIN().map(([t, L]) => `<div><b>${t}</b><p>${L.map(([i, n]) => `<span>${ic(i === 'big' ? 'f_big' : i, 38)}<small>${n}</small></span>`).join('<i>›</i>')}</p></div>`).join('')}</div>`;
+
+/* ---------- LA CAPITALE SCELLÉE : pourquoi, et où on en est ---------- */
+function scelN() { if (typeof libG === 'function' && libG()) return [G.cities.filter(c => c.o === 0).length, 6, "Take 6 cities to break the seal"]; const a = msA(); return CAMP && CAMP.k === 4 && a && a.ic === 'verrou' ? [Math.max(0, parseInt(a.p()) || 0), 3, "Break the 3 seals"] : [0, 3, `The seals fall in the final act`]; }
+const scelH = () => { const [n, m, t] = scelN(); return `<div class="scl"><div>${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'on' : ''}">${ic('verrou', 34)}</i>`).join('')}</div><b>${t}</b></div>${CAMP ? '<div class="chx" style="--n:1"><button data-a="~msob" data-c="0" class="quete">' + ic('compass', 34) + "<b>See the mission</b></button></div>" : ''}`; };

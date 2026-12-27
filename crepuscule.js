@@ -18,7 +18,9 @@ function prologue(fin, L = [...PROL, { img: PROL[PROL.length - 1].img, t: PROLG[
 Object.defineProperty(HEROES, 'moros', { enumerable: false, value: { n: 'Moros', pan: 'g', col: '#ff9a7a', aff: {}, ok: [''], ko: [''] } });
 for (const [k, n, c] of [['apollon', 'Apollon', '#ffd070'], ['baldr', 'Baldr', '#e6f8ff'], ['eris', 'Éris', '#ff5a7a']]) Object.defineProperty(HEROES, k, { enumerable: false, value: { n, pan: k === 'baldr' ? 'n' : 'g', col: c, aff: {}, ok: [''], ko: [''] } });
 Object.defineProperty(HEROES, 'inconnu', { enumerable: false, value: { n: '???', pan: 'g', col: '#b79ae0', aff: {}, ok: [''], ko: [''] } });
-for (const k of ['apollon', 'baldr', 'eris', 'moros', 'inconnu']) Object.defineProperty(ART.portrait, k, { enumerable: false, value: `art/${k}.webp` });
+// toi, avant d'être un dieu : une ombre, à ton nom
+Object.defineProperty(HEROES, 'toi', { enumerable: false, value: { get n() { return String(store.get('nom') || 'Toi').replace(/[<>&"]/g, '').slice(0, 16); }, pan: 'g', col: '#d8a94e', aff: {}, ok: [''], ko: [''] } });
+for (const k of ['apollon', 'baldr', 'eris', 'moros', 'inconnu', 'toi']) Object.defineProperty(ART.portrait, k, { enumerable: false, value: `art/${k}.webp` });
 const morGd = () => G.camps.find(c => c.nm === 'Le Crépuscule');
 function thFinale() { // la capitale est tombée : il se montre enfin
   const W = G.th; if (W.mor) return; W.mor = 1; G.gs = Math.min(G.gs || 0, CAMP.goal.L.length); parole(FINS[CAMP.god][4], { ti: CAMP.n, st: 'La capitale est tombée', fin: () => setTimeout(() => G && !G.over && parole(MOR[G.god], { ti: 'Moros', st: 'Ørlög', fin: () => { morVient(); save(); } }), 700) });

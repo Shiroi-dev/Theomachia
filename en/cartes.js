@@ -1,0 +1,19 @@
+/* ---------- LES CARTES : une scène peinte, un filet d'or, un titre centré qui tient toujours dans son cadre ---------- */
+const SCEV = ['cerf', 'bucherons', 'enfant', 'feu', 'statue', 'puits', 'biblio', 'mendiant', 'epave', 'sirene', 'phare', 'autel', 'pretresse'], SCIC = { verrou: 'scelle', skull: 'repaire', gate: 'porte', bourse: 'marche', chest: 'coffre', coeur: 'eveil', att: 'armee', eye: 'indice', masque: 'indice', altar: 'autel', colonne: 'statue', tree: 'cerf', beacon: 'phare', compass: 'bateau', helmG: 'feu' };
+const scDe = o => { if (o.sc) return o.sc; const n = EVQ.findIndex(e => e[1] === o.ti); if (n >= 0) return SCEV[n]; if (o.ic === 'wall' || o.ic === 'crown') { const p = CQP[CQ.sl || CQ.s.p]; return p && p.g ? 'ville_g' : 'ville_n'; } return SCIC[o.ic]; };
+{ const f = cqLieu; cqLieu = (n, re) => { CQ.sl = n; return f(n, re); }; } { const f = cqTouche; cqTouche = n => { CQ.sl = n; return f(n); }; }
+cqCarte = o => {
+  const e = $('cqc'), im = o.im && o.im !== o.ca ? o.im : '', dos = !o.ca && !im && o.ic === 'scroll' && !o.sc, sc = o.ca || im || dos ? '' : scDe(o); if (sc && !o.res) CQ.sce = sc; e.o = o; o.T = performance.now(); e.hidden = false; e.className = o.cl || '';
+  const face = o.ca ? `<img src="${CA(o.ca)}" alt="${o.ti || ''}">` : `${sc ? `<img class="sc" src="art/s_${sc}.webp" alt="">` : im ? `<img class="sc po" src="art/${im}.webp" alt=""><img class="sc" src="art/k_carte.webp" alt="">` : dos ? '<img class="sc" src="art/c_dos.webp" alt="">' : '<img class="sc" src="art/k_carte.webp" alt="">'}<i class="cd"></i>${o.res || !sc && !im && !dos ? ic(o.ic || 'star', 104) : ''}<b>${o.ti}</b>`;
+  e.innerHTML = `<div class="ct"><div class="ca${o.fl ? ' flip' : ''}${o.ca ? ' arca' : ''}${o.res ? ' res' : ''}${dos ? ' inco' : ''}"><span class="dos"></span><span class="fa">${face}</span></div>${o.tx ? `<p>${o.tx}</p>` : ''}<div class="ch">${(o.ch || []).map((c, i) => `<button data-c="${i}" class="pl ${c[2] || ''}">${ic(c[1], 32)}<span><b>${c[0]}</b>${c[4] ? `<small>${c[4]}</small>` : ''}</span></button>`).join('')}</div></div>`; if (o.fl) son('carte', .9, .9);
+};
+/* ---------- LE TEXTE S'AJUSTE : on mesure, on réduit s'il dépasse, jamais l'inverse ---------- */
+const caleT = (b, h, min = 11) => { b.style.fontSize = ''; let s = parseFloat(getComputedStyle(b).fontSize), n = 0; while ((b.scrollWidth > b.clientWidth + 1 || (h || b).scrollHeight > (h || b).clientHeight + s * (b.className === 'evx' || b.matches('.tc b') ? .1 : .3)) && s > min && n++ < 24) { s *= .95; b.style.fontSize = s.toFixed(2) + 'px'; } };
+const caleC = r => {
+  for (const b of r.querySelectorAll('.ca .fa>b,.cc .fa>b')) caleT(b);
+  for (const f of r.querySelectorAll('.tc .fa')) { for (const x of f.querySelectorAll('.fa>b,em,.evx')) caleT(x); const m = f.querySelector('em'), v = f.querySelector('.evx'); if (v) for (let i = 0; i < 10; i++) { const z = parseFloat(getComputedStyle(v).fontSize); if (z >= 13 && v.scrollHeight <= v.clientHeight + z * .1) break; m.style.fontSize = parseFloat(getComputedStyle(m).fontSize) * .93 + 'px'; v.style.fontSize = ''; caleT(v); } }
+  for (const l of r.querySelectorAll('.tcs')) for (const q of ['b', 'em']) { const L = [...l.querySelectorAll(q === 'b' ? '.fa>b' : q)], m = Math.min(...L.map(x => parseFloat(getComputedStyle(x).fontSize))); L.forEach(x => x.style.fontSize = m + 'px'); }
+  for (const b of r.querySelectorAll('.ch button>span>b')) if (b.scrollWidth > b.clientWidth + 1) caleT(b, b, 13);
+};
+for (const id of ['cqc', 'cqd', 'tirage']) { const e = $(id); if (e) new MutationObserver(() => caleC(e)).observe(e, { childList: true }); }
+addEventListener('resize', () => ['cqc', 'cqd', 'tirage'].forEach(i => { const e = $(i); if (e && !e.hidden) caleC(e); })); if (document.fonts) document.fonts.ready.then(() => ['cqc', 'cqd', 'tirage'].forEach(i => $(i) && caleC($(i))));

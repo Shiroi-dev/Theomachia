@@ -34,7 +34,7 @@ const CQT = {
 const cqClos = () => { const e = $('cqc'); e.o = null; e.hidden = true; }, cqOk = n => { cqN(n).ok = 1; cqMonde(); cqUI(); cqSave(); };
 function cqSuite(d, n, t, i) { // le résultat d'un choix, montré, puis rangé
   if (d === 'combat') return cqCombat({ n: 2, l: cqN(n).l, ti: t }, () => { cqOk(n); cqButin(cqN(n).l, 'Tu t\'en sors'); });
-  const c = d.find(x => x[0] === 'c'), J = d.find(x => x[0] === 'J'), D = d.filter(x => x[0] !== 'c' && x[0] !== 'J'); if (J) CQ.s.J += J[1]; cqDonne(D); cqOk(n); if (c) { cqClos(); return cqTir(c[1]); } cqCarte({ ic: i, ti: t, dur: 1, tx: '', ch: [['Continuer', 'pas', 'go', cqClos, D.length ? cqGain(D) : J ? `<span class="bon">${ic('hour', 24)}+${J[1]}</span>` : '']] });
+  const c = d.find(x => x[0] === 'c'), J = d.find(x => x[0] === 'J'), D = d.filter(x => x[0] !== 'c' && x[0] !== 'J'); if (J) CQ.s.J += J[1]; cqDonne(D); cqOk(n); if (c) { cqClos(); return cqTir(c[1]); } cqCarte({ ic: i, ti: t, sc: CQ.sce, res: 1, dur: 1, tx: '', ch: [['Continuer', 'pas', 'go', cqClos, D.length ? cqGain(D) : J ? `<span class="bon">${ic('hour', 24)}+${J[1]}</span>` : '']] });
 }
 let cqLieu = (n, re) => {
   const s = CQ.s, q = cqN(n), t = q.t, T = TYPE[t], l = q.l, fl = !q.su; q.su = 1; q.vu = 1; const A = s.A.find(a => a.p === n); if (A) return cqBataille(A); cqMonde(); const C = o => cqCarte({ dur: 1, fl, T: performance.now(), ...o }), part = ['Repartir', 'back', 'q', cqClos], g = CQP[n].g;
@@ -50,7 +50,7 @@ let cqLieu = (n, re) => {
   if (t === 'indice') { const I = CQT.indices(s)[s.ind] || CQT.indices(s)[2]; return C({ ic: I[1], ti: I[0], tx: 'Quelqu\'un ne veut pas que tu saches. Chaque vérité éloigne la nuit.', ch: [['Chercher la vérité', 'eye', 'go', () => cqCombat({ n: 3, l, ti: I[0], boss: s.ind === 2 ? { m: g ? 'talos' : 'geant', n: 'L\'ombre envoyée', k: .6, sc: 3, dieu: 'hades' } : null, col: '#b9a2ff' }, () => { s.ind++; s.J += 4; s.acte = s.ind >= 3 ? 2 : s.acte; cqOk(n); cqDit(I[2], () => { cqTir(1); if (s.ind >= 3) { cqN(s.b0).vu = 1; cqN(s.b0).q = 1; cqMonde(); cqVoir(s.b0); } }); }), cqForce(l) + ` <span class="bon">${ic('hour', 22)}+4</span>`], part] }); }
   // le reste : une rencontre tirée du paquet
   const P = EVQ.map((e, i) => i).filter(i => EVQ[i][0].includes(t)), nv = P.filter(i => !s.lu[i]), i = q.ev === undefined ? (q.ev = rnd(nv.length ? nv : P)) : q.ev, E = EVQ[i]; s.lu[i] = 1; const pv = E[4][1].filter(x => x[0] === 'o' && x[1] < 0 && s.ob < -x[1] || x[0] === 'v' && x[1] < 0 && s.viv < -x[1]).length;
-  C({ ic: E[2], ti: E[1], tx: E[3], ch: [!pv && [E[4][0], 'galaxie', 'jour', () => cqSuite(E[4][1], n, E[1], E[2]), cqGain(E[4][1])], [E[5][0], 'eye', 'nuit', () => cqPioche(E[5][1].map(c => ({ t: c[0], ic: c[1], q: c[2], d: c[3] })), c => { $('cqc').className = ''; cqSuite(c.d, n, c.t, c.ic); })]].filter(Boolean) });
+  C({ ic: E[2], ti: E[1], tx: E[3], ch: [!pv && [E[4][0], 'main', 'jour', () => cqSuite(E[4][1], n, E[1], E[2]), cqGain(E[4][1])], [E[5][0], 'eye', 'nuit', () => cqPioche(E[5][1].map(c => ({ t: c[0], ic: c[1], q: c[2], d: c[3] })), c => { $('cqc').className = ''; cqSuite(c.d, n, c.t, c.ic); })]].filter(Boolean) });
 }
 function cqRejoint(h, n, d) { const s = CQ.s; s.hs[h] = { p: '' }; for (const A of s.A) if (A.h === h) A.h = s.foe; if (!s.av) s.av = h; cqOk(n); son('niv', .8); cqCarte({ ca: h, ti: nomP(h), dur: 1, fl: 1, tx: `${nomP(h)} marche avec toi.`, ch: [['Bienvenue', 'poigne', 'go', () => { cqClos(); if (d) cqTir(1); }]] }); }
 /* ---------- LA FIN ---------- */

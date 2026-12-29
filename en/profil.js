@@ -19,9 +19,9 @@ const nomPick = () => { $('noma').innerHTML = avBtns(AV0); $('nomp').innerHTML =
 function profPage() {
   PROF.neu = 0; const P = PANS[PROF.pan], [l, x, m] = lvOf(PROF.xp[PROF.pan]), r = rankN(l), h = 24 - new Date().getHours(), jw = 7 - (dayN() + 3) % 7;
   const list = ([S, L, xp, f]) => S.q.map((i, j) => { const [, max, t] = L[i], p = S.p[j], ok = p >= max; return `<div class="qs ${ok ? 'ok' : ''}"><b>${t}</b><em>${ok ? "Done" : `${ic('laurel', 22)}+${xp} ${ic('star', 22)}+${f}`}</em><s><u style="width:${p / max * 100}%"></u></s><i>${p}/${max}</i></div>`; }).join(''), [D, Wk] = quests();
-  $('profl').innerHTML = `<div class="pfh" style="--h:${P.col}">${avH(PROF.ic, l)}<h3>${esc(store.get('nom') || 'Champion')}</h3><span>${P.r[r]}</span><small>Level ${l}. ${x}/${m} experience</small><div class="xp"><u style="width:${x / m * 100}%"></u></div></div>
+  $('profl').innerHTML = `<div class="pfh" style="--h:${P.col}">${avH(PROF.ic, l)}<h3>${esc(store.get('nom') || 'Champion')}</h3><span>${P.r[r]}</span><small>${ic('up', 22)}${l} ${ic('laurel', 22)}${x}/${m}</small><div class="xp"><u style="width:${x / m * 100}%"></u></div></div>
   <h3>Your pantheon</h3><div class="pns">${panBtns()}</div><p>Experience goes to the chosen pantheon. Switch whenever you like, each one keeps its own ranks.</p>
-  <h3>Daily quests<small>${h} h left</small></h3>${list(D)}<h3>Weekly quests<small>${jw} day${jw > 1 ? 's' : ''} left</small></h3>${list(Wk)}
+  <h3>Daily quests<small>${ic('hour', 22)}${h} h</small></h3>${list(D)}<h3>Weekly quests<small>${ic('hour', 22)}${jw} d</small></h3>${list(Wk)}
   <p>They progress in campaign and free games alike. Each quest also earns favours for the Temple.</p>
   <h3>Your icon</h3><div class="avs">${avBtns(CARDS)}</div><p>Greyed-out icons unlock when you earn their card.</p>
   <h3>Ranks</h3><div class="ldd" style="--h:${P.col}">${P.r.map((n, i) => `<div class="${i === r ? 'cr' : i < r ? 'dn' : ''}">${n}<span>Level ${i * RSTEP + 1}</span></div>`).join('')}</div>

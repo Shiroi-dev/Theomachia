@@ -19,9 +19,9 @@ const nomPick = () => { $('noma').innerHTML = avBtns(AV0); $('nomp').innerHTML =
 function profPage() {
   PROF.neu = 0; const P = PANS[PROF.pan], [l, x, m] = lvOf(PROF.xp[PROF.pan]), r = rankN(l), h = 24 - new Date().getHours(), jw = 7 - (dayN() + 3) % 7;
   const list = ([S, L, xp, f]) => S.q.map((i, j) => { const [, max, t] = L[i], p = S.p[j], ok = p >= max; return `<div class="qs ${ok ? 'ok' : ''}"><b>${t}</b><em>${ok ? 'Fait' : `${ic('laurel', 22)}+${xp} ${ic('star', 22)}+${f}`}</em><s><u style="width:${p / max * 100}%"></u></s><i>${p}/${max}</i></div>`; }).join(''), [D, Wk] = quests();
-  $('profl').innerHTML = `<div class="pfh" style="--h:${P.col}">${avH(PROF.ic, l)}<h3>${esc(store.get('nom') || 'Champion')}</h3><span>${P.r[r]}</span><small>Niveau ${l}. ${x}/${m} d'expérience</small><div class="xp"><u style="width:${x / m * 100}%"></u></div></div>
+  $('profl').innerHTML = `<div class="pfh" style="--h:${P.col}">${avH(PROF.ic, l)}<h3>${esc(store.get('nom') || 'Champion')}</h3><span>${P.r[r]}</span><small>${ic('up', 22)}${l} ${ic('laurel', 22)}${x}/${m}</small><div class="xp"><u style="width:${x / m * 100}%"></u></div></div>
   <h3>Ton panthéon</h3><div class="pns">${panBtns()}</div><p>L'expérience va au panthéon choisi. Tu peux en changer quand tu veux, chacun garde ses échelons.</p>
-  <h3>Quêtes du jour<small>encore ${h} h</small></h3>${list(D)}<h3>Quêtes de la semaine<small>encore ${jw} jour${jw > 1 ? 's' : ''}</small></h3>${list(Wk)}
+  <h3>Quêtes du jour<small>${ic('hour', 22)}${h} h</small></h3>${list(D)}<h3>Quêtes de la semaine<small>${ic('hour', 22)}${jw} j</small></h3>${list(Wk)}
   <p>Elles avancent en campagne comme en partie libre. Chaque quête donne aussi des faveurs pour le Temple.</p>
   <h3>Ton icône</h3><div class="avs">${avBtns(CARDS)}</div><p>Les icônes grisées s'ouvrent en gagnant leur carte.</p>
   <h3>Les échelons</h3><div class="ldd" style="--h:${P.col}">${P.r.map((n, i) => `<div class="${i === r ? 'cr' : i < r ? 'dn' : ''}">${n}<span>Niveau ${i * RSTEP + 1}</span></div>`).join('')}</div>

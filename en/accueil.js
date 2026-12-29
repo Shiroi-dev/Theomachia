@@ -14,9 +14,9 @@ $('mnl').onclick = e => { const b = e.target.closest('[data-mn]'); if (b) $(b.da
 /* ---------- LES PLACES ---------- */
 let plDel = 0; hubUI = function () {
   const C = MODE === 'camp', L = runsOf(MODE), N = Math.max(RUNMODE, L.length); $('hubt').textContent = C ? "Campaign" : "Free game"; let h = '';
-  for (let i = 0; i < N; i++) { const r = L[i]; if (!r) { h += `<button class="plc vide" data-pn="1" aria-label="New game"><span>${SVG_PLUS}</span><b>New game</b></button>`; continue; }
+  for (let i = 0; i < N; i++) { const r = L[i]; if (!r) { if (i > L.length) continue; h += `<button class="plc vide une" data-pn="1" aria-label="New game"><span>${SVG_PLUS}</span><b>New game</b></button>`; continue; }
     const c = campR(r), d = plDel === r.id; h += `<div class="plc${d ? ' sup' : ''}" data-id="${r.id}"><button class="pla" data-pl="${r.id}" aria-label="Load"><span class="mni"><img src="${ART.portrait[r.god]}" alt=""></span><b>${GODS[r.god].name}<small>${c ? `Chapter ${c.k + 1}` : when(r.at)}</small></b><em>${runCh(r)}</em></button>${d ? `<button class="plx oui" data-py="${r.id}" aria-label="Delete">${SVG_POU}</button><button class="plx non" data-pk="1" aria-label="Keep">${SVG_NON}</button>` : `<button class="plx" data-pd="${r.id}" aria-label="Delete this game">${SVG_POU}</button>`}</div>`; }
-  $('hubl').innerHTML = h;
+  $('hubl').innerHTML = h; $('hub').querySelector('.bar').lastElementChild.innerHTML = `<i class="nbl">${ic('scroll', 26)}${L.length}/${N}</i>`;
 };
 $('hubl').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; audio(); if (d.pn) { plDel = 0; sfx('click', .6); return showMenu('gods'); } if (d.pl) { if (plDel) { plDel = 0; sfx('click', .5); return hubUI(); } sfx('click', .6); return resumeRun(RUNS.all().find(r => r.id === +d.pl)); }

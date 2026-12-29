@@ -10,5 +10,5 @@ $('armd').onclick = e => {
 };
 { const f = royAct; royAct = (k, v) => { if (k === 'ordr') { const A = cur(); A.rl = 0; order(v); buzz(15); openSheet(sheetC); return 1; } return f(k, v); }; }
 /* ---------- L'ACCUEIL : cinq onglets, une barre qui ne bouge pas ---------- */
-const NAVP = ['home', 'cards', 'sanc', 'net', 'prof'];
+const NAVP = ['home', 'cards', 'sanc', 'prof'];
 { const f = showMenu; showMenu = n => { f(n); const on = NAVP.includes(n); $('nav').hidden = !on; $('menu').classList.toggle('avn', on); $('nav').querySelectorAll('[data-go]').forEach(b => b.classList.toggle('ici', b.dataset.go === n)); }; }

@@ -18,7 +18,7 @@ function sndPlay(k) { // une boucle par dieu, et une couche de tambours qui mont
   SND.want = k; if (SND.hold || !SND.ctx || !k || SND.cur === k) return; SND.cur = k; const old = SND.src; SND.src = null;
   Promise.all([sndLoad(k), sndLoad('combat')]).then(([a, w]) => {
     const c = SND.ctx, t = c.currentTime; if (old) for (const [s, g] of old) { g.gain.setTargetAtTime(0, t, .5); s.stop(t + 3); } if (SND.want !== k) { SND.cur = ''; return sndPlay(SND.want); }
-    SND.src = [[a, SND.mus, 60], [w, SND.war, 24]].map(([b, o, d]) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .07; s.loopEnd = .07 + d; g.gain.value = 0; g.gain.setTargetAtTime(1, t, .9); s.connect(g).connect(o); s.start(t + .05, .07); return [s, g]; });
+    SND.t0 = t + .05; SND.src = [[a, SND.mus, 60], [w, SND.war, 24]].map(([b, o, d]) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .07; s.loopEnd = .07 + d; g.gain.value = 0; g.gain.setTargetAtTime(1, t, .9); s.connect(g).connect(o); s.start(t + .05, .07); return [s, g]; });
   }).catch(() => { SND.cur = ''; });
 }
 // un son joué une fois, en entier ; renvoie de quoi le couper

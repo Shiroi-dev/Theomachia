@@ -32,8 +32,8 @@ const beam = tex(cvs(64, 64, g => { const a = g.createLinearGradient(0, 0, 64, 0
 const chev = tex(cvs(64, 64, g => { g.strokeStyle = '#fff'; g.lineWidth = 13; g.lineJoin = 'round'; g.beginPath(); g.moveTo(8, 46); g.lineTo(32, 20); g.lineTo(56, 46); g.stroke(); }));
 
 /* ----- matériau peint ----- */
-const U = ART.U = { t: { value: 0 }, b: { value: brush }, rA: { value: new THREE.Color('#5cf0a8') }, rF: { value: new THREE.Color('#ff5a30') }, fr: { value: new THREE.Vector4(0, 0, 0, 0) }, fg: { value: null }, fo: { value: 0 }, zo: { value: 0 }, te: { value: null }, tk: { value: 0 }, tw: { value: 1 } };
-const FN = 128; ART.isle = { d: new Uint8Array(256 * 256 * 4) }; { const x = new THREE.DataTexture(ART.isle.d, 256, 256, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.isle.t = x; } U.ws = { value: 1 }; ART.fog = { n: FN, d: new Uint8Array(FN * FN * 4) }; { const x = new THREE.DataTexture(ART.fog.d, FN, FN, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.fog.t = U.fg.value = x; }
+const U = ART.U = { t: { value: 0 }, b: { value: brush }, rA: { value: new THREE.Color('#5cf0a8') }, rF: { value: new THREE.Color('#ff5a30') }, fr: { value: new THREE.Vector4(0, 0, 0, 0) }, fg: { value: null }, fo: { value: 0 }, zo: { value: 0 }, te: { value: null }, tk: { value: 0 }, tw: { value: 1 }, dv: { value: new THREE.Vector4(0, 0, 0, 0) }, at: { value: new THREE.Vector4() }, co: { value: new THREE.Vector4() }, jb: { value: new THREE.Vector4() }, jh: { value: new THREE.Vector4() } };
+const FN = 128; ART.isle = { d: new Uint8Array(256 * 256 * 4) }; { const x = new THREE.DataTexture(ART.isle.d, 256, 256, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.isle.t = x; } U.ws = { value: 1 }; U.kl = { value: new THREE.Vector3(-.729, .611, .306) }; U.gt = { value: null }; ART.ge = () => ({ uGe: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uCo: { value: new THREE.Vector4() }, uJb: { value: new THREE.Vector4() }, uJh: { value: new THREE.Vector4() } }); ART.fog = { n: FN, d: new Uint8Array(FN * FN * 4) }; { const x = new THREE.DataTexture(ART.fog.d, FN, FN, THREE.RGBAFormat); x.magFilter = x.minFilter = THREE.LinearFilter; ART.fog.t = U.fg.value = x; }
 const FOGF = `uniform sampler2D uFg; uniform float uFo, uWs, uZo;\nvec3 veil(vec3 c, vec3 w, sampler2D b, float t){ if(uFo<.5) return c; vec4 f=texture2D(uFg,w.xz/(128.*uWs)+.5); float n=texture2D(b,w.xz*.021+vec2(t*.006,t*.003)).r+texture2D(b,w.zx*.05-vec2(t*.004,0.)).r-1.; float e=smoothstep(.22,.72,f.r+n*.35); vec3 g=vec3(dot(c,vec3(.3,.59,.11)))*vec3(.50,.57,.66); float hi=smoothstep(.6,5.5,w.y); vec3 k=mix(vec3(.17,.19,.205)*(1.+n*.7),vec3(.085,.098,.112),hi)+vec3(.05,.045,.03)*smoothstep(5.,12.,w.y)*dot(c,vec3(.33)); float vu=smoothstep(.16,.62,f.g+n*.12); vec3 seenC=mix(mix(g*vec3(.82,.95,1.14),c,.20)*mix(.36,.44,uZo),c*mix(1.,1.10,uZo),vu); seenC+=vec3(.30,.21,.09)*(1.-abs(vu*2.-1.))*.30*smoothstep(.5,0.,abs(vu-.5)); return mix(k,seenC,e); }`;
 const LIMB = `
 attribute vec3 fx; attribute vec4 limb; varying vec3 vFx, vWN, vW;
@@ -55,35 +55,57 @@ void tourne(inout vec3 p, vec3 o, mat3 m){ p=m*(p-o)+o; lM=m*lM; }
 // pas d'une jambe : x = hanche, y = genou. Les tissus relisent la même fonction, ils ne sont donc jamais traversés.
 vec2 pas(float g, float s, float co, float mv, float fen){ float q=s*g, r=co*g, rep=1.-mv; return vec2(q*.44*mv-.06*mv+fen*(g>0.?-.42:.30)-rep*(g>0.?.15:-.02), (.12+.72*max(0.,-r)*(.55+.45*max(0.,1.-abs(q))))*mv+rep*(1.-fen)*(g>0.?.22:.02)+fen*(g>0.?.42:.12)); }
 // recul ou avance d'une jambe à une hauteur donnée
-float ou_(vec2 j, float H){ float d=max(0.,1.17-H), c=min(d,.51); return -tan(j.x)*c-tan(clamp(j.x+j.y,-1.1,1.1))*max(0.,d-.51); }
+float ou_(vec2 j, float H){ float d=max(0.,1.17-H), c=min(d,.51); return -sin(j.x)*c-sin(j.x+j.y)*max(0.,d-.51); }
+#ifdef DIVIN
+uniform vec4 uCo,uJb,uJh; // coup (type, avancee, sens, force) ; corps (penche avant, cote, course, vertical) ; ressorts du buste et des hanches ; ressorts de la chevelure et des etoffes
+#endif
+#ifdef DIVIN
+uniform vec4 uGe[8]; vec4 ge(int i){ return uGe[i]; }
+#else
+uniform sampler2D uGt; vec4 gF, gM; // ligne au repos, ligne de course, ligne de coup, poids du coup ; poids de la course
+vec4 ge(int i){ float x=(float(i)+.5)*.125; vec4 a=mix(texture2D(uGt,vec2(x,gF.x)),texture2D(uGt,vec2(x,gF.y)),gM.x); return gF.w>.001?mix(a,texture2D(uGt,vec2(x,gF.z)),gF.w):a; }
+#endif
+// un corps : le bassin porte tout, le buste tourne dessus, les pieds sont posés par le calcul (gestes.js). Chaque sommet ne lit que ses articulations.
 void corps(inout vec3 p, inout vec3 n, float ty){ float bo=floor(ty)-20., we=min(1.,fract(ty)/.96), f=0., mv=0., k=0., id=0.;
 #ifdef ANIM
   f=anim.x; mv=anim.y; k=anim.z; id=anim.w*20.;
 #endif
-  float t=uT+id, s=sin(f), co=cos(f), H=p.y, rep=(1.-mv);
-  float frap=(1.-smoothstep(.62,.86,k))*smoothstep(0.,.5,k), arme=smoothstep(.62,.86,k)*(1.-smoothstep(.92,1.,k)); // k part de 1 : le bras se lève, frappe, puis revient en garde
-  float fen=max(frap,arme*.35);
-  if(bo>.5&&bo<2.5){ float g=bo<1.5?1.:-1.; vec2 j=pas(g,s,co,mv,fen); vec3 ge=vec3(limb.y*1.08,.66,.02); float kn=smoothstep(ge.y+.10,ge.y-.09,H);
-    if(H<.17) tourne(p,vec3(ge.x,.13,-.02),RX(-(j.x*.35+j.y*.25)*.8)); if(kn>0.) tourne(p,ge,RX(j.y*kn)); tourne(p,limb.yzw,RX(j.x*we)*RZ((bo<1.5?-.07:.04)*rep*we)); }
+  float t=uT+id, H=p.y;
+#ifndef DIVIN
+  { float R=1./160.; gM=vec4(mv,0.,0.,0.); float v=floor(fract(id*.37)*2.999); gF=vec4((.5+fract(t*.33)*31.)*R,(32.5+fract(f*.159155)*31.)*R,(64.5+v*32.)*R,0.); if(k>1.){ gF.z+=(k-1.)*11.*R; gF.w=smoothstep(1.,1.35,k); } else if(k>0.){ gF.z+=(11.+(1.-k)*20.)*R; gF.w=1.; } }
+#endif
+  vec4 g5=ge(5); float vent=g5.z;
+#ifdef DIVIN
+  { vec3 b=p; float lx=(abs(b.x)-.095)/.090, ly=(b.y-1.625)/.105; float W=exp(-lx*lx-ly*ly)*smoothstep(.10,.27,b.z); if(bo<.5) p+=uJb.xyz*W; float hy=(b.y-1.09)/.15; p.y+=uJb.w*exp(-hy*hy)*smoothstep(.02,-.16,b.z)*(bo<.5||bo>9.5&&bo<10.5?1.:0.); }
+#endif
+  if(bo>.5&&bo<2.5){ vec4 j=bo<1.5?ge(7):ge(6); vec3 kn=vec3(limb.y*1.08,.66,.02); float K=smoothstep(.75,.57,H), P=smoothstep(.21,.10,H);
+    if(P>0.) tourne(p,vec3(kn.x,.13,-.02),RX(j.w*P)); if(K>0.) tourne(p,kn,RX(j.z*K)); tourne(p,limb.yzw,RX(j.x*we)*RZ(j.y*we)); }
   bool haut=(bo<.5||bo>2.5)&&abs(bo-10.)>.5;
-  if(bo>2.5&&bo<4.5||bo>13.5&&bo<15.5){ bool dr=bo<4.5?bo>3.5:bo<14.5; float sg=dr?1.:-1., W=bo>13.?1.:we, st=floor(limb.w*1000.+.5); vec3 e=vec3(limb.y*1.42,limb.z-.37,-.03); float el=bo>13.?1.:smoothstep(e.y+.09,e.y-.08,H);
-    float a=(dr?s:-s)*.28*mv+.04+sin(t*1.7)*.03*rep, c2=-.22-mv*.30-sin(t*1.7+1.)*.04, z=sg*(.05+.05*mv), w=dr?.04+.16*mv:0.; vec3 A, F; if(!dr&&st>2.5){ a=-.42-.10*mv+sin(t*1.3)*.05; c2=-1.05+sin(t*1.3+.8)*.07; } else if(!dr&&st<1.5){ a=a*.55-.06; c2=c2*.6-.30; } float zA=0.;
-    if(dr){ if(st<.5){ A=vec3(.62,-1.55,1.22); F=vec3(-1.38,-.12,1.36); zA=.20; } else if(st<1.5){ A=vec3(-1.95,-.95,-.75); F=vec3(-.92,-.18,.98); zA=.16; } else if(st<2.5){ A=vec3(-1.05,-1.75,0.); F=vec3(-.75,-1.30,0.); zA=.45; } else { A=vec3(-1.70,-.55,-.18); F=vec3(-1.42,-.16,.42); zA=.10; } }
-    else { if(st>1.5&&st<2.5){ A=vec3(-1.46,-.06,0.); F=A; } else if(st>2.5){ A=vec3(-.70,-.60,0.); F=vec3(-1.25,-.25,0.); zA=.25; } else { A=vec3(-.30,-.77,0.); F=vec3(.22,-.30,0.); } }
-    a=mix(mix(a,A.x,arme),F.x,frap); c2=mix(mix(c2,A.y,arme),F.y,frap); w=mix(mix(w,A.z,arme),F.z,frap); z=mix(z,zA*sg,max(arme,st>1.5?frap:0.));
-    if(bo>14.&&st<1.5) tourne(p,vec3(limb.y*1.50,1.13,.10),RY(mix(-1.32,-.42,fen))); // le bouclier repose contre le flanc, il ne vient devant que pour le coup
-    if(bo>13.) tourne(p,vec3(limb.y*1.62,1.11,.13),RX(dr||st>1.5&&st<2.5?w-a-c2:-(a+c2)*.92));
-    if(el>0.) tourne(p,e,RX(c2*el)); tourne(p,vec3(limb.yz,0.),RX(a*W)*RZ(z*W)); }
-  if(bo>5.5&&bo<7.5){ float g=bo<6.5?-1.:1., d=abs(p.x-limb.y), v=.10+.16*mv+.22*fen; tourne(p,limb.yzw,RY(g*(.32-.20*mv))*RZ(g*(.10+sin(t*(2.2+3.*mv)-d*.9)*v))); }
-  if(bo>7.5&&bo<8.5) tourne(p,limb.yzw,RY((sin(t*.55)*.26*rep-.04*s*mv)*we)*RX((-.06*mv+sin(t*1.3)*.035)*we)*RZ(sin(t*.8)*.04*we));
-  if(bo>8.5&&bo<9.5){ float d=max(0.,limb.z-H); p.z-=d*d*(.10+.34*mv)*step(p.z,.02); p.x+=(sin(t*2.1-d*3.)*.030+sin(f-d*2.2)*.05*mv)*d; p.y+=d*d*.10*mv; }
+  if(bo>2.5&&bo<4.5||bo>13.5&&bo<15.5){ bool dr=bo<4.5?bo>3.5:bo<14.5; float W=bo>13.?1.:we, st=floor(limb.w*1000.+.5); vec4 a=dr?ge(3):ge(4); vec3 e=vec3(limb.y*1.42,limb.z-.37,-.03); float el=bo>13.?1.:smoothstep(e.y+.09,e.y-.08,H), w=dr?g5.x:g5.y;
+    if(bo>14.&&st<1.5) tourne(p,vec3(limb.y*1.50,1.13,.10),RY(mix(-1.32,-.35,g5.w)));
+    if(bo>13.) tourne(p,vec3(limb.y*1.62,1.11,.13),RX(dr||st>1.5&&st<2.5?w-a.x-a.w:-(a.x+a.w)*.92));
+    if(el>0.) tourne(p,e,RX(a.w*el)); p.y+=.05*W*smoothstep(1.2,2.8,-a.x); tourne(p,vec3(limb.yz,0.),RY(a.y*W)*RX(a.x*W)*RZ(a.z*W)); }
+  if(bo>5.5&&bo<7.5){ float g=bo<6.5?-1.:1., d=abs(p.x-limb.y), v=.09+.20*vent; tourne(p,limb.yzw,RY(g*(.34-.34*vent))*RZ(g*(.08+.16*vent+sin(t*(2.2+5.*vent)-d*.9)*v))); }
+  if(bo>7.5&&bo<8.5){ vec4 a=ge(2); tourne(p,limb.yzw,RY(a.y*we)*RX(a.z*we)*RZ(a.w*we)); }
+  if(bo>8.5&&bo<9.5){ float d=max(0.,limb.z-H); p.z-=d*d*(.08+.36*vent)*step(p.z,.02); p.x+=(sin(t*2.1-d*3.)*.030+sin(t*7.-d*4.)*.05*vent)*d; p.y+=d*d*.12*vent;
+#ifdef DIVIN
+    p.xz+=uJh.xy*d*d*(1.+.4*sin(t*5.-d*5.)); p.y+=length(uJh.xy)*d*d*.35;
+#endif
+  }
   if(bo>4.5&&bo<5.5||bo>9.5&&bo<10.5){ // tissus : le devant suit la jambe qui avance, l'arrière celle qui recule
-    float d=max(0.,limb.z-H), x=p.x, L=ou_(pas(1.,s,co,mv,fen),H)*smoothstep(.20,-.03,x), R=ou_(pas(-1.,s,co,mv,fen),H)*smoothstep(-.20,.03,x), av=max(max(L,R),0.), ar=min(min(L,R),0.), cote=x<0.?L:R;
-    if(bo<6.){ p.z+=ar*1.06-d*d*(.05+.20*mv)-d*(.5+.5*sin(t*2.4-d*3.4+p.x*3.))*(.03+.04*mv); p.x+=d*sin(t*1.5-d*2.)*.035; p.y+=d*d*.08*mv; }
-    else { float q=smoothstep(-.13,.13,p.z), l=mix(ar,av,q); p.z+=mix(l,mix(l,cote,.5),4.*q*(1.-q))*1.08+(q-.5)*(.03*mv+.02*fen)*smoothstep(0.,.3,d); p.x*=1.+.05*mv*smoothstep(0.,.4,d); p.z+=d*sin(t*2.-d*3.+x*4.)*.010; p.x+=d*sin(t*1.4-d*2.4)*.014; } }
-  float tw=bo<.5?we:1.; if(haut){ if(bo<.5) p.z+=sin(t*1.7)*.010*rep*we*smoothstep(.0,.12,p.z);
-    mat3 m=RY((.11*s*mv+ -.34*arme+.38*frap)*tw)*RX((.05*mv-.08*arme+.20*frap)*tw)*RZ((-.03*s*mv+.06*rep)*tw); tourne(p,vec3(0.,1.29,0.),m); }
-  p.y-=.07*fen*smoothstep(.2,1.1,H); p.x+=(.022*s*mv+(.035+sin(t*.9)*.008)*rep)*smoothstep(.15,1.2,H)-.014*rep*smoothstep(1.35,1.9,H); n=lM*n; }
+    vec4 A=ge(6), B=ge(7); float d=max(0.,limb.z-H), x=p.x, L=ou_(vec2(B.x,B.z),H)*smoothstep(.20,-.03,x), R=ou_(vec2(A.x,A.z),H)*smoothstep(-.20,.03,x), av=max(max(L,R),0.), ar=min(min(L,R),0.), cote=x<0.?L:R;
+    if(bo<6.){ p.z+=ar*1.02-d*d*(.05+.24*vent)-d*(.5+.5*sin(t*2.4-d*3.4+p.x*3.))*(.03+.05*vent); p.x+=d*sin(t*1.5-d*2.)*.035; p.y+=d*d*.10*vent;
+#ifdef DIVIN
+    p.xz+=uJh.zw*d*d*(1.+.30*sin(t*6.-d*4.+x*5.)); p.y+=min(.9,length(uJh.zw))*d*d*.42; p.x+=sin(t*9.-d*5.+x*3.)*d*.05*uCo.z;
+#endif
+    }
+    else { float q=smoothstep(-.13,.13,p.z), l=mix(ar,av,q); p.z+=mix(l,mix(l,cote,.5),4.*q*(1.-q))*mix(1.06,1.20,q)+av*q*.05; p.x+=(x<0.?sin(B.y)*smoothstep(0.,-.12,x):sin(A.y)*smoothstep(0.,.12,x))*d*.9; p.x*=1.+.06*vent*smoothstep(0.,.4,d); p.z+=d*sin(t*2.-d*3.+x*4.)*.010; p.x+=d*sin(t*1.4-d*2.4)*.014; } }
+  float tw=bo<.5?we:bo>8.5&&bo<9.5?1.-.62*smoothstep(0.,1.2,limb.z-H):1.; vec4 g1=ge(1); if(haut){ float sr=ge(2).x; if(bo<.5) p.z+=sin(t*1.7)*.010*we*smoothstep(.0,.12,p.z); tourne(p,vec3(0.,1.29,0.),RY(g1.z*tw)*RX(g1.w*tw)*RZ(sr*tw)); }
+  { vec4 g0=ge(0); tourne(p,vec3(0.,1.17,0.),RY(g0.w)*RX(g1.x)*RZ(g1.y)); p+=g0.xyz; if(bo>4.5&&bo<5.5||bo>8.5&&bo<10.5) p.y=max(p.y,.02); }
+#ifdef DIVIN
+  tourne(p,vec3(0.,.05,0.),RX(uCo.x)*RZ(uCo.y));
+#endif
+  n=lM*n; }
 // bêtes : trot en diagonale, tête vivante, queue souple, corps qui bondit pour mordre
 void bete(inout vec3 p, inout vec3 n, float ty){ float bo=floor(ty)-40., we=min(1.,fract(ty)/.96), f=0., mv=0., k=0., id=0.;
 #ifdef ANIM
@@ -114,10 +136,11 @@ void bend(inout vec3 p, inout vec3 n, vec3 w){ float ty=limb.x; if(ty<.5) return
   if(c!=0.){S=sin(c);C=cos(c);lM=mat3(C,0.,-S,0.,1.,0.,S,0.,C)*lM;}
   p=lM*p+o; n=lM*n; }
 `;
+ART.troupe = new Set(['draugr', 'hoplite', 'myrmidon', 'viking', 'einherjar', 'squelette', 'cyclope', 'geant', 'talos', 'harpie']);
 ART.paint = (o = {}) => {
-  const { anim, ground, road, tex: at, bk, ...rest } = o, m = new THREE.MeshPhongMaterial({ vertexColors: !road && !at, shininess: 26, specular: '#ffe3b8', ...rest }); m.defines = {}; if (anim) m.defines.ANIM = 1; if (ground) m.defines.GROUND = 1; if (road) m.defines.ROAD = 1; if (at) m.defines.TEX = 1; if (bk) m.defines.BK = 1;
+  const { anim, ground, road, tex: at, bk, divin, ...rest } = o, m = new THREE.MeshPhongMaterial({ vertexColors: !road && !at, shininess: 26, specular: '#ffe3b8', ...rest }); m.defines = {}; if (anim) m.defines.ANIM = 1; if (ground) m.defines.GROUND = 1; if (road) m.defines.ROAD = 1; if (at) m.defines.TEX = 1; if (at && at[1] === '_' && !ART.troupe.has(at.slice(2)) || o.divin) m.defines.DIVIN = 1; else if (at && at[1] === '_') m.defines.NET = 1; if (bk) m.defines.BK = 1; m.ge = m.defines.DIVIN ? ART.ge() : {};
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) Object.assign(s.uniforms, { uG: { value: FORGE.tex.road }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } }); if (ground) Object.assign(s.uniforms, { uTe: U.te, uTk: U.tk, uTw: U.tw, uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
+    Object.assign(s.uniforms, { uT: U.t, uB: U.b, uRA: U.rA, uRF: U.rF, uKl: U.kl, uFr: U.fr, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo, uDv: U.dv, uGt: U.gt, ...m.ge }); if (at) Object.assign(s.uniforms, { uA: { value: FORGE.tex[at + 'c'] }, uN: { value: FORGE.tex[at + 'n'] } }); if (road) Object.assign(s.uniforms, { uG: { value: FORGE.tex.road }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } }); if (ground) Object.assign(s.uniforms, { uTe: U.te, uTk: U.tk, uTw: U.tw, uG: { value: FORGE.tex.grass }, uS: { value: FORGE.tex.snow }, uD: { value: FORGE.tex.dirt } });
     s.vertexShader = (road ? 'attribute vec3 ng; varying vec3 vNg;\n' : '') + LIMB + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 lp=vec3(position); vec3 objectNormal=vec3(normal); vec3 iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  iw=vec3(instanceMatrix[3]);
@@ -171,8 +194,17 @@ varying vec3 vNg;
 #ifdef GROUND
 uniform sampler2D uTe; uniform float uTk, uTw;
 #endif
-vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform vec4 uFr; ${FOGF} uniform float uT; uniform vec3 uRA, uRF;\n` + s.fragmentShader
-      .replace('#include <specularmap_fragment>', `float specularStrength=.04+vFx.x*.95; wn=normalize(vWN); glw=vFx.y;
+#if !defined(GROUND) && !defined(ROAD) && !defined(DIVIN)
+uniform vec4 uDv;
+// ce qui se dresse entre l'oeil et la divinite s'efface en trame, comme une gravure usee
+void efface(vec3 w){ if(uDv.w<.5) return; vec3 ab=uDv.xyz-cameraPosition; float k=dot(w-cameraPosition,ab)/dot(ab,ab); if(k<0.||k>.88) return; vec3 z=w-cameraPosition-ab*k; z.y*=z.y<0.?.42:1.; float d=length(z), r=mix(1.25,2.7,k); if(d<r){ float f=smoothstep(r,r*.62,d)*1.02, n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))); if(n<f) discard; } }
+#endif
+vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform vec4 uFr; ${FOGF} uniform float uT; uniform vec3 uRA, uRF, uKl;\n` + s.fragmentShader
+      .replace('#include <specularmap_fragment>', `
+#if !defined(GROUND) && !defined(ROAD) && !defined(DIVIN)
+ efface(vW);
+#endif
+ float specularStrength=.04+vFx.x*.95; wn=normalize(vWN); glw=vFx.y;
 #ifdef TEX
  alb=texture2D(uA,vT).rgb; glw=smoothstep(.88,.95,max(alb.r,max(alb.g,alb.b))); wn=normalize(vM*(texture2D(uN,vT).xyz*2.-1.));
 #ifdef USE_INSTANCING_COLOR
@@ -226,24 +258,42 @@ vec3 wn; vec3 alb; float glw; varying float vTeam; uniform sampler2D uB; uniform
  float fd=length(vW.xz-uFr.xy)+(texture2D(uB,vW.xz*.07).r-.5)*9., fm=uFr.w*smoothstep(uFr.z,uFr.z-5.,fd); float cr=smoothstep(.56,.64,texture2D(uB,vW.zx*.11).r); outgoingLight=mix(outgoingLight,mix(vec3(.42,.66,.80),vec3(.80,.96,1.),cr),fm*.8)+vec3(.5,.9,1.)*uFr.w*smoothstep(3.,0.,abs(fd-uFr.z))*.7;
 #endif
  { // la lumière des cartes : une moitié claire, une moitié d'ombre, séparées net
- float nl=dot(wn,vec3(-.729,.611,.306)), gr=texture2D(uB,vW.xz*.23+vW.y*.17).r-.5;
+ float nl=dot(wn,uKl), gr=texture2D(uB,vW.xz*.23+vW.y*.17).r-.5;
 #if defined(GROUND)
  float cut=smoothstep(.42,.60,nl+gr*.22); outgoingLight*=mix(vec3(.60,.70,.86),vec3(1.10,1.05,.98),cut);
 #elif !defined(ROAD)
+#if defined(DIVIN) || defined(NET)
+ // de pres : la lumiere tourne en douceur sur les formes, l'ombre reste froide, un lisere detache la silhouette
+ float cut=smoothstep(-.35,.75,nl+gr*.06); outgoingLight=alb*mix(vec3(.36,.41,.64),vec3(1.46,1.32,1.14),cut)+outgoingLight*vFx.x*.55; { vec3 h2=normalize(vd+uKl); float sp=pow(max(0.,dot(h2,wn)),26.); outgoingLight+=(alb*.7+.05)*sp*.55; outgoingLight+=mix(vec3(.34,.42,.80),alb+.15,.35)*pow(1.-max(0.,dot(vd,wn)),3.2)*(.35+.65*smoothstep(-.2,.6,wn.x*.8+wn.y*.4))*.95; } outgoingLight=mix(outgoingLight,alb*1.25+.06,glw);
+#else
  float cut=smoothstep(-.03,.09,nl+gr*.20); outgoingLight*=mix(vec3(.46,.53,.70),vec3(1.30,1.20,1.04),cut); outgoingLight*=1.-.55*smoothstep(.02,.0,abs(nl+gr*.20+.045))*(1.-glw);
- float go=smoothstep(.10,.30,alb.r-alb.b)*smoothstep(.0,.08,alb.r-alb.g)*smoothstep(.22,.40,alb.g)*vFx.x; vec3 hv=normalize(vd+vec3(-.729,.611,.306)); outgoingLight+=vec3(1.,.74,.34)*pow(max(0.,dot(hv,wn)),14.)*go*1.1;
+#endif
+ float go=smoothstep(.10,.30,alb.r-alb.b)*smoothstep(.0,.08,alb.r-alb.g)*smoothstep(.22,.40,alb.g)*vFx.x; vec3 hv=normalize(vd+uKl); outgoingLight+=vec3(1.,.74,.34)*pow(max(0.,dot(hv,wn)),14.)*go*1.1;
 #endif
  }
- float lu=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(lu),outgoingLight,1.02); float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+(pk-.62)/(1.+(pk-.62)*1.9))/pk; vec3 q=clamp(outgoingLight,0.,1.); outgoingLight=mix(outgoingLight,q*q*(3.-2.*q),.45);
+ float lu=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(lu),outgoingLight,1.02); float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+(pk-.62)/(1.+(pk-.62)*1.9))/pk; vec3 q=clamp(outgoingLight,0.,1.); 
+#if defined(DIVIN) || defined(NET)
+ outgoingLight=mix(outgoingLight,q*q*(3.-2.*q),.22);
+#else
+ outgoingLight=mix(outgoingLight,q*q*(3.-2.*q),.45);
+#endif
+
  { // passage à l'encre : couleurs un peu éteintes, ombres froides, hachures de plume dans le sombre
  float l2=dot(outgoingLight,vec3(.3,.59,.11)); outgoingLight=mix(vec3(l2),outgoingLight,.80)*mix(vec3(.86,.95,1.08),vec3(1.03,1.,.95),smoothstep(.05,.55,l2));
- float hd=1.-smoothstep(26.,62.,length(cameraPosition-vW)); if(hd>.01){ float hs=(vW.x*.62+vW.z*.62+vW.y*1.1)*3.4+texture2D(uB,vW.xz*.09).r*2.2, ht=abs(fract(hs)-.5); outgoingLight*=1.-.42*hd*smoothstep(.34,.14,ht)*smoothstep(.36,.10,l2); } }
+ float hd=1.-smoothstep(26.,62.,length(cameraPosition-vW));
+#ifdef DIVIN
+ hd*=.25;
+#endif
+ if(hd>.01){ float hs=(vW.x*.62+vW.z*.62+vW.y*1.1)*3.4+texture2D(uB,vW.xz*.09).r*2.2, ht=abs(fract(hs)-.5); outgoingLight*=1.-.42*hd*smoothstep(.34,.14,ht)*smoothstep(.36,.10,l2); } }
  gl_FragColor=vec4(veil(outgoingLight,vW,uB,uT),diffuseColor.a);`);
   };
   return m;
 };
+// l'ombre portée : le même corps, couché sur la pierre dans la direction de la lumière
+ART.ombre = ge => { const m = new THREE.ShaderMaterial({ defines: ge ? { ANIM: 1, DIVIN: 1 } : { ANIM: 1 }, transparent: true, depthWrite: false, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, uniforms: { uT: U.t, uGt: U.gt, ...ge }, vertexShader: LIMB.replace(/#ifdef TEX[\s\S]*?#endif/, 'varying float vH;') + `
+void main(){ vec3 lp=position, n=normal, iw=vec3(instanceMatrix[3]); bend(lp,n,iw); vec4 q=instanceMatrix*vec4(lp,1.); vH=q.y; q.xz+=vec2(.80,-.34)*max(0.,q.y); q.y=.075; vec4 p=projectionMatrix*viewMatrix*q; gl_Position=p; }`, fragmentShader: 'varying float vH; void main(){ gl_FragColor=vec4(.012,.014,.03,mix(.72,.18,smoothstep(0.,6.5,vH))); }' }); return m; };
 // contour à l'encre : la même forme, retournée et à peine gonflée
-ART.ink = anim => { const m = new THREE.ShaderMaterial({ side: THREE.BackSide, defines: anim ? { ANIM: 1 } : {}, uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }, vertexShader: LIMB.replace(/#ifdef TEX[\s\S]*?#endif/, 'varying vec3 vO, vLN;') + `
+ART.ink = (anim, divin, ge) => { const m = new THREE.ShaderMaterial({ side: THREE.BackSide, defines: divin ? { ANIM: 1, DIVIN: 1 } : anim ? { ANIM: 1 } : {}, uniforms: { uT: U.t, uB: U.b, uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo, uDv: U.dv, uGt: U.gt, ...ge }, vertexShader: LIMB.replace(/#ifdef TEX[\s\S]*?#endif/, 'varying vec3 vO, vLN;') + `
 void main(){ vec3 lp=position, n=normal, iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  iw=vec3(instanceMatrix[3]);
@@ -256,8 +306,15 @@ void main(){ vec3 lp=position, n=normal, iw=vec3(modelMatrix[3]);
 #ifdef USE_INSTANCING
  q=instanceMatrix*q; n=mat3(instanceMatrix)*n;
 #endif
- q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); float fin=(abs(fx.x-.04)<.015||abs(fx.x-.95)<.015)?.28:1.; q.xyz+=vWN*clamp(d*.00135,.012,.13)*fin*(1.-smoothstep(84.,126.,d)); vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
-void main(){ if(vFx.y>.5) discard; gl_FragColor=vec4(veil(vec3(.018,.010,.009),vW,uB,uT),1.); }` }); return m; };
+ q=modelMatrix*q; vWN=normalize(mat3(modelMatrix)*n); float d=length(cameraPosition-q.xyz); float fin=(abs(fx.x-.04)<.015||abs(fx.x-.95)<.015)?.28:1.; q.xyz+=vWN*clamp(d*.00135,min(.012,.0028+d*.0009),.13)*fin*(1.-smoothstep(84.,126.,d)); vW=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`, fragmentShader: `varying vec3 vFx, vWN, vW; uniform float uT; uniform sampler2D uB; ${FOGF}
+uniform vec4 uDv;
+// ce qui se dresse entre l'oeil et la divinite s'efface en trame, comme une gravure usee
+void efface(vec3 w){ if(uDv.w<.5) return; vec3 ab=uDv.xyz-cameraPosition; float k=dot(w-cameraPosition,ab)/dot(ab,ab); if(k<0.||k>.88) return; vec3 z=w-cameraPosition-ab*k; z.y*=z.y<0.?.42:1.; float d=length(z), r=mix(1.25,2.7,k); if(d<r){ float f=smoothstep(r,r*.62,d)*1.02, n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))); if(n<f) discard; } }
+void main(){ if(vFx.y>.5) discard;
+#ifndef DIVIN
+ efface(vW);
+#endif
+ gl_FragColor=vec4(veil(vec3(.018,.010,.009),vW,uB,uT),1.); }` }); return m; };
 ART.road = () => ART.paint({ road: 1, map: FORGE.tex.road, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 ART.add = (color, map, o = 1) => { const m = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uFg: U.fg, uFo: U.fo, uWs: U.ws, uZo: U.zo }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
  vec4 q4=vec4(transformed,1.);
@@ -285,7 +342,7 @@ void main(){ float n=texture2D(uB,vec2(u.x*.6,u.y*.45-uT*.35)).r+texture2D(uB,ve
 /* ----- particules douces ----- */
 ART.points = n => {
   const g = new THREE.BufferGeometry(), P = new Float32Array(n * 3), C = new Float32Array(n * 4), S = new Float32Array(n); const at = (k, a, s) => { const b = new THREE.BufferAttribute(a, s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return b; }; const A = [at('position', P, 3), at('pc', C, 4), at('ps', S, 1)];
-  const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { h: { value: 800 }, uB: U.b }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'attribute vec4 pc; attribute float ps; varying vec4 c; varying float sd; uniform float h; void main(){ c=pc; sd=floor(pc.a*.5); c.a=pc.a-sd*2.; vec4 q=modelViewMatrix*vec4(position,1.); gl_PointSize=min(220.,ps*h/-q.z); gl_Position=projectionMatrix*q; }', fragmentShader: 'varying vec4 c; varying float sd; uniform sampler2D uB; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard; float a=1.-d; if(c.a>.004){ float n=texture2D(uB,gl_PointCoord*.4+sd*.137).r; float k=smoothstep(.12,.62,a+(n-.5)*1.1); float l=.65+.75*smoothstep(.9,.1,gl_PointCoord.y+gl_PointCoord.x*.3+(n-.5)*.6); gl_FragColor=vec4(c.rgb*k*l,c.a*k); } else { float k=a*a+smoothstep(.62,1.,a)*1.2; gl_FragColor=vec4(c.rgb*k,0.); } }' }));
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { h: { value: 800 }, uB: U.b }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'attribute vec4 pc; attribute float ps; varying vec4 c; varying float sd; uniform float h; void main(){ c=pc; sd=floor(pc.a*.5); c.a=pc.a-sd*2.; vec4 q=modelViewMatrix*vec4(position,1.); float zz=max(.1,-q.z); bool fu=c.a>.004; if(fu) c.a*=mix(.22,1.,smoothstep(3.,17.,zz)); float pz=ps*h/zz; gl_PointSize=fu?min(220.,pz)*smoothstep(1.5,5.,zz):min(150.,pz)*mix(.34,1.,smoothstep(7.,26.,zz)); gl_Position=projectionMatrix*q; }', fragmentShader: 'varying vec4 c; varying float sd; uniform sampler2D uB; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard; float a=1.-d; if(c.a>.004){ float n=texture2D(uB,gl_PointCoord*.4+sd*.137).r; float k=smoothstep(.12,.62,a+(n-.5)*1.1); float l=.65+.75*smoothstep(.9,.1,gl_PointCoord.y+gl_PointCoord.x*.3+(n-.5)*.6); gl_FragColor=vec4(c.rgb*k*l,c.a*k); } else { float k=a*a+smoothstep(.62,1.,a)*1.2; gl_FragColor=vec4(c.rgb*k,0.); } }' }));
   m.frustumCulled = false; m.renderOrder = 5; let i = 0; m.begin = () => { i = 0; }; m.put = (x, y, z, s, r, g2, b, a = 0) => { if (i >= n) return; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; C[i * 4] = r; C[i * 4 + 1] = g2; C[i * 4 + 2] = b; C[i * 4 + 3] = a; S[i++] = s; }; m.end = () => { g.setDrawRange(0, i); for (const a of A) a.needsUpdate = true; }; return m;
 };
 
